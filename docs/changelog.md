@@ -609,3 +609,12 @@
 - **Warum:** Rückmeldung des Nutzers: wochenlang dieselben Bauch- und Armübungen, zu große Sprünge nach knapp
   geschafften Klimmzügen, Band-Übungen mit Befestigung und Rutsch-Beincurls, obwohl es zu Hause beides nicht
   gibt, und zu viele einzelne Beinmuskeln in der Anzeige.
+
+## 29.11.2026: Glute Bridges als „Hip Thrust vom Boden“, mit Hantel auch mit Bank
+- **Was:** Glute Bridges, Single-Leg Glute Bridges und Dumbbell Glute Bridges heißen zusätzlich „(Hip Thrust vom
+  Boden)“ (`katalog.json`, Übungskatalog). Dumbbell Glute Bridges stehen nicht mehr in `NUR_OHNE` und gehen
+  damit auch an Orten mit Bank. Die Hauptübung bleibt dort der Dumbbell Hip Thrust (geprüft und als Test in
+  `katalogerweiterung.test.ts` festgehalten). Spezifikation, Übungskatalog und Entscheidungen nachgeführt.
+- **Warum:** Wunsch des Nutzers: Er macht Hip Thrusts gern vom Boden, auch einbeinig und mit Gewicht, und hat
+  die Übung unter dem Namen „Glute Bridge“ nicht gefunden. Gespeicherte Daten enthalten nur die Übungs-ID,
+  Verlauf und Fortschritt bleiben erhalten.

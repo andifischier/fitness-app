@@ -259,8 +259,9 @@ export const LASTTYP_RANG = { Last: 0, Band: 1, KG: 2, Zeit: 3 } as const;
 
 // Übungen, die nur als Ersatz dienen (Entscheidung 30.10.2026): Sie sind am Ort nur möglich, wenn keines
 // der genannten Utensilien dort ist (Floor Press nur ohne Bank, sonst Bankdrücken mit vollem Bewegungsumfang).
-// Seit 09.11.2026 auch Boden-Flys und Glute Bridges mit Hantel (nur ohne Bank), Pullovers (nur ohne
-// Klimmzugstange, Entscheidung 09.11.2026) und Swings mit Kurzhantel (nur ohne Kettlebell).
+// Seit 09.11.2026 auch Boden-Flys (nur ohne Bank), Pullovers (nur ohne Klimmzugstange, Entscheidung
+// 09.11.2026) und Swings mit Kurzhantel (nur ohne Kettlebell). Glute Bridges mit Hantel gehen seit
+// 29.11.2026 auch mit Bank (Entscheidung 29.11.2026).
 // Übungen nur als Lieblingsübung (Entscheidung 10.11.2026): Sie werden nie von selbst Hauptübung, auch nicht als
 // neue Übung bei Zyklusbeginn; als Favorit und per Tausch bleiben sie möglich. Shrugs stehen bei „Schulter“, trainieren
 // aber den Rücken und verdrängten sonst die Übungen für die seitliche und hintere Schulter.
@@ -271,7 +272,6 @@ export const NUR_ALS_FAVORIT: readonly string[] = ['kh_shrugs', 'sliding_leg_cur
 export const NUR_OHNE: Record<string, readonly string[]> = {
   kh_bodendruecken: ['BANK', 'SCHRAEG'],
   kh_boden_flys: ['BANK', 'SCHRAEG'],
-  kh_glute_bridge: ['BANK', 'SCHRAEG'],
   kh_pullover: ['STANGE'],
   kh_swing: ['KB'],
 };
