@@ -2857,7 +2857,7 @@
   },
   {
    "id": "glute_bridge",
-   "name": "Glute Bridges",
+   "name": "Glute Bridges (Hip Thrust vom Boden)",
    "muster": "Huefte",
    "primaer": [
     "Gesaess"
@@ -3367,7 +3367,7 @@
   },
   {
    "id": "glute_bridge_einbeinig",
-   "name": "Single-Leg Glute Bridges",
+   "name": "Single-Leg Glute Bridges (Hip Thrust vom Boden)",
    "muster": "Huefte",
    "primaer": [
     "Gesaess"
@@ -3400,7 +3400,7 @@
   },
   {
    "id": "kh_glute_bridge",
-   "name": "Dumbbell Glute Bridges",
+   "name": "Dumbbell Glute Bridges (Hip Thrust vom Boden)",
    "muster": "Huefte",
    "primaer": [
     "Gesaess"

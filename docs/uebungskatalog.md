@@ -31,7 +31,7 @@ Gibt es auch keinen Ersatz, entfällt das Muster an diesem Ort (Hinweis im Equip
 
 **Brust isoliert** (Muster `BrustIso`, Entscheidungen 09.11.2026): Flys ergänzen das Drücken und ersetzen es nicht. Sie kommen nur in eine Einheit, in der schon eine Drückübung (hDruck) ist. Varianten: Dumbbell Flys (mit Bank), Dumbbell Floor Flys (nur ohne Bank), Band Chest Flys. Fehlt am Ort jede Variante, gibt es keinen Hinweis im Equipment-Bildschirm.
 
-**Nur ohne bestimmtes Utensil** (`NUR_OHNE` in der Konfiguration): Floor Press und Floor Flys sowie Glute Bridges mit Hantel nur ohne Bank und Schrägbank; Dumbbell Pullovers nur ohne Klimmzugstange (Entscheidung 09.11.2026), damit sie Klimmzüge nicht verdrängen; Swings mit Kurzhantel nur ohne Kettlebell.
+**Nur ohne bestimmtes Utensil** (`NUR_OHNE` in der Konfiguration): Floor Press und Floor Flys nur ohne Bank und Schrägbank (Glute Bridges mit Hantel seit 29.11.2026 auch mit Bank, Entscheidung 29.11.2026); Dumbbell Pullovers nur ohne Klimmzugstange (Entscheidung 09.11.2026), damit sie Klimmzüge nicht verdrängen; Swings mit Kurzhantel nur ohne Kettlebell.
 
 **Shrugs** (Entscheidung 09.11.2026): stehen bei „Schulter“, zählen aber für den Rücken. Sie kommen nicht automatisch als Hauptübung, nur als Lieblingsübung oder per Tausch (Entscheidung 10.11.2026; vorher auch beim Ausprobieren einer neuen Übung zu Zyklusbeginn, dann verdrängten sie für 6 Wochen die Reverse Flys).
 
@@ -147,7 +147,7 @@ Der Nutzer kann eigene Utensilien anlegen (Name, ID) und sie eigenen Übungen zu
 | kh\_split\_squat | Dumbbell Split Squats | Einbein | Quadrizeps | Gesäß | 4 | KH | Last | 8 bis 12 Wdh. | nein |
 | kh\_ausfallschritt\_rueck | Dumbbell Reverse Lunges | Einbein | Quadrizeps | Gesäß | 5 | KH | Last | 8 bis 12 Wdh. | nein |
 | kh\_seit\_ausfallschritt | Dumbbell Lateral Lunges | Einbein | Quadrizeps | Gesäß | 5 | KH/KB | Last | 8 bis 12 Wdh. | nein |
-| glute\_bridge | Glute Bridges | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 1 | keins | KG | 12 bis 20 Wdh. | ja |
+| glute\_bridge | Glute Bridges (Hip Thrust vom Boden) | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 1 | keins | KG | 12 bis 20 Wdh. | ja |
 | mini\_glute\_bridge | Mini-Band Glute Bridges | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 2 | MINI | Band | 12 bis 20 Wdh. | ja |
 | band\_pull\_through | Band Pull-Throughs | Huefte | Gesäß | Hintere Oberschenkel | 3 | BAND + ANKER | Band | 12 bis 15 Wdh. | nein |
 | hip\_thrust\_einbeinig | Single-Leg Hip Thrusts | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 3 | ERH/BANK/SCHRAEG | KG | 8 bis 15 Wdh. | nein |
@@ -162,8 +162,8 @@ Der Nutzer kann eigene Utensilien anlegen (Name, ID) und sie eigenen Übungen zu
 | donkey\_kicks | Donkey Kicks | Huefte | Gesäß | keine | 1 | keins | KG | 12 bis 20 Wdh. | ja |
 | hip\_thrust | Hip Thrusts | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 2 | ERH/BANK/SCHRAEG | KG | 12 bis 20 Wdh. | nein |
 | rdl\_einbeinig | Single-Leg Romanian Deadlifts | Huefte | Hintere Oberschenkel | Gesäß | 2 | keins | KG | 8 bis 12 Wdh. | nein |
-| glute\_bridge\_einbeinig | Single-Leg Glute Bridges | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 2 | keins | KG | 8 bis 15 Wdh. | nein |
-| kh\_glute\_bridge | Dumbbell Glute Bridges (nur ohne Bank und Schrägbank) | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 4 | KH | Last | 10 bis 15 Wdh. | nein |
+| glute\_bridge\_einbeinig | Single-Leg Glute Bridges (Hip Thrust vom Boden) | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 2 | keins | KG | 8 bis 15 Wdh. | nein |
+| kh\_glute\_bridge | Dumbbell Glute Bridges (Hip Thrust vom Boden) | Huefte | Gesäß | Hintere Oberschenkel (0,25) | 4 | KH | Last | 10 bis 15 Wdh. | nein |
 | kh\_kreuzheben | Dumbbell Deadlifts | Huefte | Gesäß | Hintere Oberschenkel, Rücken | 5 | KH | Last | 8 bis 12 Wdh. | nein |
 | kh\_swing | Dumbbell Swings (nur ohne Kettlebell) | Huefte | Gesäß | Hintere Oberschenkel | 5 | KH | Last | 12 bis 20 Wdh. | ja |
 | lh\_rdl | Barbell Romanian Deadlifts | Huefte | Hintere Oberschenkel | Gesäß | 6 | LH | Last | 6 bis 10 Wdh. | nein |

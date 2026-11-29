@@ -74,13 +74,16 @@ describe('Nur ohne bestimmtes Utensil', () => {
     expect(haupt(z, 'vZug', ort(['KH', 'BANK', 'STANGE']))).not.toContain('kh_pullover');
   });
 
-  it('Boden-Flys und Glute Bridges mit Hantel nur ohne Bank, Swings mit Kurzhantel nur ohne Kettlebell', () => {
+  it('Boden-Flys nur ohne Bank, Glute Bridges mit Hantel auch mit Bank (29.11.2026), Swings mit Kurzhantel nur ohne Kettlebell', () => {
     const z = voll();
     const moeglich = (id: string, utensilien: string[]) => uebungMoeglich(ort(utensilien), uebungVon(z, id)!);
     expect(moeglich('kh_boden_flys', ['KH'])).toBe(true);
     expect(moeglich('kh_boden_flys', ['KH', 'BANK'])).toBe(false);
     expect(moeglich('kh_glute_bridge', ['KH'])).toBe(true);
-    expect(moeglich('kh_glute_bridge', ['KH', 'SCHRAEG'])).toBe(false);
+    expect(moeglich('kh_glute_bridge', ['KH', 'SCHRAEG'])).toBe(true);
+    expect(moeglich('kh_glute_bridge', ['KH', 'BANK'])).toBe(true);
+    // Mit Bank bleibt der Hip Thrust auf der Bank die Hauptübung (Entscheidung 29.11.2026).
+    expect(haupt(voll([ort(['KH', 'BANK'])]), 'Huefte', ort(['KH', 'BANK']))[0]).toBe('kh_hip_thrust');
     expect(moeglich('kh_swing', ['KH'])).toBe(true);
     expect(moeglich('kh_swing', ['KH', 'KB'])).toBe(false);
   });
