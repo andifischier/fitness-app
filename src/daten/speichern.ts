@@ -227,19 +227,18 @@ export async function loescheBeendeteEinheit(einheitId: string, d: FitnessDb = d
 
 // ---------- Abschluss und Bewertung der Übungen ----------
 
-// Speichert Gesamtanstrengung und Notiz einer beendeten Einheit sowie die Sterne der gefragten Übungen
+// Speichert die Notiz einer beendeten Einheit sowie die Sterne der gefragten Übungen
 // (`gefragt`, auch ohne Antwort; Entscheidung 29.10.2026). Eine Bewertung mit 1 Stern ersetzt die
 // Hauptvariante ab der nächsten Einheit (falls am Ort möglich).
 export async function speichereAbschluss(einheitId: string, angaben: {
-  gesamtbewertung?: Sterne; notiz?: string; bewertungen: Record<string, Sterne>; gefragt?: string[];
+  notiz?: string; bewertungen: Record<string, Sterne>; gefragt?: string[];
 }, jetzt: string, d: FitnessDb = db): Promise<boolean> {
   return d.transaction('rw', TABELLEN.map((t) => d.table(t)), async () => {
     const alt = await d.einheiten.get(einheitId);
     if (!alt || (alt.status !== 'abgeschlossen' && alt.status !== 'abgebrochen')) return false;
     const einheit: Einheit = { ...alt };
-    delete einheit.gesamtbewertung;
+    // Die Gesamtanstrengung wird seit 03.12.2026 nicht mehr gefragt; ältere Werte bleiben gespeichert.
     delete einheit.notiz;
-    if (angaben.gesamtbewertung) einheit.gesamtbewertung = angaben.gesamtbewertung;
     const notiz = angaben.notiz?.trim();
     if (notiz) einheit.notiz = notiz;
     await d.einheiten.put(einheit);

@@ -134,7 +134,7 @@ describe('Auswertung wie ausgeruht', () => {
   it('knapp unter dem gesenkten Ziel: das Ziel der Variante bleibt bei 12, kein Rückschritt durch Müdigkeit', () => {
     const z = liegestuetzZustand();
     const p: Position = {
-      uebungId: 'liegestuetz', saetze: 3, zielWdh: 12 - W, vorbelastet: W, feedback: 'schwer',
+      uebungId: 'liegestuetz', saetze: 3, zielWdh: 12 - W, vorbelastet: W,
       ergebnisse: [10, 10, 9].map((wdh, i) => ({ nr: i + 1, wdh, zeit: MO })),
     };
     expect(werteUebungAus(z, p, MO, 'zuhause').variante.zielWdh).toBe(12);

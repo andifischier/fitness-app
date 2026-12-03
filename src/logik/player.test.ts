@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { MESSSATZ } from '../konfiguration';
 import {
   aktuellerBlock, aktuellerSchritt, balkenAbschnitte, beende, bewerteAlle, letzterSatzAm, blockwechselNach, erledigteSaetze, feedbackVorschlag, fortschrittshinweis, istKalibrierung, kalibriere, letztesMal, offeneFeedbacks, pauseNach,
   bandAuswahl, lastWaehlbar, satzVorgabe, schritte, setzeFeedback, starte, trageSatzEin,
@@ -7,7 +6,7 @@ import {
 import { bereichFuer } from './planung';
 import { werteUebungAus } from './progression';
 import { zustand } from './testhilfe';
-import type { AppZustand, Einheit, Position } from './typen';
+import type { AppZustand, Einheit, Feedback, Position } from './typen';
 import { uebungVon } from './verlauf';
 
 const positionVonEinheit = (e: Einheit) => e.bloecke[2]!.positionen[0]!;
@@ -286,42 +285,30 @@ describe('Ziel und Vorgabe', () => {
     expect(satzVorgabe(z, MIX, liste[0]!)).toMatchObject({ art: 'maxTest', wert: 0, zaehlen: true });
   });
 
-  it('nennt die Reserve laut Einstellung; der letzte Satz ist der Messsatz (Entscheidungen 01.11.2026)', () => {
+  // Seit 03.12.2026 (Entscheidung) gibt es keinen Messsatz mehr: Nach dem letzten Satz jeder Übung (nicht beim
+  // Max-Test und nicht im Kalibrierungssatz) fragt die App „Leichter“, „Passt“ oder „Steigern“.
+  it('nennt die Reserve laut Einstellung; nach dem letzten Satz folgt die Frage nach dem nächsten Mal', () => {
     expect(satzVorgabe(z, MIX, liste[1]!).reserve).toBe('Aufhören, wenn noch 1 bis 3 Wiederholungen gingen.');
-    expect(satzVorgabe(z, MIX, liste[1]!).messReserve).toBeUndefined();
+    expect(satzVorgabe(z, MIX, liste[1]!).frageNachher).toBeUndefined();
     const schonend = { ...z, einstellungen: [{ ...z.einstellungen[0]!, zielReserve: '2-3' as const }] };
     expect(satzVorgabe(schonend, MIX, liste[1]!).reserve).toContain('2 bis 3');
-    // Grundübung: Schluss, wenn noch 2 saubere gingen; Isolation: bis zur letzten sauberen.
-    expect(satzVorgabe(z, MIX, liste[5]!)).toMatchObject({ messReserve: 2 });
-    expect(satzVorgabe(z, MIX, liste[5]!).reserve).toBe('Letzter Satz: so viele saubere Wiederholungen wie möglich. Schluss, wenn noch 2 gingen.');
-    expect(satzVorgabe(z, MIX, liste[6]!).messReserve).toBeUndefined();
-    expect(satzVorgabe(z, MIX, liste[7]!)).toMatchObject({ messReserve: 0 });
-    expect(satzVorgabe(z, MIX, liste[7]!).reserve).toContain('bis keine saubere mehr geht');
-    // Schonend je eine mehr; Max-Test ohne Messsatz.
-    expect(satzVorgabe(schonend, MIX, liste[5]!).messReserve).toBe(3);
-    expect(satzVorgabe(schonend, MIX, liste[7]!).messReserve).toBe(1);
-    expect(satzVorgabe(z, MIX, liste[0]!).messReserve).toBeUndefined();
+    expect(satzVorgabe(z, MIX, liste[5]!)).toMatchObject({ frageNachher: true });
+    expect(satzVorgabe(z, MIX, liste[5]!).reserve).toBe('Aufhören, wenn noch 1 bis 3 Wiederholungen gingen.');
+    expect(satzVorgabe(z, MIX, liste[6]!).frageNachher).toBeUndefined();
+    expect(satzVorgabe(z, MIX, liste[7]!)).toMatchObject({ frageNachher: true });
+    expect(satzVorgabe(z, MIX, liste[0]!).frageNachher).toBeUndefined();
   });
 
-  it('speichert im Messsatz Reserve und Technik; daraus folgt das Feedback der Übung', () => {
-    const curls = (wdh: number, reserve: number, technikUnsauber = false) =>
+  it('speichert nach dem letzten Satz den Wunsch als Feedback der Übung, ohne Reserve', () => {
+    const curls = (wdh: number, wunsch: Feedback) =>
       positionVonEinheit(trageSatzEin(z, trageSatzEin(z, MIX, liste[6]!, 12, '2026-10-20T18:20:00'), liste[7]!, wdh,
-        '2026-10-20T18:22:00', undefined, { reserve, technikUnsauber }));
-    expect(curls(13, 0)).toMatchObject({ reserve: 0, feedback: 'passend' });
-    expect(curls(13, 0).technikUnsauber).toBeUndefined();
-    expect(curls(12, 4)).toMatchObject({ reserve: 4, feedback: 'leicht' });
-    expect(curls(12, 0, true)).toMatchObject({ technikUnsauber: true, feedback: 'schwer' });
-    // Mit Ziel-Reserve 1 wären nur 8 gegangen (9 + 0 − 1), mehr als 2 unter dem Ziel 12: zu schwer.
-    expect(curls(9, 0)).toMatchObject({ feedback: 'schwer' });
-    expect(curls(12, 9).reserve).toBe(5);
-    // Grobe Stufen (Entscheidung 09.11.2026): „Noch 1 bis 2“ = 1,5 bleibt ungerundet und ist passend,
-    // „Noch 3 oder mehr“ = 4 ist zu leicht.
-    expect(curls(12, MESSSATZ.stufen.einsBisZwei)).toMatchObject({ reserve: 1.5, feedback: 'passend' });
-    expect(curls(12, MESSSATZ.stufen.dreiOderMehr)).toMatchObject({ reserve: 4, feedback: 'leicht' });
-    expect(curls(12, 3)).toMatchObject({ feedback: 'leicht' });
-    // Ohne Messung (z. B. ältere Daten) bleibt das Feedback offen.
-    expect(trageSatzEin(z, MIX, liste[1]!, 10, '2026-10-20T18:10:00', undefined, { reserve: 2, technikUnsauber: false })
-      .bloecke[1]!.positionen[0]!.reserve).toBeUndefined();
+        '2026-10-20T18:22:00', undefined, wunsch));
+    expect(curls(12, 'leicht')).toMatchObject({ feedback: 'leicht', wunsch: true });
+    expect(curls(12, 'passend')).toMatchObject({ feedback: 'passend', wunsch: true });
+    expect(curls(9, 'schwer')).toMatchObject({ feedback: 'schwer', wunsch: true });
+    expect(curls(12, 'leicht').reserve).toBeUndefined();
+    // Vor dem letzten Satz zählt kein Wunsch.
+    expect(trageSatzEin(z, MIX, liste[1]!, 10, '2026-10-20T18:10:00', undefined, 'leicht').bloecke[1]!.positionen[0]!.feedback).toBeUndefined();
   });
 
   it('speichert Halteübungen in Sekunden', () => {
@@ -368,8 +355,9 @@ describe('Kalibrierungssatz', () => {
     nach = trageSatzEin(z, nach, s2!, 10, jetzt);
     nach = trageSatzEin(z, nach, schritte(nach)[2]!, 9, jetzt);
     const { variante } = werteUebungAus(z, nach.bloecke[0]!.positionen[0]!, jetzt, 'zuhause');
-    // erster Satz nach der Kalibrierung: 12 kg × 10 bei Ziel 8 → passend, Ziel +2
-    expect(variante).toMatchObject({ last: 12, zielWdh: 10, bestErsterSatz: 10 });
+    // erster Satz nach der Kalibrierung: 12 kg × 10, dann 9 bei Ziel 8; ohne Wunsch gilt „Passt“: Ziel bleibt
+    // (seit 03.12.2026, Entscheidung), 9 im letzten Satz wird auf die gerade Zahl 8 abgerundet
+    expect(variante).toMatchObject({ last: 12, zielWdh: 8, bestErsterSatz: 10 });
   });
 });
 

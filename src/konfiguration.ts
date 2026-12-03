@@ -185,7 +185,11 @@ export const EINHEIT = {
   // Wunschdauer bekommen nur die schon geplanten Muskeln mehr, bis zu so vielen Sätzen je Muskel und Einheit
   // (auch über das Wochenziel), höchstens 3 Übungen je Muskel und 10 Übungen im Zeitbudget
   mehrZeit: { maxSaetzeProMuskel: 16, maxUebungenJeMuskel: 3, maxUebungen: 10 },
-  saetzeProUebung: { min: 2, max: 4, maxWenigEinheiten: 5, wenigBisPrognose: 2 },  // bei 1 bis 2 Einheiten bis 5 Sätze
+  // Höchstens 4 Sätze je Übung, auch bei 1 bis 2 Einheiten (Entscheidung 03.12.2026, vorher dort bis 5): mehr
+  // Volumen kommt über eine weitere Übung statt über einen 5. Satz
+  saetzeProUebung: { min: 2, max: 4 },
+  // Dafür bei einer Prognose von 1 bis 2 bis zu 8 statt 6 Übungen im Zeitbudget (Entscheidung 03.12.2026)
+  maxUebungenWenigEinheiten: { uebungen: 8, bisPrognose: 2 },
   minOffenerBedarf: 0.25,
   maxSaetzeBauchWaden: 3,
   // Vorbelastung (Entscheidung 02.11.2026): Hat der Hauptmuskel einer Übung in dieser Einheit schon
@@ -347,15 +351,22 @@ export const PROGRESSION = {
   zielReserveSchonend: 2,
   e1rmGlaettung: 0.5,
   e1rmTeiler: 30,
-  // Steigerung in 2er-Schritten (Entscheidung 09.11.2026): +2 bei „passend“, +4 bei „zu leicht“; Ziele mit
-  // Wiederholungen sind gerade Zahlen (ungerade Werte werden abgerundet, z. B. 11 auf 10)
-  zielPlusPassend: 2,
-  zielPlusLeicht: 4,
+  // Ziele mit Wiederholungen sind gerade Zahlen (Entscheidung 09.11.2026; ungerade werden abgerundet, 11 auf 10).
+  // Nach jeder Übung sagt der Nutzer „Leichter“, „Passt“ oder „Steigern“ (Entscheidung 03.12.2026, ersetzt die
+  // Reserve-Frage und „+2 bei passend, +4 bei zu leicht“): „Passt“ hält das Ziel, „Steigern“ nimmt mehr Gewicht
+  // bzw. die schwerere Variante, sonst 2 Wdh. (Halteübungen 5 Sek.) mehr; „Leichter“ 2 Wdh. (5 Sek.) weniger,
+  // am unteren Ende des Bereichs leichteres Gewicht, Band oder Variante.
   wdhSchritt: 2,
-  // „Zu leicht“ bei Last: sofort schwerer, wenn die Schätzung dort mindestens U − so viele zulässt
-  // (Entscheidung 30.10.2026)
+  zielPlusSteigern: 2,
+  zielMinusLeichter: 2,
+  zeitPlusSteigern: 5,
+  zeitMinusLeichter: 5,
+  // „Steigern“ bei Last: das nächste Gewicht, wenn die Schätzung dort mindestens U − so viele im letzten Satz
+  // zulässt oder das Ziel sonst über O stiege (Entscheidung 30.10.2026, seit 03.12.2026 für „Steigern“)
   leichtSchwererAbUnterU: 1,
-  dehnungUeberO: 3,
+  // „Steigern“ ohne Gewicht: stärkeres Band bzw. schwerere Variante, sobald der letzte Satz mindestens die Mitte
+  // des Bereichs erreicht oder das Ziel sonst über O stiege (Annahme 03.12.2026)
+  steigernVarianteAbAnteil: 0.5,
   dehnungLastEnde: 5,
   deutlichVerfehltUnterU: 2,
   // Letzter Satz zählt (Entscheidung 30.10.2026): fehlen dort mehr als so viele Wdh. (Sek.: × 5) zum Ziel,
@@ -369,12 +380,9 @@ export const PROGRESSION = {
   // das Ziel für den letzten Satz (Steigerung und Laststeigerung)
   ermuedungProSatz: 1,
   eingewoehnungEinheiten: 2,
-  kgMaxUeberBestem: 4,           // „zu leicht“ +4 darf über den besten ersten Satz hinaus (Entscheidung 09.11.2026)
   // Leichteste Möglichkeit am Ort (keine leichtere Variante, Last oder Band): Das Ziel darf unter den
   // Bereich sinken, aber nicht unter diese Werte (Entscheidung 30.10.2026)
   minZielLeichteste: { wdh: 1, sek: 5 },
-  zeitPlusPassend: 5,
-  zeitPlusLeicht: 10,
   neueVarianteReserve: 3,
   zwischenstufeAbStufen: 2,
   tempoAbsenkenSek: 3,
@@ -390,8 +398,6 @@ export const VOLUMENGRENZE = {
   bewertenAbAnteilZiel: 0.8,
   stillstandWochen: 4,            // +2 frühestens so viele bewertete Wochen nach der letzten Änderung
   senkenAbstandWochen: 2,         // −2 frühestens so viele bewertete Wochen nach der letzten Änderung
-  anstrengungHoechstens: 3,
-  anstrengungAb: 4,
   schritt: 2,
   minUeberUntergrenze: 2,
   maxUeberBestem: 4,
@@ -426,13 +432,6 @@ export const MESSSATZ = {
 // Erholungswochen und Trainingspause
 export const ERHOLUNGSWOCHE = {
   musterMitAbfall: 2,             // Muster mit gefallenem Verlauf (Entscheidung 01.11.2026)
-  anstrengungWorkouts: 4,
-  anstrengungAb: 4.5,                 // ohne genug eigene Bewertungen
-  // Entscheidung 01.11.2026: Schnitt der letzten 4 mindestens so viel über dem eigenen Schnitt der
-  // 8 Wochen davor (dafür mindestens 4 bewertete Einheiten)
-  anstrengungUeberEigenem: 1,
-  anstrengungEigeneWochen: 8,
-  anstrengungEigeneMin: 4,
   // In der Erholungswoche 1 Wdh. (Halteübungen 5 Sek.) mehr Reserve: Ziel entsprechend niedriger,
   // Messsatz endet 1 früher; Ziel und Last der Variante bleiben unverändert
   reservePlus: 1,

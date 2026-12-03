@@ -13,7 +13,7 @@ import {
 import { erholungswocheAngebot } from '../logik/progression';
 import { ort } from '../logik/testhilfe';
 import { testtagEinheit } from '../logik/testtag';
-import { type AppZustand, type Einheit, type Sterne } from '../logik/typen';
+import { type AppZustand, type Einheit } from '../logik/typen';
 import { uebungVon } from '../logik/verlauf';
 import { MAXTEST } from '../konfiguration';
 import { exportiere, importiere } from './backup';
@@ -75,7 +75,7 @@ interface Protokoll {
 
 // Eine Einheit wie in der App: Startfragen, erstellen, Aufwärmen, alle Sätze, Feedback, Abschluss.
 async function trainiere(d: FitnessDb, jetzt: string, woche: number, prognose: number, ortId: string,
-  anstrengung: Sterne, erholungAnnehmen: boolean): Promise<Protokoll> {
+  erholungAnnehmen: boolean): Promise<Protokoll> {
   await fuehreWochenabschluesseAus(jetzt, d);
   const z = await ladeZustand(d);
   const fragen = startfragen(z, jetzt);
@@ -96,17 +96,15 @@ async function trainiere(d: FitnessDb, jetzt: string, woche: number, prognose: n
     const s = schritte(e)[aktuellerSchritt(e)]!;
     const v = satzVorgabe(zLauf, e, s);
     const wert = v.art === 'maxTest' ? (uebungVon(zLauf, e.bloecke[s.block]!.positionen[s.position]!.uebungId)?.bereich.einheit === 'Sek.' ? 55 : 14) : v.wert;
-    // Messsatz (Entscheidung 01.11.2026): Ziel geschafft, noch 2 saubere wären gegangen.
-    // Seit 23.11.2026 („nur wenn Luft da ist“) macht der Messsatz so viele wie möglich: 2 über dem Ziel.
-    const messung = v.messReserve !== undefined ? { reserve: 2, technikUnsauber: false } : undefined;
-    e = trageSatzEin(zLauf, e, s, messung ? wert + 2 : wert, plusMinuten(start, 2 + i), v.kalibrierung ? v.last : undefined, messung);
+    // Nach dem letzten Satz (Entscheidung 03.12.2026): Ziel geschafft, „Steigern“.
+    e = trageSatzEin(zLauf, e, s, wert, plusMinuten(start, 2 + i), v.kalibrierung ? v.last : undefined, v.frageNachher ? 'leicht' : undefined);
     for (const stelle of offeneFeedbacks(e)) e = setzeFeedback(e, stelle, 'passend');
     expect(await speichereLaufendeEinheit(e, d)).toBe(true);
   }
   const ende = plusMinuten(start, 40);
   const fertig = await beendeEinheit(e, ende, d);
   expect(fertig?.einheit.status).toBe('abgeschlossen');
-  await speichereAbschluss(e.id, { gesamtbewertung: anstrengung, bewertungen: {} }, ende, d);
+  await speichereAbschluss(e.id, { bewertungen: {} }, ende, d);
   return { zustandVorher: z, einheit: geplant, jetzt, woche, prognoseAbgefragt: fragen.prognoseAbfragen, angebot, erholungswoche };
 }
 
@@ -125,7 +123,7 @@ async function zwoelfWochen(d: FitnessDb): Promise<Protokoll[]> {
   for (const [w, woche] of PLAN.entries()) {
     for (const tag of woche.tage) {
       const ortId = woche.studio === tag ? STUDIO.id : ZUHAUSE.id;
-      protokoll.push(await trainiere(d, trainingszeit(w * 7 + tag), w, woche.prognose, ortId, 3, true));
+      protokoll.push(await trainiere(d, trainingszeit(w * 7 + tag), w, woche.prognose, ortId, true));
     }
   }
   return protokoll;
@@ -265,8 +263,8 @@ describe('Endabnahme: 12 Wochen im Ablauf der App', () => {
     await speichereOrt(ZUHAUSE, d);
     await testtag(d);
     const grenzen = async () => Object.fromEntries((await ladeZustand(d)).muskeln.map((m) => [m.muskel, m.persoenlicheGrenze]));
-    for (const tag of [0, 2, 4]) await trainiere(d, um(tag, '18:00:00'), 0, 3, ZUHAUSE.id, 3, true);
-    await trainiere(d, um(8, '18:00:00'), 1, 1, ZUHAUSE.id, 3, true);   // schwache Woche: 1 Einheit
+    for (const tag of [0, 2, 4]) await trainiere(d, um(tag, '18:00:00'), 0, 3, ZUHAUSE.id, true);
+    await trainiere(d, um(8, '18:00:00'), 1, 1, ZUHAUSE.id, true);   // schwache Woche: 1 Einheit
     await fuehreWochenabschluesseAus(um(14, '08:00:00'), d);
     const vorher = await grenzen();
     // Wochenabschluss der schwachen Woche ist gelaufen; nichts hat sich durch sie geändert.
@@ -276,22 +274,14 @@ describe('Endabnahme: 12 Wochen im Ablauf der App', () => {
     expect(await grenzen()).toEqual(vorher);
   });
 
-  it('sehr hohe Anstrengung führt zum Angebot einer Erholungswoche; angenommen: halbes Volumen, kein Max-Test, kein Zirkel',
-    { timeout: 60_000 }, async () => {
-      const d = neueDb();
-      await speichereOrt(ZUHAUSE, d);
-      await testtag(d);
-      const protokoll: Protokoll[] = [];
-      for (const tag of [0, 2, 4, 5]) protokoll.push(await trainiere(d, um(tag, '18:00:00'), 0, 4, ZUHAUSE.id, 5, true));
-      expect(protokoll.map((p) => p.angebot)).toEqual([null, null, null, null]);   // Angebot erst in der Folgewoche
-      const naechste = await trainiere(d, um(7, '18:00:00'), 1, 3, ZUHAUSE.id, 3, true);
-      expect(naechste.angebot).toBe('anstrengung');
-      expect(naechste.erholungswoche).toBe(true);
-      const woche = (await ladeZustand(d)).wochen.find((w) => w.id === isoWoche(um(7, '12:00:00')))!;
-      expect(woche.erholungswoche).toBe(true);
-      const normal = (await ladeZustand(d)).wochen.find((w) => w.id === isoWoche(um(0, '12:00:00')))!;
-      expect(woche.ziele.Brust).toBeLessThanOrEqual(Math.ceil(normal.ziele.Brust / 2));
-      expect(maxTestPositionen(naechste.einheit)).toEqual([]);
-      expect(naechste.einheit.format).not.toBe('zirkel');
-    });
+  // Seit 03.12.2026 (Entscheidung) fragt die App nicht mehr nach der Gesamtanstrengung; sie löst kein Angebot aus.
+  it('vier Einheiten in einer Woche ohne Leistungsabfall: kein Angebot einer Erholungswoche', { timeout: 60_000 }, async () => {
+    const d = neueDb();
+    await speichereOrt(ZUHAUSE, d);
+    await testtag(d);
+    for (const tag of [0, 2, 4, 5]) await trainiere(d, um(tag, '18:00:00'), 0, 4, ZUHAUSE.id, true);
+    const naechste = await trainiere(d, um(7, '18:00:00'), 1, 3, ZUHAUSE.id, true);
+    expect(naechste.angebot).toBeNull();
+    expect(naechste.erholungswoche).toBe(false);
+  });
 });

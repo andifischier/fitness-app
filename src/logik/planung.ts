@@ -889,8 +889,7 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
       && !gewaehlt.some((a) => a.k.uebung.muster === x.uebung.muster) && moeglich(x));
   };
   const offen = () => kandidaten.filter((k) => moeglich(k) && vielfalt(k));
-  const { min, maxWenigEinheiten, wenigBisPrognose } = EINHEIT.saetzeProUebung;
-  const maxUeblich = prognose <= wenigBisPrognose ? maxWenigEinheiten : EINHEIT.saetzeProUebung.max;
+  const { min, max: maxUeblich } = EINHEIT.saetzeProUebung;
   const maxSaetze = (u: Uebung) => (nieTrainiert(z, u.id) ? Math.min(maxUeblich, EINHEIT.maxSaetzeErstesMal) : maxUeblich);
   const fuelle = (maxUebungen: number) => { while (gesamt < budget && gewaehlt.length < maxUebungen) {
     const liste = offen();
@@ -924,7 +923,8 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
     gesamt += saetze * kosten(beste.uebung);
     for (const [m, v] of beitrag(beste.uebung)) dosis[m] += saetze * v;
   } };
-  fuelle(EINHEIT.maxUebungen);
+  const { uebungen: maxWenig, bisPrognose: wenigBis } = EINHEIT.maxUebungenWenigEinheiten;
+  fuelle(prognose <= wenigBis ? maxWenig : EINHEIT.maxUebungen);
   // Zeitbudget voll: kein ganzer Satz passt mehr (einseitige Sätze kosten mehr als einer).
   const bedarfOffen = budget - gesamt < 1 - 1e-9 && offen().length > 0;
 

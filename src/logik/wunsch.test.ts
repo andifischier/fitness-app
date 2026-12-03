@@ -160,3 +160,16 @@ function alleSaetze(e: Einheit): Einheit {
     })),
   };
 }
+
+// Entscheidung 03.12.2026: höchstens 4 Sätze je Übung, auch bei 1 bis 2 Einheiten und mit langer Wunschdauer;
+// mehr Volumen kommt über weitere Übungen.
+describe('höchstens 4 Sätze je Übung', () => {
+  it('Prognose 2 und 60 Min Wunschdauer: keine Übung mit 5 Sätzen', () => {
+    const z = setzePrognose(eingespielt(zustand({ orte: [ort()] })), jetzt, 2);
+    for (const extra of [{}, { dauerMin: 60 }, { dauerMin: 60, muskeln: ['Bizeps', 'Ruecken'] as Muskel[] }]) {
+      const e = erstelleEinheit(z, eingabe(z, { prognose: 2, ...extra }));
+      for (const p of e.bloecke.flatMap((b) => b.positionen)) expect(p.saetze).toBeLessThanOrEqual(EINHEIT.saetzeProUebung.max);
+      expect(EINHEIT.saetzeProUebung.max).toBe(4);
+    }
+  });
+});

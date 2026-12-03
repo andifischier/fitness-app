@@ -144,6 +144,8 @@ export interface Position {
   // (seit 09.11.2026 grobe Stufen 0, 1,5 und 4; ältere Daten 0 bis 5), und ob die Technik unsauber wurde.
   // Daraus folgt `feedback`.
   reserve?: number; technikUnsauber?: boolean;
+  // Seit 03.12.2026 (Entscheidung): `feedback` kam aus der Frage „Leichter / Passt / Steigern“ (ein Wunsch, keine Reserve)
+  wunsch?: boolean;
 }
 export interface Block {
   typ: 'einzeln' | 'supersatz' | 'zirkel'; positionen: Position[];

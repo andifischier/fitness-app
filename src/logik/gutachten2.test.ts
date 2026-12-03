@@ -107,7 +107,7 @@ describe('Ziel „Kraft“: A, A, B', () => {
   });
 });
 
-describe('Erholungswoche: Anstrengung im Vergleich zum eigenen Schnitt', () => {
+describe('Erholungswoche: Gesamtanstrengung zählt nicht mehr', () => {
   const mitBewertungen = (werte: number[]): AppZustand => {
     const z = zustand();
     const einheiten: Einheit[] = werte.map((w, i) => {
@@ -119,10 +119,10 @@ describe('Erholungswoche: Anstrengung im Vergleich zum eigenen Schnitt', () => {
     return { ...z, einheiten };
   };
 
-  it('wer sonst bei 2 liegt, bekommt bei 3,5 im Schnitt ein Angebot; wer sonst bei 4 liegt, bei 4,5 nicht', () => {
-    expect(erholungswocheAngebot(mitBewertungen([2, 2, 2, 2, 2, 2, 3, 4, 3, 4]), MONTAG)).toBe('anstrengung');
+  // Seit 03.12.2026 (Entscheidung) zählt die Gesamtanstrengung nicht mehr.
+  it('ältere Bewertungen der Anstrengung lösen kein Angebot mehr aus', () => {
+    expect(erholungswocheAngebot(mitBewertungen([2, 2, 2, 2, 2, 2, 3, 4, 3, 4]), MONTAG)).toBeNull();
     expect(erholungswocheAngebot(mitBewertungen([4, 4, 4, 4, 4, 4, 5, 4, 5, 4]), MONTAG)).toBeNull();
-    // Ohne genug eigene Bewertungen gilt weiter fest 4,5.
-    expect(erholungswocheAngebot(mitBewertungen([5, 4, 5, 4]), MONTAG)).toBe('anstrengung');
+    expect(erholungswocheAngebot(mitBewertungen([5, 4, 5, 4]), MONTAG)).toBeNull();
   });
 });

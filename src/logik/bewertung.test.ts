@@ -312,14 +312,16 @@ describe('Nächste Einheit nach dem Feedback', () => {
     });
     const bank = einheit('kh_bankdruecken', 12, { last: 16 });
     const p = bank.bloecke[0]!.positionen[0]!;
-    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'passend' }, JETZT)).toMatchObject({ uebungId: 'kh_bankdruecken', last: 18, neueVariante: false });
-    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'schwer' }, JETZT)).toMatchObject({ last: 16, zielWdh: 12 });
+    // Seit 03.12.2026 (Entscheidung): „Steigern“ nimmt das nächste Gewicht, „Passt“ hält alles.
+    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'leicht' }, JETZT)).toMatchObject({ uebungId: 'kh_bankdruecken', last: 18, neueVariante: false });
+    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'passend' }, JETZT)).toMatchObject({ last: 16, zielWdh: 12 });
+    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'schwer' }, JETZT)).toMatchObject({ last: 16, zielWdh: 10 });
 
     // Körpergewicht: erster Satz erreicht die Obergrenze, die nächste Variante folgt (seit 01.11.2026 die
     // Zwischenstufe Pause Pushups).
     const ohneHanteln = { ...voll({}, gespeichert(['liegestuetz', 'liegestuetz_erhoeht_haende'])), orte: [ort(['ERH'])] };
     const kg = einheit('liegestuetz', 25);
-    const n = vorschauNaechstesMal(ohneHanteln, kg, { ...kg.bloecke[0]!.positionen[0]!, zielWdh: 15, feedback: 'passend' }, JETZT);
+    const n = vorschauNaechstesMal(ohneHanteln, kg, { ...kg.bloecke[0]!.positionen[0]!, zielWdh: 15, feedback: 'leicht' }, JETZT);
     expect(n).toMatchObject({ uebungId: 'liegestuetz_pause', neueVariante: true, kalibrierung: false });
     expect(STANDARD_EINSTELLUNGEN.bewertungen).toBeUndefined();
   });

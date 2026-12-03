@@ -31,7 +31,6 @@ export function StartSeite() {
 
 const GRUND_TEXT: Record<ErholungswocheGrund, string> = {
   leistung: 'Deine Leistung ist zuletzt bei mehreren Übungen gesunken.',
-  anstrengung: 'Deine letzten Einheiten waren sehr anstrengend.',
   zehnWochen: 'Du trainierst seit 10 Wochen ohne leichtere Woche.',
 };
 

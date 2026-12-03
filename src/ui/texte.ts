@@ -1,5 +1,5 @@
 // Anzeigenamen für IDs aus Datenmodell und Konfiguration (Deutsch, kurz).
-import { PLAYER, PROGRESSION } from '../konfiguration';
+import { PROGRESSION } from '../konfiguration';
 import type { Fortschrittshinweis } from '../logik/player';
 import type { NaechstesMal, Rekord } from '../logik/progression';
 import type {
@@ -173,20 +173,16 @@ export function muskelgruppenText(muskeln: Iterable<Muskel>): string {
 
 // ---------- Übungsfeedback und Abschluss (Paket 8) ----------
 
-// Die drei Buttons mit Definition; Halteübungen in Sekunden (Entscheidung 21.10.2026).
+// Die drei Wünsche für das nächste Mal (Entscheidung 03.12.2026, ersetzt „zu leicht / passend / zu schwer“),
+// in der Reihenfolge Leichter, Passt, Steigern; Halteübungen in Sekunden.
 export function feedbackOptionen(inSek: boolean): { wert: Feedback; titel: string; text: string }[] {
-  const h = PLAYER.reserveHaltenSek.bis;
-  return inSek
-    ? [
-      { wert: 'leicht', titel: 'Zu leicht', text: `Mehr als ${h} Sekunden wären noch gegangen` },
-      { wert: 'passend', titel: 'Passend', text: `Bis ${h} Sekunden wären noch gegangen` },
-      { wert: 'schwer', titel: 'Zu schwer', text: 'Ziel nicht geschafft oder Haltung brach ein' },
-    ]
-    : [
-      { wert: 'leicht', titel: 'Zu leicht', text: '4 oder mehr Wiederholungen wären noch gegangen' },
-      { wert: 'passend', titel: 'Passend', text: '1 bis 3 Wiederholungen wären noch gegangen' },
-      { wert: 'schwer', titel: 'Zu schwer', text: 'Ziel nicht geschafft oder Technik brach ein' },
-    ];
+  const minus = inSek ? `${PROGRESSION.zeitMinusLeichter} Sek.` : `${PROGRESSION.zielMinusLeichter} Wiederholungen`;
+  const plus = inSek ? `${PROGRESSION.zeitPlusSteigern} Sek.` : `${PROGRESSION.zielPlusSteigern} Wiederholungen`;
+  return [
+    { wert: 'schwer', titel: 'Leichter', text: `Nächstes Mal ${minus} weniger, wenn nötig leichter.` },
+    { wert: 'passend', titel: 'Passt', text: 'Nächstes Mal genauso.' },
+    { wert: 'leicht', titel: 'Steigern', text: `Nächstes Mal schwerer, sonst ${plus} mehr.` },
+  ];
 }
 
 // Folgetext unter dem Feedback: „Nächstes Mal: 16 kg je Hand, Ziel 11 je Satz.“ (Entscheidung 30.10.2026:

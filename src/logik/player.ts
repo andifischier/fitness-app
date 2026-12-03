@@ -2,14 +2,14 @@
 // Kalibrierungssatz und „Letztes Mal“. Rein und deterministisch: Die Zeit wird übergeben. Wo das
 // Training steht, ergibt sich allein aus den gespeicherten Satzergebnissen; so setzt ein
 // Neustart der App am richtigen Satz fort.
-import { BEWERTUNG, ERHOLUNGSWOCHE, MESSSATZ, PLAYER, PROGRESSION } from '../konfiguration';
+import { BEWERTUNG, PLAYER, PROGRESSION } from '../konfiguration';
 import { stundenZwischen } from './datum';
 import { bandStufen, lastraster } from './equipment';
 import { bereichFuer, istErholungswoche, lastAnzeige } from './planung';
 import { BAND_STUFEN, type AppZustand, type BandStufe, type Block, type Einheit, type Feedback, type Position, type SatzErgebnis, type Uebung } from './typen';
 import { naechsteVariante } from './progression';
 import {
-  ausgeruht, e1rm, einstellungenVon, feedbackAusMesssatz, feedbackVon, letzterSatz, fertigeEinheiten, leistungswert, messReserve, sitzungen,
+  ausgeruht, e1rm, einstellungenVon, feedbackVon, letzterSatz, fertigeEinheiten, leistungswert, sitzungen,
   uebungVon, wdhBei, wdhStufe, zielReserve,
 } from './verlauf';
 
@@ -136,9 +136,9 @@ export interface SatzVorgabe {
   // Vorbelegung des Geschafften: das Ziel, ab dem 2. Satz das im vorigen Satz Eingetragene (Entscheidung
   // 14.11.2026: eine Anpassung gilt auch für die Folgesätze)
   vorbelegung: number;
-  // Messsatz (Entscheidungen 01.11.2026): letzter Satz einer Übung mit Wiederholungen; so viele saubere
-  // wie möglich bis zu dieser Reserve, danach die Reserve antippen
-  messReserve?: number;
+  // Letzter Satz einer Übung (Entscheidung 03.12.2026, ersetzt den Messsatz): danach „Leichter“, „Passt“ oder
+  // „Steigern“ antippen
+  frageNachher?: boolean;
 }
 
 // Was ein Satz anzeigt: Ziel, Last und Hinweis zur Reserve. Seit 30.10.2026 (Entscheidung) lässt sich in
@@ -158,30 +158,19 @@ export function satzVorgabe(z: AppZustand, einheit: Einheit, s: Schritt): SatzVo
   }
   if (b.typ === 'zirkel') return { ...basis, art: 'station', wert: p.zielWdh, vorbelegung: p.zielWdh, reserve: '' };
   const kalibrierung = istKalibrierung(z, einheit, s);
-  // Erholungswoche (Entscheidung 01.11.2026): der Messsatz endet 1 Wdh. früher.
   const erholung = istErholungswoche(z, einheit.erstelltAm);
-  const mess = u && !kalibrierung && istMesssatz(u, p, s) ? messReserve(e, u) + (erholung ? ERHOLUNGSWOCHE.reservePlus : 0) : undefined;
+  const frage = !kalibrierung && s.satz === p.saetze;
   const reserve = kalibrierung
     ? `${u && lastAnzeige(z, u) === 'vorschlag'
       ? `Vorschlag aus deinem Testtag für etwa ${bereich!.von} Wiederholungen; passt es nicht, ändere es.`
       : `Wähle ein Gewicht für etwa ${bereich!.von} Wiederholungen.`} Aufhören, wenn noch ${PROGRESSION.neueVarianteReserve} gingen.`
-    : `${mess !== undefined ? messText(mess) : reserveText(e.zielReserve, inSek)}${p.abwechslungFuer ? ` Abwechslung: Körpergewicht statt ${uebungVon(z, p.abwechslungFuer)?.name ?? 'Hanteln'}.` : ''}${erholung ? ' Erholungswoche: Ziel und Messsatz mit 1 Wiederholung mehr Reserve.' : ''}${p.vorbelastet ? ` Der Muskel hat heute schon gearbeitet, darum ist das Ziel ${p.vorbelastet}${inSek ? ' Sek.' : ''} niedriger.` : ''}`;
+    : `${reserveText(e.zielReserve, inSek)}${p.abwechslungFuer ? ` Abwechslung: Körpergewicht statt ${uebungVon(z, p.abwechslungFuer)?.name ?? 'Hanteln'}.` : ''}${erholung ? ' Erholungswoche: Ziel mit 1 Wiederholung mehr Reserve.' : ''}${p.vorbelastet ? ` Der Muskel hat heute schon gearbeitet, darum ist das Ziel ${p.vorbelastet}${inSek ? ' Sek.' : ''} niedriger.` : ''}`;
   const gesenkt = !kalibrierung && s.satz > 1 && p.zielFolgesaetze !== undefined && p.zielFolgesaetze < p.zielWdh;
   const wert = kalibrierung ? bereich!.von : gesenkt ? p.zielFolgesaetze! : p.zielWdh;
   // Nach dem Kalibrierungssatz gilt das neu berechnete Ziel, nicht das Geschaffte.
   const vorher = s.satz > 1 && !nachKalibrierung(z, einheit, s) ? p.ergebnisse[s.satz - 2] : undefined;
   const vorbelegung = (inSek ? vorher?.sek : vorher?.wdh) ?? wert;
-  return { ...basis, art: 'ziel', wert, vorbelegung, bereich, reserve, kalibrierung, zaehlen: true, gesenkt, ...(mess !== undefined ? { messReserve: mess } : {}) };
-}
-
-// Messsatz: letzter Satz einer Übung mit Wiederholungen (nicht Halteübung, Max-Test oder Zirkel).
-const istMesssatz = (u: Uebung, p: Position, s: Schritt) =>
-  u.bereich.einheit === 'Wdh.' && !p.istMaxTest && s.satz === p.saetze;
-
-function messText(reserve: number): string {
-  return reserve === 0
-    ? 'Letzter Satz: so viele saubere Wiederholungen wie möglich, bis keine saubere mehr geht.'
-    : `Letzter Satz: so viele saubere Wiederholungen wie möglich. Schluss, wenn noch ${reserve} gingen.`;
+  return { ...basis, art: 'ziel', wert, vorbelegung, bereich, reserve, kalibrierung, zaehlen: true, gesenkt, ...(frage ? { frageNachher: true } : {}) };
 }
 
 function reserveText(zielReserve: '1-3' | '2-3', inSek: boolean): string {
@@ -240,9 +229,7 @@ export function lastWaehlbar(z: AppZustand, einheit: Einheit, s: Schritt): boole
 // Trägt einen erledigten Satz ein (Zirkel-Station: Vorgabe), mit der gewählten Last. Nach dem
 // Kalibrierungssatz bekommen die restlichen Sätze Last und Ziel aus `kalibriere`. Bleibt ein Satz
 // deutlich unter seinem Ziel, ist das Geschaffte das Ziel der restlichen Sätze (Entscheidung 30.10.2026).
-export interface Messung { reserve: number; technikUnsauber: boolean }
-
-export function trageSatzEin(z: AppZustand, einheit: Einheit, s: Schritt, wert: number, jetzt: string, last?: number, messung?: Messung,
+export function trageSatzEin(z: AppZustand, einheit: Einheit, s: Schritt, wert: number, jetzt: string, last?: number, wunsch?: Feedback,
   band?: BandStufe): Einheit {
   const neu = structuredClone(einheit);
   const p = positionVon(neu, s);
@@ -269,13 +256,11 @@ export function trageSatzEin(z: AppZustand, einheit: Einheit, s: Schritt, wert: 
     const ab = PROGRESSION.folgesatzSenkenAb * (inSek ? PROGRESSION.sekProWdh : 1);
     if (wert <= vorgabe.wert - ab) p.zielFolgesaetze = Math.max(1, wert);
   }
-  // Messsatz: Reserve und Technik speichern; das Feedback der Übung ergibt sich daraus (Entscheidung
-  // 01.11.2026, die drei Stufen am Ende entfallen hier).
-  if (vorgabe.messReserve !== undefined && messung) {
-    p.reserve = Math.max(0, Math.min(MESSSATZ.reserveMax, messung.reserve));
-    if (messung.technikUnsauber) p.technikUnsauber = true;
-    else delete p.technikUnsauber;
-    p.feedback = feedbackAusMesssatz(einstellungenVon(z), p);
+  // Nach dem letzten Satz: der Wunsch „Leichter“, „Passt“ oder „Steigern“ ist das Feedback der Übung
+  // (Entscheidung 03.12.2026, ersetzt die Reserve des Messsatzes).
+  if (vorgabe.frageNachher && wunsch) {
+    p.feedback = wunsch;
+    p.wunsch = true;
   }
   return neu;
 }
@@ -352,7 +337,9 @@ export function feedbackVorschlag(z: AppZustand, einheit: Einheit, s: Stelle): F
 
 export function setzeFeedback(einheit: Einheit, s: Stelle, feedback: Feedback): Einheit {
   const neu = structuredClone(einheit);
-  neu.bloecke[s.block]!.positionen[s.position]!.feedback = feedback;
+  const p = neu.bloecke[s.block]!.positionen[s.position]!;
+  p.feedback = feedback;
+  p.wunsch = true;   // seit 03.12.2026 ein Wunsch: Leichter, Passt, Steigern (Entscheidung)
   return neu;
 }
 

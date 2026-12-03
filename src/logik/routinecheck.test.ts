@@ -28,9 +28,10 @@ function absolviert(z: AppZustand, e: Einheit, jetzt: string): Einheit {
         const sek = uebungVon(z, p.uebungId)!.bereich.einheit === 'Sek.';
         const n = b.typ === 'zirkel' ? b.runden ?? 1 : p.istMaxTest ? 1 : p.saetze;
         return {
-          ...p, ...(sek || p.istMaxTest || b.typ === 'zirkel' ? { feedback: 'passend' as const } : { reserve: 1.5 }),
+          // Seit 03.12.2026 (Entscheidung): nach der Übung „Passt“ statt einer Reserve im Messsatz
+          ...p, feedback: 'passend' as const, ...(p.istMaxTest || b.typ === 'zirkel' ? {} : { wunsch: true }),
           ergebnisse: Array.from({ length: n }, (_, i) => ({
-            nr: i + 1, ...(sek ? { sek: p.zielWdh } : { wdh: p.zielWdh + (i === n - 1 && !p.istMaxTest && b.typ !== 'zirkel' ? 2 : 0) }),
+            nr: i + 1, ...(sek ? { sek: p.zielWdh } : { wdh: p.zielWdh }),
             ...(p.last !== undefined ? { last: p.last } : {}), ...(p.bandStufe ? { bandStufe: p.bandStufe } : {}), zeit: jetzt,
           })),
         };
