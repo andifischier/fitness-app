@@ -618,3 +618,17 @@
 - **Warum:** Wunsch des Nutzers: Er macht Hip Thrusts gern vom Boden, auch einbeinig und mit Gewicht, und hat
   die Übung unter dem Namen „Glute Bridge“ nicht gefunden. Gespeicherte Daten enthalten nur die Übungs-ID,
   Verlauf und Fortschritt bleiben erhalten.
+
+## 03.12.2026: Höchstens 4 Sätze, Leichter / Passt / Steigern, Gern / Selten / Nie, mehr Abwechslung
+- **Was:** Keine Übung hat mehr als 4 Sätze; bei 1 bis 2 Einheiten je Woche bis zu 8 Übungen statt eines
+  5. Satzes. Im letzten Satz jeder Übung fragt die App „Wie soll es nächstes Mal weitergehen?“ mit Leichter,
+  Passt oder Steigern; das ersetzt die Frage nach der Reserve und die Bewertung zu leicht / passend / zu schwer.
+  Steigern nimmt das nächste Gewicht, Band oder die schwerere Variante, sonst 2 Wiederholungen mehr; Passt hält
+  alles; die App steigert nicht mehr von selbst. Die Frage nach der Anstrengung des Workouts entfällt (auch als
+  Auslöser für Erholungswoche und Volumengrenze); die Volumengrenze steigt nur noch nach „Steigern“. Übungen
+  werden mit Gern, Selten oder Nie bewertet (alte Sterne: 4 bis 5 Gern, 2 bis 3 Selten, 1 Nie). Alle Muster
+  außer Kondition haben bis zu 4 Übungen im Wechsel (Ziel „Kraft“: Grundbewegungen weiter A und B); Gern kommt
+  etwa doppelt so oft, Selten halb so oft. Spezifikation, Entscheidungen, Annahmen und Tests nachgeführt.
+- **Warum:** Rückmeldung des Nutzers nach einem Bizeps-Training: zu viele Sätze beim selben Gewicht, lieber
+  schwerer; umständliche Reserve-Frage; zu wenig Abwechslung; Sternskala ohne klare Bedeutung. Gespeicherte
+  Daten bleiben vollständig erhalten (keine Schemaänderung).

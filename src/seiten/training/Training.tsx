@@ -749,7 +749,7 @@ function FeedbackKarte({ z, einheit, stelle, wahl, farbe, onWahl }: {
 // Rekorde, darunter alle fertigen Übungen ohne Antwort mit Leichter / Passt / Steigern (vorausgewählt; das Geschaffte
 // steht seit 30.10.2026 schon in den Sätzen), Notiz und optional Abkühlen (die Gesamtanstrengung entfällt seit
 // 03.12.2026, Entscheidung). Ein „Speichern“ für alles. Das Training endet mit dem letzten Satz; die Seite zeigt den
-// Stand, den das Speichern ergibt. Sterne für alle noch unbewerteten Übungen und höchstens 2, deren Bewertung
+// Stand, den das Speichern ergibt. Gern / Selten / Nie für alle noch unbewerteten Übungen und höchstens 2, deren Bewertung
 // 6 Wochen alt ist (freiwillig, vorausgefüllt; Entscheidungen 29.10. und 30.10.2026).
 function Abschluss({ z, einheit, fehler, onSpeichern }: {
   z: AppZustand; einheit: Einheit; fehler: boolean; onSpeichern: (neu: Einheit, angaben: Angaben) => void;
