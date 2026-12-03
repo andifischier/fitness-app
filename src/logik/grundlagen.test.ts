@@ -2,7 +2,7 @@
 // 3. Mal Körpergewicht statt einer Grundübung mit Gewicht.
 import { describe, expect, it } from 'vitest';
 import { PROGRESSION } from '../konfiguration';
-import { erstelleEinheit, kgAbwechslung } from './planung';
+import { erstelleEinheit, hauptvarianten, kgAbwechslung } from './planung';
 import { satzVorgabe, schritte } from './player';
 import { schliesseEinheitAb, werteUebungAus } from './progression';
 import { ort, zeitpunkt, zustand } from './testhilfe';
@@ -95,7 +95,11 @@ describe('Abwechslung mit Körpergewicht', () => {
   });
 
   it('die Planung ersetzt die Hantelübung; die Körpergewichtsvariante wird normal gesteigert', () => {
-    const z = mitEinheiten(basis(), 'nn');
+    // Seit 03.12.2026 wechseln bis zu 4 Übungen: Die anderen kamen nach den zwei Hanteltrainings dran, so ist
+    // das Bankdrücken wieder fällig.
+    const z0 = mitEinheiten(basis(), 'nn');
+    const andere = hauptvarianten(z0, 'hDruck', o, jetzt).map((k) => k.uebung.id).filter((id) => id !== KH);
+    const z = { ...z0, einheiten: [...z0.einheiten, ...andere.map((id, i) => einheit(`a${i}`, zeitpunkt(2 + i, 18), [position(id, 10, [10, 10, 10])]))] };
     const e = erstelleEinheit(z, { jetzt, ortId: 'zuhause', prognose: 3, morgenWieder: false, laenger: false, muskeln: ['Brust'] });
     const p = e.bloecke.flatMap((b) => b.positionen).find((x) => x.abwechslungFuer === KH)!;
     expect(uebungVon(z, p.uebungId)).toMatchObject({ muster: 'hDruck', lasttyp: 'KG' });

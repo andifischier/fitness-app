@@ -124,8 +124,8 @@ describe('Neue Übungen im Katalog', () => {
     // Stufe 1: Sonst lägen sie der Musterstufe 3 näher als die bisherigen Hauptübungen (Tisch und Erhöhung
     // sind an jedem Ort vorhanden). Die Auswahl bleibt wie vor der Erweiterung.
     const z = voll([ort()], { level: 'einsteiger' });
-    expect(haupt(z, 'hDruck', ort(['KH', 'BANK', 'TISCH', 'ERH']))).toEqual(['liegestuetz_erhoeht_haende', 'liegestuetz']);
-    expect(haupt(z, 'vDruck', ort(['KH', 'TISCH', 'ERH']))).toEqual(['pike_liegestuetz', 'kh_schulterdruecken_stehend']);
+    expect(haupt(z, 'hDruck', ort(['KH', 'BANK', 'TISCH', 'ERH'])).slice(0, 2)).toEqual(['liegestuetz_erhoeht_haende', 'liegestuetz']);
+    expect(haupt(z, 'vDruck', ort(['KH', 'TISCH', 'ERH'])).slice(0, 2)).toEqual(['pike_liegestuetz', 'kh_schulterdruecken_stehend']);
     expect(uebungVon(z, 'wand_liegestuetz')!.stufe).toBe(1);
   });
 

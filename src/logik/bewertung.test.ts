@@ -15,8 +15,9 @@ const JETZT = zeitpunkt(0, 18);
 const voll = (bewertungen: Record<string, Sterne> = {}, extra: Partial<AppZustand> = {}): AppZustand => ({
   ...zustand({ katalog: 'voll', einstellungen: { bewertungen } }), ...extra,
 });
+// Die ersten zwei der wechselnden Auswahl (Entscheidung 03.12.2026); sie folgen der Rangfolge wie früher A und B.
 const ids = (z: AppZustand, muster: MusterZustand['muster'] = 'hDruck', o = ort()) =>
-  hauptvarianten(z, muster, o, JETZT).map((k) => k.uebung.id);
+  hauptvarianten(z, muster, o, JETZT).map((k) => k.uebung.id).slice(0, 2);
 const gespeichert = (hDruck: string[]): Partial<AppZustand> => ({ muster: [{ muster: 'hDruck', stufe: 5, hauptvarianten: hDruck }] });
 
 describe('Rangfolge der Hauptvarianten mit Sternen', () => {
@@ -64,7 +65,7 @@ describe('1 Stern ersetzt die Hauptvariante', () => {
 
   it('übernimmt den Ersatz in die gespeicherten Hauptvarianten', () => {
     const z = voll({ kh_bankdruecken: 1 }, gespeichert(['kh_bankdruecken', 'kh_schraegbank']));
-    expect(uebernimmBewertungen(z, 'zuhause', JETZT).muster.find((m) => m.muster === 'hDruck')!.hauptvarianten)
+    expect(uebernimmBewertungen(z, 'zuhause', JETZT).muster.find((m) => m.muster === 'hDruck')!.hauptvarianten.slice(0, 2))
       .toEqual(['liegestuetz_fuesse_erhoeht', 'kh_schraegbank']);
   });
 
@@ -82,8 +83,9 @@ describe('1 Stern ersetzt die Hauptvariante', () => {
       weite_liegestuetz: 1, kh_bankdruecken_einarmig: 1, tischrudern_fuesse_erhoeht: 1,
     });
     expect(ids({ ...z, einstellungen: [alleSchlecht] })).toEqual(['kh_bankdruecken', 'kh_schraegbank']);
-    expect(uebernimmBewertungen({ ...z, einstellungen: [alleSchlecht] }, 'zuhause', JETZT).muster)
-      .toEqual(z.muster);
+    // Die beiden bleiben; die wechselnde Auswahl wird nur aufgefüllt (Entscheidung 03.12.2026).
+    expect(uebernimmBewertungen({ ...z, einstellungen: [alleSchlecht] }, 'zuhause', JETZT).muster[0]!.hauptvarianten.slice(0, 2))
+      .toEqual(z.muster[0]!.hauptvarianten);
   });
 
   it('lässt gespeicherte Hauptvarianten an einem anderen Ort unberührt', () => {

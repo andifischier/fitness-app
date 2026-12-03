@@ -296,7 +296,7 @@ describe('Abschluss und Bewertung', () => {
     const e = (await d.einheiten.get('a'))!;
     expect(e).toMatchObject({ notiz: 'Schulter ok' });
     expect((await ladeEinstellungen(d)).bewertungen).toEqual({ kh_bankdruecken: 1 });
-    expect((await d.muster.get('hDruck'))?.hauptvarianten).toEqual(['liegestuetz_fuesse_erhoeht', 'kh_schraegbank']);
+    expect((await d.muster.get('hDruck'))?.hauptvarianten.slice(0, 2)).toEqual(['liegestuetz_fuesse_erhoeht', 'kh_schraegbank']);
   });
 
   it('lässt die Notiz weg, wenn nichts angegeben ist; eine ältere Gesamtanstrengung bleibt', async () => {

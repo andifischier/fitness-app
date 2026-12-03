@@ -219,9 +219,17 @@ export const EINHEIT = {
 // Wechselnde Auswahl (Entscheidung 23.11.2026): Bauch, Bizeps und Trizeps haben statt der Hauptvarianten A
 // und B bis zu `anzahl` Übungen; jedes Training kommt die, die am längsten nicht dran war. Gleichnamige
 // Übungen mit und ohne Gewicht (Russian Twists, Dumbbell Russian Twists) zählen dabei als eine.
+// Seit 03.12.2026 für alle Muster außer Kondition; beim Ziel „Kraft“ behalten die Grundbewegungen A und B.
 export const ROTATION = {
-  muster: ['Rumpf', 'Bizeps', 'Trizeps'] as readonly MusterId[],
+  muster: ['hDruck', 'vDruck', 'hZug', 'vZug', 'Knie', 'Einbein', 'Huefte', 'Beinbeuger', 'Bizeps', 'Trizeps', 'Schulter',
+    'BrustIso', 'Rumpf', 'Waden'] as readonly MusterId[],
   anzahl: 4,
+  // Höchstens die Hälfte mit Gewicht, solange es genug andere gibt (nur hier, sonst wären es beim Bauch nur Hantelübungen)
+  haelfteOhneGewicht: ['Rumpf', 'Bizeps', 'Trizeps'] as readonly MusterId[],
+  // Wie schnell eine Übung wieder fällig wird (Entscheidung 03.12.2026): Gern doppelt so oft, Selten halb so oft
+  faelligkeit: { gern: 2, ohne: 1, selten: 0.5, nie: 0.5 },
+  // Noch nie trainiert zählt wie so viele Einheiten seit dem letzten Mal (also immer zuerst)
+  nieTrainiert: 1e6,
   namensZusatz: ['Dumbbell', 'Weighted', 'Band', 'Barbell', 'Kettlebell'] as readonly string[],
 } as const;
 

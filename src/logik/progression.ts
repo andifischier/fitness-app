@@ -137,11 +137,14 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
   const letzter = letzterWirksam(e, p);
   if (erster === undefined || letzter === undefined) return { variante: alt ?? v, muster };
   const { von: U, bis: O } = bereichFuer(e, u, z);
+  // Bei A und B wird beim Wechsel die jeweils andere übersprungen; bei wechselnder Auswahl (Entscheidung
+  // 03.12.2026) ist die nächste Variante auch dann richtig, wenn sie schon in der Auswahl ist.
+  const besetzt = istRotation(u.muster, e) ? [] : muster.hauptvarianten;
 
   if (p.istMaxTest) {
     // Ergebnis über dem Bereich der getesteten Variante: nächstschwerere Variante ab der nächsten Einheit.
     if (erster > O) {
-      const naechste = naechsteVariante(z, ort, u, jetzt, muster.hauptvarianten);
+      const naechste = naechsteVariante(z, ort, u, jetzt, besetzt);
       if (naechste) {
         muster.stufe = Math.max(muster.stufe, naechste.stufe);
         wechsle(muster, u.id, naechste.id, z);
@@ -193,7 +196,7 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
   let gesteigert = false;
 
   // Nächste Variante; bei einem Sprung ab 2 Stufen zuerst langsames Absenken (nur Körpergewicht).
-  const wechselZurNaechsten = (naechste = naechsteVariante(z, ort, u, jetzt, muster.hauptvarianten)): boolean => {
+  const wechselZurNaechsten = (naechste = naechsteVariante(z, ort, u, jetzt, besetzt)): boolean => {
     if (!naechste) return false;
     if (u.lasttyp === 'KG' && !v.langsam && naechste.stufe - u.stufe >= PROGRESSION.zwischenstufeAbStufen) {
       v.langsam = true;
@@ -257,7 +260,7 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
         v.zielWdh = U;
       } else if (neu <= O + PROGRESSION.dehnungLastEnde) v.zielWdh = neu;
       else {
-        const naechste = einseitigeVariante(z, ort, u, jetzt, muster.hauptvarianten) ?? naechsteVariante(z, ort, u, jetzt, muster.hauptvarianten);
+        const naechste = einseitigeVariante(z, ort, u, jetzt, besetzt) ?? naechsteVariante(z, ort, u, jetzt, besetzt);
         if (!wechselZurNaechsten(naechste)) v.zielWdh = O + PROGRESSION.dehnungLastEnde;
       }
     } else v.zielWdh = Math.max(ziel, Math.min(zielPasst, wdhBei(schaetzung, last, zielReserve(e)) - ermuedung));
@@ -330,7 +333,7 @@ function legeHauptvariantenFest(z: AppZustand, einheit: Einheit, ort: Ort, start
     if (mz.hauptvarianten.length > 0) {
       const einStern = mz.hauptvarianten.some((id) => sterneVon(e, id) === 1);
       // Wechselnde Auswahl (Entscheidung 23.11.2026): bisher gespeicherte A und B auffüllen
-      const auffuellen = istRotation(u.muster) && mz.hauptvarianten.length < ROTATION.anzahl;
+      const auffuellen = istRotation(u.muster, e) && mz.hauptvarianten.length < ROTATION.anzahl;
       if ((!einStern && !auffuellen) || !alle.every((v) => v && uebungErlaubt(e, ort, v, start))) continue;
     }
     const ids = hauptvarianten(neu, u.muster, ort, start).filter((k) => !k.istErsatz).map((k) => k.uebung.id);

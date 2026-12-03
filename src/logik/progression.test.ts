@@ -301,7 +301,12 @@ describe('Abschluss einer Einheit', () => {
     const fertig = fuehreDurch(setzePrognose(z, MO, 3), e, MO, {}, (p) => ({ wdh: p.istMaxTest ? 22 : p.zielWdh }));
     expect(fertig.maxTests).toHaveLength(1);
     expect(fertig.maxTests[0]).toMatchObject({ muster: 'hDruck', uebungId: 'liegestuetz', ergebnis: 22, einheit: 'Wdh.' });
-    expect(fertig.muster.find((m) => m.muster === 'hDruck')).toMatchObject({ stufe: 4.5, hauptvarianten: ['liegestuetz_pause', 'kh_bankdruecken'] });
+    // Seit 03.12.2026 bis zu 4 im Wechsel: die Pause Pushups ersetzen die Liegestütze, die Auswahl wird aufgefüllt.
+    const hDruck = fertig.muster.find((m) => m.muster === 'hDruck')!;
+    expect(hDruck.stufe).toBe(4.5);
+    expect(hDruck.hauptvarianten).toContain('liegestuetz_pause');
+    expect(hDruck.hauptvarianten).toContain('kh_bankdruecken');
+    expect(hDruck.hauptvarianten).not.toContain('liegestuetz');
   });
 
   it('Zirkel: Ergebnis mit Zeit je Zirkel und Ort; Bestzeit als Rekord', () => {
@@ -435,7 +440,8 @@ describe('Trainingspause', () => {
     const z1 = fuehreDurch(fuehreDurch(stark, plane(stark, MO), MO), plane(fuehreDurch(stark, plane(stark, MO), MO), plusTage(MO, 2)), plusTage(MO, 2));
     const zurueck = plusTage(MO, 30);
     const e = plane(setzePrognose(z1, zurueck, 3), zurueck);
-    const pos = e.bloecke.flatMap((b) => b.positionen).find((p) => z1.varianten.some((v) => v.uebungId === p.uebungId && v.last !== undefined)
+    const pos = e.bloecke.flatMap((b) => b.positionen).find((p) => ['kh_bankdruecken', 'kh_schraegbank'].includes(p.uebungId)
+      && z1.varianten.some((v) => v.uebungId === p.uebungId && v.last !== undefined)
       && z1.einheiten.some((x) => x.bloecke.some((b) => b.positionen.some((q) => q.uebungId === p.uebungId))))!;
     const vorher = z1.varianten.find((v) => v.uebungId === pos.uebungId)!;
     expect(pos.last).toBeLessThan(vorher.last!);

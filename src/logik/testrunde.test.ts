@@ -43,7 +43,7 @@ describe('Frage 1: zweite Übung höchstens 1 Stufe schwerer', () => {
 
   it('Varianten mit Gewicht: die Last regelt die Schwierigkeit, B bleibt frei', () => {
     const z = voll({ level: 'einsteiger' });
-    expect(hauptvarianten(z, 'hDruck', z.orte[0]!, MO)).toHaveLength(2);
+    expect(hauptvarianten(z, 'hDruck', z.orte[0]!, MO).length).toBeGreaterThanOrEqual(2);
   });
 
   it('bei Gleichstand von A und B ohne Gewicht kommt die leichtere zuerst', () => {

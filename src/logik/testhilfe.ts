@@ -4,9 +4,10 @@
 import { KATALOG } from '../daten/katalog';
 import { STANDARD_EINSTELLUNGEN } from '../konfiguration';
 import { plusTage, isoWoche } from './datum';
+import { alleUebungen } from './equipment';
 import { dosisProMuskel, einstellungenVon, erstelleEinheit, persoenlicheGrenze, startfragen } from './planung';
 import {
-  MUSKELN, type AppZustand, type Einheit, type Einstellungen, type MaxTest, type Muskel, type MuskelZustand, type Ort, type OrtEquipment,
+  MUSKELN, type AppZustand, type Einheit, type Einstellungen, type MaxTest, type Muskel, type MuskelZustand, type MusterId, type Ort, type OrtEquipment,
   type Prioritaet,
 } from './typen';
 
@@ -147,4 +148,11 @@ export function simuliereWoche(z0: AppZustand, prognose: number, termine: Termin
     z = absolviere(z, einheit, jetzt);
   }
   return { z, einheiten, erledigt: z.wochen.find((w) => w.id === isoWoche(zeitpunkt(termine[0]!.tag, 0)))!.erledigt };
+}
+
+// Nur diese Varianten eines Musters (alle anderen ausgeschlossen): Seit 03.12.2026 wechseln bis zu 4 Übungen
+// je Muster; so prüfen Tests das Zusammenspiel von genau zwei Varianten.
+export function nurVarianten(z: AppZustand, muster: MusterId, ids: string[]): AppZustand {
+  const andere = alleUebungen(z).filter((u) => u.muster === muster && !ids.includes(u.id)).map((u) => u.id);
+  return { ...z, einstellungen: z.einstellungen.map((e) => ({ ...e, ausgeschlossen: [...new Set([...e.ausgeschlossen, ...andere])] })) };
 }
