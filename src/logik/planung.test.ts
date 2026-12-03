@@ -72,7 +72,8 @@ describe('Wochenziel und Prioritäten', () => {
   it('gespeicherte persönliche Grenze hat Vorrang', () => {
     const z = { ...zustand(), muskeln: [{ ...belastet('Brust', MO, 0), letzteBelastung: undefined, persoenlicheGrenze: 14 }] };
     // Zeitbudget begrenzt; Bauch und Waden zählen seit 01.11.2026 nicht in der Summe der Gewichte (6,6 statt 6,0).
-    expect(wochenziele(z, 1, 'zuhause', MO).Brust).toBe(7);
+    // Seit 03.12.2026 kürzere Pausen (Kombi 30 Sek.): 35 statt 28 Sätze je Einheit, Brust 8 statt 7.
+    expect(wochenziele(z, 1, 'zuhause', MO).Brust).toBe(8);
     expect(wochenziele(z, 5, 'zuhause', MO).Brust).toBe(14);
   });
 });

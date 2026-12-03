@@ -38,7 +38,8 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   prioritaeten: STANDARD_PRIORITAETEN,
   zielReserve: '1-3',
   zirkelAnteil: 'alle2Wochen',
-  pausenSek: { grund: 90, isolation: 60, supersatz: 60 },
+  // Seit 03.12.2026 (Wunsch des Nutzers): klassisch 1 Min., Kombi 30 Sek. (vorher 90 / 60 / 60)
+  pausenSek: { grund: 60, isolation: 60, supersatz: 30 },
   favoriten: [],
   ausgeschlossen: [],
   einschraenkungen: [],

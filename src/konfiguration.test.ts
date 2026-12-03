@@ -8,12 +8,12 @@ describe('Konfiguration', () => {
     expect(einstellungenSchema.safeParse(STANDARD_EINSTELLUNGEN).success).toBe(true);
   });
 
-  it('mittlere Satzdauer passt zur Spezifikation (rund 123 bzw. 75 Sek.)', () => {
+  it('mittlere Satzdauer passt zur Spezifikation (seit 03.12.2026 rund 105 bzw. 60 Sek.)', () => {
     const { grund, isolation, supersatz } = STANDARD_EINSTELLUNGEN.pausenSek;
     const arbeit = ZEITBUDGET.satzArbeitSek;
     const klassisch = arbeit + ZEITBUDGET.anteilGrundpause * grund + ZEITBUDGET.anteilIsolationspause * isolation;
-    expect(Math.round(klassisch)).toBe(123);
-    expect(Math.round((2 * arbeit + supersatz) / 2)).toBe(75);
+    expect(Math.round(klassisch)).toBe(105);
+    expect(Math.round((2 * arbeit + supersatz) / 2)).toBe(60);
   });
 
   it('Startvarianten des Testtags stehen im Katalog', () => {

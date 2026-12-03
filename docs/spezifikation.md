@@ -323,11 +323,11 @@ Die Standarddauer (Einstellung, z. B. 40 Min) bestimmt die Zahl der Arbeitssätz
 
 - Sätze = (Dauer minus 5 Min Aufwärmen) geteilt durch die mittlere Satzdauer.
 - Mittlere Satzdauer klassisch = 45 Sek. + 0,6 × Grundpause + 0,4 × Isolationspause.
-- **Einseitige Übungen** (Katalogfeld `einseitig`, Entscheidung 01.11.2026): beide Seiten nacheinander, je Satz 45 Sek. Arbeitszeit zusätzlich. Im Zeitbudget kostet ein solcher Satz 1 + 45 ÷ mittlere Satzdauer Sätze, die geschätzte Dauer enthält die Zeit. Die Pausen sind einstellbar (Standard 90 Sek. Grundübung, 60 Sek. Isolation, also rund 123 Sek.; Entscheidung 21.10.2026).
-- Satzdauer im Kombi-Training (Standard): gerechnet wie ein Paar, zwei Sätze à 45 Sek. plus Supersatz-Pause (Standard 60 Sek., Entscheidung 21.10.2026) nach der Runde, also rund 75 Sek. pro Satz. Klassisch gilt die Satzdauer klassisch.
+- **Einseitige Übungen** (Katalogfeld `einseitig`, Entscheidung 01.11.2026): beide Seiten nacheinander, je Satz 45 Sek. Arbeitszeit zusätzlich. Im Zeitbudget kostet ein solcher Satz 1 + 45 ÷ mittlere Satzdauer Sätze, die geschätzte Dauer enthält die Zeit. Die Pausen sind einstellbar (Standard seit 03.12.2026 60 Sek. für Grundübung und Isolation, also 105 Sek.; vorher 90 und 60 Sek., rund 123 Sek.; Wunsch des Nutzers).
+- Satzdauer im Kombi-Training (Standard): gerechnet wie ein Paar, zwei Sätze à 45 Sek. plus Supersatz-Pause (Standard seit 03.12.2026 30 Sek., vorher 60 Sek.; Wunsch des Nutzers) nach der Runde, also 60 Sek. pro Satz. Klassisch gilt die Satzdauer klassisch.
 - **Kombi oder Klassisch** (Entscheidung 21.10.2026): Vor dem Start wählt der Nutzer pro Einheit, vorbelegt ist immer Kombi. Das Wochenziel rechnet stets mit Kombi; die Einheit selbst mit der gewählten Art. So bringt Kombi in Wochen mit wenigen Einheiten mehr Sätze unter, sonst wird die Einheit kürzer.
 - **Bauch und Waden kommen zusätzlich:** Rumpf- und Wadenübungen sind eigene Übungen mit eigenen Sätzen und Pausen (nicht in den Pausen anderer Übungen). Sie werden nach dem Zeitbudget zusätzlich eingeplant und nehmen den anderen Muskeln keine Sätze weg. Die Einheit dauert dadurch etwas länger als die Standarddauer; die angezeigte geschätzte Dauer enthält sie.
-- **Pausen einstellen:** je 30 bis 180 Sek. in 15-Sek.-Schritten, getrennt für Grundübung, Isolation und Supersatz (Entscheidung 20.10.2026).
+- **Pausen einstellen:** je 30 bis 180 Sek. in 15-Sek.-Schritten, getrennt für Grundübung, Isolation und Supersatz (Entscheidung 20.10.2026). **Neue Standardwerte (03.12.2026):** klassisch 60 Sek., Kombi 30 Sek.; gespeicherte Einstellungen, die noch auf dem alten Standard stehen (Grundübung 90, Kombi 60 Sek.), stellt die Datenbank-Version 5 einmalig um, selbst geänderte Werte bleiben.
 - **Echte Satzdauer** = (Einheitsdauer − Aufwärmdauer) ÷ Zahl aller Arbeitssätze (inklusive Bauch und Waden), gleitender Mittelwert über die letzten 5 Einheiten je Format. Sie ersetzt die Schätzung ab der 5. Einheit eines Formats.
 
 **Muskeln und Dauer vor dem Start (Entscheidungen 31.10.2026):**
@@ -337,8 +337,8 @@ Die Standarddauer (Einstellung, z. B. 40 Min) bestimmt die Zahl der Arbeitssätz
 
 | Art der Einheit | Arbeitssätze pro 40-Min-Einheit (ohne Bauch und Waden) | Zusatz |
 | --- | --- | --- |
-| Kombi (Standard) | 28 | Bei Prognose 1 bis 2 vor dem Start Hinweis auf mehr Zeit (abschaltbar) |
-| Klassisch | 17 |  |
+| Kombi (Standard) | 35 (bis 03.12.2026: 28) | Bei Prognose 1 bis 2 vor dem Start Hinweis auf mehr Zeit (abschaltbar) |
+| Klassisch | 20 (bis 03.12.2026: 17) |  |
 
 ### Wochenziel pro Muskel
 

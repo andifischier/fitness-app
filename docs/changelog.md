@@ -632,3 +632,9 @@
 - **Warum:** Rückmeldung des Nutzers nach einem Bizeps-Training: zu viele Sätze beim selben Gewicht, lieber
   schwerer; umständliche Reserve-Frage; zu wenig Abwechslung; Sternskala ohne klare Bedeutung. Gespeicherte
   Daten bleiben vollständig erhalten (keine Schemaänderung).
+
+## 03.12.2026: Kürzere Standardpausen
+- **Was:** Pausen klassisch 60 Sek. (Grundübung und Isolation, vorher 90 und 60), Kombi 30 Sek. (vorher 60).
+  Datenbank-Version 5 stellt gespeicherte Pausen um, die noch auf dem alten Standard stehen; selbst geänderte
+  bleiben. Zeitbudget je 40 Min.: Kombi 35 statt 28 Sätze, klassisch 20 statt 17. Tests und Spezifikation angepasst.
+- **Warum:** Wunsch des Nutzers.

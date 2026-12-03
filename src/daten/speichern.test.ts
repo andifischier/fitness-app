@@ -407,6 +407,29 @@ describe('Datenbank Version 3', () => {
   });
 });
 
+describe('Datenbank Version 5', () => {
+  const nachMigration = async (pausenSek: Einstellungen['pausenSek']) => {
+    const name = `migration-${Math.random()}`;
+    const alt = new Dexie(name);
+    alt.version(4).stores({ einstellungen: '' });
+    await alt.table('einstellungen').put({ ...STANDARD_EINSTELLUNGEN, pausenSek }, 1);
+    alt.close();
+    const d = new FitnessDb(name);
+    const e = (await d.einstellungen.toArray())[0]!;
+    d.close();
+    return e.pausenSek;
+  };
+
+  it('stellt die alten Standardpausen auf 60 Sek. klassisch und 30 Sek. Kombi um', async () => {
+    expect(await nachMigration({ grund: 90, isolation: 60, supersatz: 60 })).toEqual({ grund: 60, isolation: 60, supersatz: 30 });
+    expect(STANDARD_EINSTELLUNGEN.pausenSek).toEqual({ grund: 60, isolation: 60, supersatz: 30 });
+  });
+
+  it('lässt selbst geänderte Pausen unverändert', async () => {
+    expect(await nachMigration({ grund: 120, isolation: 45, supersatz: 75 })).toEqual({ grund: 120, isolation: 45, supersatz: 75 });
+  });
+});
+
 describe('Datenbank Version 4', () => {
   it('entfernt Sliding Leg Curls und Nordic Curls aus den Hauptvarianten der Hüfte; Werte und Verlauf bleiben', async () => {
     const name = `migration-${Math.random()}`;
