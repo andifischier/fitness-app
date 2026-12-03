@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { beendeEinheit, speichereAbschluss, speichereLaufendeEinheit, starteEinheit } from '../../daten/speichern';
 import { lokaleZeit } from '../../daten/zeit';
-import { PLAYER, PROGRESSION } from '../../konfiguration';
+import { BEWERTUNG, PLAYER, PROGRESSION } from '../../konfiguration';
 import { lastraster } from '../../logik/equipment';
 import { zirkelBestzeit, zirkelVorgaben } from '../../logik/heute';
 import { kannTauschen, lastAnzeige, mobilityZeilen, musterNachSaetzen, tausche } from '../../logik/planung';
@@ -16,8 +16,8 @@ import {
 } from '../../logik/player';
 import { neueRekorde, vorschauNaechstesMal } from '../../logik/progression';
 import type { AppZustand, BandStufe, Einheit, Feedback, Sterne, Uebung } from '../../logik/typen';
-import { uebungVon } from '../../logik/verlauf';
-import { Ablaufliste, Hinweis, Knopf, Laedt, Sternwahl } from '../../ui/bausteine';
+import { gefallenVon, uebungVon } from '../../logik/verlauf';
+import { Ablaufliste, Hinweis, Knopf, Laedt, Gefallenwahl } from '../../ui/bausteine';
 import { AufwaermSchritte } from '../../ui/aufwaermen';
 import { TauschBlatt } from '../../ui/blaetter';
 import { Icon } from '../../ui/Icon';
@@ -761,7 +761,7 @@ function Abschluss({ z, einheit, fehler, onSpeichern }: {
   const [jetzt] = useState(lokaleZeit);
   const [fragen] = useState(() => sternFragen(z, einheit, jetzt));
   const [sterne, setSterne] = useState<Record<string, Sterne>>({});
-  const bisherSterne = einstellungenAus(z).bewertungen ?? {};
+  const e0 = einstellungenAus(z);
   const schluessel = (s: Stelle) => `${s.block}.${s.position}`;
   const wahl = (s: Stelle) => gewaehlt[schluessel(s)] ?? feedbackVorschlag(z, einheit, s);
   const bewertet = bewerteAlle(einheit, stellen, stellen.map(wahl));
@@ -838,18 +838,21 @@ function Abschluss({ z, einheit, fehler, onSpeichern }: {
 
       {fragen.length > 0 && (
         <>
-          <h2 className="mt-7 text-gross font-bold">{fragen.length > 1 ? 'Wie gefallen dir die Übungen?' : 'Wie gefällt dir die Übung?'}</h2>
-          <Hinweis>Freiwillig. Mehr Sterne: kommt öfter dran. 1 Stern: wird ab der nächsten Einheit ersetzt, wenn es eine Alternative gibt.</Hinweis>
+          <h2 className="mt-7 text-gross font-bold">{fragen.length > 1 ? 'Wie gern machst du diese Übungen?' : 'Wie gern machst du diese Übung?'}</h2>
+          <Hinweis>Freiwillig. Gern: kommt öfter dran. Selten: nur ab und zu als Abwechslung. Nie: wird ersetzt, wenn es eine ähnlich schwere Alternative gibt.</Hinweis>
           <ul className="mt-3 rounded-karte border border-rand bg-flaeche px-5">
             {fragen.map((id) => {
               const name = uebungVon(z, id)?.name ?? id;
               return (
-                <li key={id} className="border-b border-linie pt-3 pb-1 last:border-b-0">
-                  <p className="text-basis font-semibold">{name}</p>
-                  <div className="-ml-2.5">
-                    <Sternwahl label={`Bewertung ${name}`} wert={sterne[id] ?? bisherSterne[id]}
-                      onChange={(n) => setSterne({ ...sterne, [id]: n })} />
-                  </div>
+                <li key={id} className="border-b border-linie py-3 last:border-b-0">
+                  <p className="mb-2 text-basis font-semibold">{name}</p>
+                  <Gefallenwahl label={`Bewertung ${name}`} wert={id in sterne ? gefallenVon({ ...e0, bewertungen: sterne }, id) : gefallenVon(e0, id)}
+                    onChange={(g) => {
+                      const neu = { ...sterne };
+                      if (g) neu[id] = BEWERTUNG.stufen[g];
+                      else delete neu[id];
+                      setSterne(neu);
+                    }} />
                 </li>
               );
             })}

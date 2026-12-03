@@ -19,9 +19,19 @@ export function einstellungenVon(z: AppZustand): Einstellungen {
   return z.einstellungen[0] ?? STANDARD_EINSTELLUNGEN;
 }
 
-// Bewertung einer Übung; ohne Bewertung gilt 3 (neutral).
+// Bewertung einer Übung als Stufe (Entscheidung 03.12.2026): Gern, Selten, Nie; ohne Bewertung keine.
+export type Gefallen = 'gern' | 'selten' | 'nie';
+export function gefallenVon(e: Einstellungen, uebungId: string): Gefallen | undefined {
+  const s = e.bewertungen?.[uebungId];
+  if (s === undefined) return undefined;
+  return s >= BEWERTUNG.gernAbSterne ? 'gern' : s >= BEWERTUNG.seltenAbSterne ? 'selten' : 'nie';
+}
+
+// Wirksame Sterne für die Planung: Gern 5, Selten 2, Nie 1, ohne Bewertung 3 (neutral). Ältere Sterne zählen
+// nach ihrer Stufe (4 wie 5, 3 wie 2).
 export function sterneVon(e: Einstellungen, uebungId: string): Sterne {
-  return e.bewertungen?.[uebungId] ?? BEWERTUNG.neutral;
+  const g = gefallenVon(e, uebungId);
+  return g ? BEWERTUNG.stufen[g] : BEWERTUNG.neutral;
 }
 
 export function uebungVon(z: AppZustand, id: string): Uebung | undefined {

@@ -8,9 +8,10 @@ import {
   alleUtensilien, eigenerLinkVon, istVideoLink, mitAusschluss, mitFavorit, mitVideoLink, uebungGenutzt, videoLinkVon,
 } from '../../logik/einstellungen';
 import { uebungVerlauf } from '../../logik/fortschritt';
-import { uebungVon } from '../../logik/verlauf';
+import { BEWERTUNG } from '../../konfiguration';
+import { gefallenVon, uebungVon } from '../../logik/verlauf';
 import type { AppZustand, Uebung } from '../../logik/typen';
-import { Fehler, Hinweis, Karte, Knopf, Laedt, Schalter, Seite, Sternwahl, Textfeld } from '../../ui/bausteine';
+import { Fehler, Hinweis, Karte, Knopf, Gefallenwahl, Laedt, Schalter, Seite, Textfeld } from '../../ui/bausteine';
 import { Technik } from '../../ui/technik';
 import { datumText, equipmentText, LASTTYP_NAMEN, lastText, MUSKEL_NAMEN, MUSTER_NAMEN, saetzeMitLast } from '../../ui/texte';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
@@ -105,9 +106,9 @@ function UebungAnsicht({ z, u, zurueck }: { z: AppZustand; u: Uebung; zurueck: s
         </div>
       </Karte>
 
-      <Karte titel="Bewertung" hinweis="Mehr Sterne: kommt öfter dran. 1 Stern: wird ersetzt, wenn es eine ähnlich schwere Alternative gibt.">
-        <Sternwahl label={`Bewertung ${u.name}`} wert={e.bewertungen?.[u.id]}
-          onChange={(n) => void speichereBewertung(u.id, n, lokaleZeit())} />
+      <Karte titel="Wie gern machst du sie?" hinweis="Gern: kommt öfter dran. Selten: nur ab und zu als Abwechslung. Nie: wird ersetzt, wenn es eine ähnlich schwere Alternative gibt.">
+        <Gefallenwahl label={`Bewertung ${u.name}`} wert={gefallenVon(e, u.id)}
+          onChange={(g) => void speichereBewertung(u.id, g ? BEWERTUNG.stufen[g] : undefined, lokaleZeit())} />
       </Karte>
 
       <Karte>

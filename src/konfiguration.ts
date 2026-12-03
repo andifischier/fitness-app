@@ -499,11 +499,16 @@ export const UEBERGANG = {
   kurve: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
 } as const;
 
-// Bewertung der Übungen mit 1 bis 5 Sternen (Entscheidung 21.10.2026, „ausgewogen“)
+// Bewertung der Übungen (Entscheidung 21.10.2026, „ausgewogen“). Seit 03.12.2026 (Entscheidung) drei Stufen statt
+// 1 bis 5 Sternen: „Gern“, „Selten“, „Nie“; ohne Angabe normal. Gespeichert wird weiter eine Sternzahl (Gern 5,
+// Selten 2, Nie 1); ältere Sterne zählen so: 4 und 5 Gern, 2 und 3 Selten, 1 Nie.
 export const BEWERTUNG = {
   neutral: 3,                       // ohne Bewertung
-  // Zu- und Abschlag in Schritt 6 der Übungswahl
-  zuschlag: { 1: 0, 2: -0.2, 3: 0, 4: 0.1, 5: 0.2 },
+  stufen: { gern: 5, selten: 2, nie: 1 },
+  gernAbSterne: 4,
+  seltenAbSterne: 2,
+  // Zu- und Abschlag in Schritt 6 der Übungswahl (seit 03.12.2026 Selten −0,5 statt 2 Sterne −0,2)
+  zuschlag: { 1: 0, 2: -0.5, 3: 0, 4: 0.1, 5: 0.2 },
   // 1 Stern: Ersatz der Hauptvariante mit höchstens 1 Stufe Abstand und mindestens 2 Sternen
   ersatzMaxStufen: 1,
   ersatzMinSterne: 2,

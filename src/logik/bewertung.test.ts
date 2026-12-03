@@ -8,6 +8,7 @@ import { erstelleEinheit, hauptvarianten } from './planung';
 import { beende, offeneFeedbacks, satzVorgabe, schritte, setzeFeedback, starte, sternFragen, trageSatzEin } from './player';
 import { schliesseEinheitAb, uebernimmBewertungen, vorschauNaechstesMal, wochenabschluss, type NaechstesMal } from './progression';
 import { MONTAG, ort, setzePrognose, zeitpunkt, zustand } from './testhilfe';
+import { gefallenVon, sterneVon } from './verlauf';
 import { MUSKELN, type AppZustand, type Einheit, type Muskel, type MusterZustand, type Sterne } from './typen';
 
 const JETZT = zeitpunkt(0, 18);
@@ -324,5 +325,21 @@ describe('Nächste Einheit nach dem Feedback', () => {
     const n = vorschauNaechstesMal(ohneHanteln, kg, { ...kg.bloecke[0]!.positionen[0]!, zielWdh: 15, feedback: 'leicht' }, JETZT);
     expect(n).toMatchObject({ uebungId: 'liegestuetz_pause', neueVariante: true, kalibrierung: false });
     expect(STANDARD_EINSTELLUNGEN.bewertungen).toBeUndefined();
+  });
+});
+
+describe('Gern, Selten, Nie (Entscheidung 03.12.2026)', () => {
+  const mit = (b: Record<string, Sterne>) => ({ ...STANDARD_EINSTELLUNGEN, bewertungen: b });
+  it('alte Sterne werden auf drei Stufen abgebildet, ohne die gespeicherten Werte zu ändern', () => {
+    const e = mit({ a: 5, b: 4, c: 3, d: 2, f: 1 });
+    expect(['a', 'b', 'c', 'd', 'f', 'x'].map((id) => gefallenVon(e, id))).toEqual(['gern', 'gern', 'selten', 'selten', 'nie', undefined]);
+    expect(e.bewertungen).toEqual({ a: 5, b: 4, c: 3, d: 2, f: 1 });
+  });
+  it('für die Planung zählen Gern 5, Selten 2, Nie 1, ohne Angabe neutral', () => {
+    const e = mit({ a: 4, c: 3, f: 1 });
+    expect(sterneVon(e, 'a')).toBe(5);
+    expect(sterneVon(e, 'c')).toBe(2);
+    expect(sterneVon(e, 'f')).toBe(1);
+    expect(sterneVon(e, 'x')).toBe(3);
   });
 });

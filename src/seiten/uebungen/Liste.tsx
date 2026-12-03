@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { aendereEinstellungen } from '../../daten/speichern';
 import { alleUtensilien, mitFavorit } from '../../logik/einstellungen';
 import { alleUebungen, uebungMoeglich } from '../../logik/equipment';
+import { gefallenVon } from '../../logik/verlauf';
 import { MUSTER_IDS, type AppZustand, type Uebung } from '../../logik/typen';
 import { nachMuster, suche } from '../../ui/blaetter';
 import { Hinweis, Laedt, Seite } from '../../ui/bausteine';
@@ -11,6 +12,7 @@ import { Icon } from '../../ui/Icon';
 import { equipmentText, MUSTER_NAMEN } from '../../ui/texte';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
 
+const GEFALLEN_TEXT = { gern: 'Gern', selten: 'Selten', nie: 'Nie' } as const;
 const auswahlStil = 'min-h-touch w-full rounded-xl border border-rand bg-flaeche px-3 text-basis';
 
 export function UebungenSeite() {
@@ -87,8 +89,8 @@ function UebungZeile({ z, u, zurueck }: { z: AppZustand; u: Uebung; zurueck: str
   const e = einstellungenAus(z);
   const favorit = e.favoriten.includes(u.id);
   const ausgeschlossen = e.ausgeschlossen.includes(u.id);
-  const sterne = e.bewertungen?.[u.id];
-  const merkmale = [u.herkunft === 'eigene' && 'Eigene', sterne && (sterne === 1 ? '1 Stern' : `${sterne} Sterne`),
+  const gefallen = gefallenVon(e, u.id);
+  const merkmale = [u.herkunft === 'eigene' && 'Eigene', gefallen && GEFALLEN_TEXT[gefallen],
     ausgeschlossen && 'Ausgeschlossen'].filter(Boolean).join(' · ');
   const ziel = `/uebungen/${encodeURIComponent(u.id)}${zurueck ? `?zurueck=${encodeURIComponent(zurueck)}` : ''}`;
   return (
