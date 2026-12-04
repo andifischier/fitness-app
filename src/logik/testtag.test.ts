@@ -150,7 +150,8 @@ describe('Testtag', () => {
     const hDruck = n.muster.find((m) => m.muster === 'hDruck')!.hauptvarianten;
     expect(positionen.some((p) => hDruck.includes(p.uebungId))).toBe(true);
     const chinup = positionen.find((p) => p.uebungId === 'chinup');
-    if (chinup) expect(chinup.zielWdh).toBe(5);           // 70 % von 5 = 4, begrenzt auf 5 bis 12
+    // 70 % von 5 = 3,5, begrenzt auf 5 bis 12, auf gerade abgerundet (Entscheidung 10.11.2026: „4 Klimmzüge“)
+    if (chinup) expect(chinup.zielWdh).toBe(4);
   });
 
   it('ohne Ergebnis bleibt das Muster beim Level', () => {

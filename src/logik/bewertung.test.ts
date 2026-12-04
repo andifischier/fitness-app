@@ -8,14 +8,16 @@ import { erstelleEinheit, hauptvarianten } from './planung';
 import { beende, offeneFeedbacks, satzVorgabe, schritte, setzeFeedback, starte, sternFragen, trageSatzEin } from './player';
 import { schliesseEinheitAb, uebernimmBewertungen, vorschauNaechstesMal, wochenabschluss, type NaechstesMal } from './progression';
 import { MONTAG, ort, setzePrognose, zeitpunkt, zustand } from './testhilfe';
+import { gefallenVon, sterneVon } from './verlauf';
 import { MUSKELN, type AppZustand, type Einheit, type Muskel, type MusterZustand, type Sterne } from './typen';
 
 const JETZT = zeitpunkt(0, 18);
 const voll = (bewertungen: Record<string, Sterne> = {}, extra: Partial<AppZustand> = {}): AppZustand => ({
   ...zustand({ katalog: 'voll', einstellungen: { bewertungen } }), ...extra,
 });
+// Die ersten zwei der wechselnden Auswahl (Entscheidung 03.12.2026); sie folgen der Rangfolge wie früher A und B.
 const ids = (z: AppZustand, muster: MusterZustand['muster'] = 'hDruck', o = ort()) =>
-  hauptvarianten(z, muster, o, JETZT).map((k) => k.uebung.id);
+  hauptvarianten(z, muster, o, JETZT).map((k) => k.uebung.id).slice(0, 2);
 const gespeichert = (hDruck: string[]): Partial<AppZustand> => ({ muster: [{ muster: 'hDruck', stufe: 5, hauptvarianten: hDruck }] });
 
 describe('Rangfolge der Hauptvarianten mit Sternen', () => {
@@ -63,7 +65,7 @@ describe('1 Stern ersetzt die Hauptvariante', () => {
 
   it('übernimmt den Ersatz in die gespeicherten Hauptvarianten', () => {
     const z = voll({ kh_bankdruecken: 1 }, gespeichert(['kh_bankdruecken', 'kh_schraegbank']));
-    expect(uebernimmBewertungen(z, 'zuhause', JETZT).muster.find((m) => m.muster === 'hDruck')!.hauptvarianten)
+    expect(uebernimmBewertungen(z, 'zuhause', JETZT).muster.find((m) => m.muster === 'hDruck')!.hauptvarianten.slice(0, 2))
       .toEqual(['liegestuetz_fuesse_erhoeht', 'kh_schraegbank']);
   });
 
@@ -81,8 +83,9 @@ describe('1 Stern ersetzt die Hauptvariante', () => {
       weite_liegestuetz: 1, kh_bankdruecken_einarmig: 1, tischrudern_fuesse_erhoeht: 1,
     });
     expect(ids({ ...z, einstellungen: [alleSchlecht] })).toEqual(['kh_bankdruecken', 'kh_schraegbank']);
-    expect(uebernimmBewertungen({ ...z, einstellungen: [alleSchlecht] }, 'zuhause', JETZT).muster)
-      .toEqual(z.muster);
+    // Die beiden bleiben; die wechselnde Auswahl wird nur aufgefüllt (Entscheidung 03.12.2026).
+    expect(uebernimmBewertungen({ ...z, einstellungen: [alleSchlecht] }, 'zuhause', JETZT).muster[0]!.hauptvarianten.slice(0, 2))
+      .toEqual(z.muster[0]!.hauptvarianten);
   });
 
   it('lässt gespeicherte Hauptvarianten an einem anderen Ort unberührt', () => {
@@ -312,15 +315,33 @@ describe('Nächste Einheit nach dem Feedback', () => {
     });
     const bank = einheit('kh_bankdruecken', 12, { last: 16 });
     const p = bank.bloecke[0]!.positionen[0]!;
-    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'passend' }, JETZT)).toMatchObject({ uebungId: 'kh_bankdruecken', last: 18, neueVariante: false });
-    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'schwer' }, JETZT)).toMatchObject({ last: 16, zielWdh: 12 });
+    // Seit 03.12.2026 (Entscheidung): „Steigern“ nimmt das nächste Gewicht, „Passt“ hält alles.
+    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'leicht' }, JETZT)).toMatchObject({ uebungId: 'kh_bankdruecken', last: 18, neueVariante: false });
+    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'passend' }, JETZT)).toMatchObject({ last: 16, zielWdh: 12 });
+    expect(vorschauNaechstesMal(z, bank, { ...p, last: 16, feedback: 'schwer' }, JETZT)).toMatchObject({ last: 16, zielWdh: 10 });
 
     // Körpergewicht: erster Satz erreicht die Obergrenze, die nächste Variante folgt (seit 01.11.2026 die
     // Zwischenstufe Pause Pushups).
     const ohneHanteln = { ...voll({}, gespeichert(['liegestuetz', 'liegestuetz_erhoeht_haende'])), orte: [ort(['ERH'])] };
     const kg = einheit('liegestuetz', 25);
-    const n = vorschauNaechstesMal(ohneHanteln, kg, { ...kg.bloecke[0]!.positionen[0]!, zielWdh: 15, feedback: 'passend' }, JETZT);
+    const n = vorschauNaechstesMal(ohneHanteln, kg, { ...kg.bloecke[0]!.positionen[0]!, zielWdh: 15, feedback: 'leicht' }, JETZT);
     expect(n).toMatchObject({ uebungId: 'liegestuetz_pause', neueVariante: true, kalibrierung: false });
     expect(STANDARD_EINSTELLUNGEN.bewertungen).toBeUndefined();
+  });
+});
+
+describe('Gern, Selten, Nie (Entscheidung 03.12.2026)', () => {
+  const mit = (b: Record<string, Sterne>) => ({ ...STANDARD_EINSTELLUNGEN, bewertungen: b });
+  it('alte Sterne werden auf drei Stufen abgebildet, ohne die gespeicherten Werte zu ändern', () => {
+    const e = mit({ a: 5, b: 4, c: 3, d: 2, f: 1 });
+    expect(['a', 'b', 'c', 'd', 'f', 'x'].map((id) => gefallenVon(e, id))).toEqual(['gern', 'gern', 'selten', 'selten', 'nie', undefined]);
+    expect(e.bewertungen).toEqual({ a: 5, b: 4, c: 3, d: 2, f: 1 });
+  });
+  it('für die Planung zählen Gern 5, Selten 2, Nie 1, ohne Angabe neutral', () => {
+    const e = mit({ a: 4, c: 3, f: 1 });
+    expect(sterneVon(e, 'a')).toBe(5);
+    expect(sterneVon(e, 'c')).toBe(2);
+    expect(sterneVon(e, 'f')).toBe(1);
+    expect(sterneVon(e, 'x')).toBe(3);
   });
 });

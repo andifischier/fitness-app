@@ -1,6 +1,7 @@
 // 12-Wochen-Tests laut Spezifikation („12-Wochen-Tests in TypeScript“): eigener Simulator mit festem
 // Zufallsstartwert (mulberry32) und demselben Modell des Trainierenden wie docs/progression_prototyp.py.
-// Geprüft werden Eigenschaften, keine exakten Zahlen.
+// Geprüft werden Eigenschaften, keine exakten Zahlen. Seit 03.12.2026 antwortet der Trainierende nach jeder
+// Übung mit „Leichter“, „Passt“ oder „Steigern“ (Entscheidung).
 import { describe, expect, it } from 'vitest';
 import { e1rm } from './verlauf';
 import { werteUebungAus } from './progression';
@@ -68,14 +69,17 @@ function simuliere(frequenzen: number[], seed: number): Verlauf {
         const gemacht = moeglich - ziel >= 1 ? ziel : Math.max(0, moeglich - 1);
         saetze.push({ wdh: gemacht, reserve: moeglich - gemacht });
       }
-      const erster = saetze[0]!;
       const letzter = saetze.at(-1)!;
-      const fb: Feedback = letzter.wdh < ziel ? 'schwer' : erster.reserve >= 4 ? 'leicht' : 'passend';
+      // Seit 03.12.2026 (Entscheidung) sagt der Trainierende, was er will: „Leichter“ nur, wenn der letzte Satz
+      // deutlich (mehr als 2) unter dem Ziel blieb; „Steigern“, wenn im letzten Satz noch 3 oder mehr gingen, am
+      // oberen Ende des Bereichs (12) schon bei 2.
+      const luft = ziel >= 12 ? 2 : 3;
+      const fb: Feedback = letzter.wdh < ziel - 2 ? 'schwer' : letzter.wdh >= ziel && letzter.reserve >= luft ? 'leicht' : 'passend';
       const best = Math.max(...saetze.map((s) => s.wdh));
       eWoche.push(e1rm(last, best, fb === 'leicht' ? 4 : fb === 'passend' ? 2 : 1));
       const jetzt = zeitpunkt(tag++, 18);
       const p: Position = {
-        uebungId: UEBUNG, saetze: spe, zielWdh: ziel, last, feedback: fb,
+        uebungId: UEBUNG, saetze: spe, zielWdh: ziel, last, feedback: fb, wunsch: true,
         ergebnisse: saetze.map((s, nr) => ({ nr: nr + 1, wdh: s.wdh, last, zeit: jetzt })),
       };
       verlauf.lasten.push(last);

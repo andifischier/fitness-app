@@ -240,15 +240,22 @@ export function Laedt() {
   return <main className="mx-auto max-w-xl px-seite pt-12 text-gedaempft">Lädt …</main>;
 }
 
-// Bewertung mit 1 bis 5 Sternen; ohne Wert ist kein Stern gefüllt.
-export function Sternwahl({ wert, onChange, label }: { wert?: number; onChange: (sterne: 1 | 2 | 3 | 4 | 5) => void; label: string }) {
+// Bewertung in drei Stufen (Entscheidung 03.12.2026, ersetzt 1 bis 5 Sterne): Gern, Selten, Nie. Ein zweiter
+// Tipp auf die gewählte Stufe nimmt die Bewertung zurück (dann normal).
+export const GEFALLEN_STUFEN = [
+  { wert: 'gern', text: 'Gern' }, { wert: 'selten', text: 'Selten' }, { wert: 'nie', text: 'Nie' },
+] as const;
+export function Gefallenwahl({ wert, onChange, label }: {
+  wert?: 'gern' | 'selten' | 'nie'; onChange: (wert: 'gern' | 'selten' | 'nie' | undefined) => void; label: string;
+}) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex">
-      {([1, 2, 3, 4, 5] as const).map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={wert === n} aria-label={n === 1 ? '1 Stern' : `${n} Sterne`}
-          onClick={() => onChange(n)}
-          className={`flex size-touch items-center justify-center ${wert !== undefined && n <= wert ? 'text-akzent' : 'text-rand'}`}>
-          <Icon name="stern" groesse={24} gefuellt={wert !== undefined && n <= wert} />
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-2">
+      {GEFALLEN_STUFEN.map((s) => (
+        <button key={s.wert} type="button" role="radio" aria-checked={wert === s.wert}
+          onClick={() => onChange(wert === s.wert ? undefined : s.wert)}
+          className={`min-h-touch rounded-xl px-2 text-basis ${wert === s.wert
+            ? 'border-2 border-akzent bg-akzent-hell font-bold text-akzent' : 'border border-rand bg-flaeche font-semibold'}`}>
+          {s.text}
         </button>
       ))}
     </div>

@@ -68,11 +68,15 @@ describe('Progression mit Last (Kraftschätzung)', () => {
   const mit = (v: VarianteZustand) => ({ ...zustand(), varianten: [v] });
   const kh = 'kh_bankdruecken'; // Bereich 8 bis 12, Raster 2, 4, … 24
 
-  it('„passend“: Ziel +2 (Entscheidung 09.11.2026), begrenzt durch die Schätzung bei Reserve 1; e1RM geglättet', () => {
+  // Seit 03.12.2026 (Entscheidung): „Passt“ hält das Ziel, „Steigern“ +2 oder das nächste Gewicht. Ein Wunsch
+  // zählt für die Kraftschätzung mit der Reserve von „passend“ (2).
+  it('„Steigern“: Ziel +2, wenn das nächste Gewicht noch zu schwer ist; „Passt“ hält das Ziel; e1RM geglättet', () => {
     const z = mit(variante(kh, { last: 16, zielWdh: 9, e1rm: 22 }));
-    const { variante: v } = werteUebungAus(z, position(kh, 9, [9, 9, 9], { last: 16, feedback: 'passend' }), MO, 'zuhause');
+    const { variante: v } = werteUebungAus(z, position(kh, 9, [9, 9, 9], { last: 16, feedback: 'leicht', wunsch: true }), MO, 'zuhause');
     expect(v.e1rm).toBeCloseTo(0.5 * 22 + 0.5 * e1rm(16, 9, 2));
-    expect(v).toMatchObject({ last: 16, zielWdh: 10 });   // 9 + 2 = 11, Schätzung erlaubt 11, gerade Zahl: 10
+    expect(v).toMatchObject({ last: 16, zielWdh: 10 });   // 9 + 2 = 11, gerade Zahl: 10
+    expect(werteUebungAus(z, position(kh, 9, [9, 9, 9], { last: 16, feedback: 'passend', wunsch: true }), MO, 'zuhause').variante)
+      .toMatchObject({ last: 16, zielWdh: 9 });
     const knapp = mit(variante(kh, { last: 16, zielWdh: 9, e1rm: 16 * (1 + 9 / 30) }));
     expect(werteUebungAus(knapp, position(kh, 9, [9], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante.zielWdh).toBe(9);
   });
@@ -84,35 +88,32 @@ describe('Progression mit Last (Kraftschätzung)', () => {
     expect(v).toMatchObject({ last: 18, zielWdh: 6, seitSteigerung: 0 });
   });
 
-  it('„zu leicht“ mit zu großem Gewichtssprung: Ziel +4 beim selben Gewicht', () => {
+  it('„Steigern“ mit zu großem Gewichtssprung: Ziel +2 beim selben Gewicht', () => {
     const paare: Ort = { id: 'paare', name: 'paare', standard: true, equipment: [{ utensilId: 'KH', kurzhanteln: { modus: 'paare', gewichteKg: [16, 24] } }, { utensilId: 'BANK' }] };
     const z = { ...mit(variante(kh, { last: 16, zielWdh: 8, e1rm: 25 })), orte: [paare] };
-    expect(werteUebungAus(z, position(kh, 8, [8, 8], { last: 16, feedback: 'leicht' }), MO, 'paare').variante).toMatchObject({ last: 16, zielWdh: 12 });
+    expect(werteUebungAus(z, position(kh, 8, [8, 8], { last: 16, feedback: 'leicht' }), MO, 'paare').variante).toMatchObject({ last: 16, zielWdh: 10 });
   });
 
-  it('Ziel über O: Last + 1 Schritt, wenn die Schätzung dort U schafft; sonst Bereich bis O + 3', () => {
+  it('„Steigern“, wenn das Ziel über O stiege: immer das nächste Gewicht; „Passt“ bleibt', () => {
     const stark = mit(variante(kh, { last: 16, zielWdh: 12, e1rm: 24 }));
-    const { variante: v } = werteUebungAus(stark, position(kh, 12, [12], { last: 16, feedback: 'passend' }), MO, 'zuhause');
+    expect(werteUebungAus(stark, position(kh, 12, [12], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante)
+      .toMatchObject({ last: 16, zielWdh: 12 });
+    const { variante: v } = werteUebungAus(stark, position(kh, 12, [12], { last: 16, feedback: 'leicht' }), MO, 'zuhause');
     expect(v.last).toBe(18);
     expect(v.zielWdh).toBeGreaterThanOrEqual(7);
     expect(v.zielWdh).toBeLessThanOrEqual(12);
     expect(v.seitSteigerung).toBe(0);
-    // Großer Sprung 16 → 20 kg: dort schafft die Schätzung keine 8 Wdh., also Bereich dehnen.
+    // Großer Sprung 16 → 20 kg: der Nutzer will steigern, also 20 kg mit dem kleinsten Ziel U − 1 (gerade: 6).
     const paare: Ort = { id: 'paare', name: 'paare', standard: true, equipment: [{ utensilId: 'KH', kurzhanteln: { modus: 'paare', gewichteKg: [16, 20] } }, { utensilId: 'BANK' }] };
     const knapp = { ...mit(variante(kh, { last: 16, zielWdh: 12, e1rm: 25.5 })), orte: [paare] };
-    const gedehnt = werteUebungAus(knapp, position(kh, 12, [12], { last: 16, feedback: 'passend' }), MO, 'paare').variante;
-    expect(gedehnt).toMatchObject({ last: 16, zielWdh: 14 });
-    // Mehrere Sätze: Beim schwereren Gewicht muss es auch der letzte schaffen (1 Wdh. Ermüdung je Satz).
-    const dreiSaetze = werteUebungAus(stark, position(kh, 12, [12, 12, 12], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante;
-    // Die Schätzung lässt nur 13 zu; mit 2er-Schritten bleibt das geschaffte Ziel 12.
-    expect(dreiSaetze).toMatchObject({ last: 16, zielWdh: 12 });
+    expect(werteUebungAus(knapp, position(kh, 12, [12], { last: 16, feedback: 'leicht' }), MO, 'paare').variante).toMatchObject({ last: 20, zielWdh: 6 });
   });
 
   it('letzter Satz zählt (Entscheidung 30.10.2026): gesteigert wird erst, wenn er das Ziel schafft', () => {
     const z = mit(variante(kh, { last: 16, zielWdh: 10, e1rm: 24, seitSteigerung: 4 }));
-    const aus = (wdh: number[], feedback?: 'passend' | 'schwer') =>
+    const aus = (wdh: number[], feedback?: Feedback) =>
       werteUebungAus(z, position(kh, 10, wdh, { last: 16, ...(feedback ? { feedback } : {}) }), MO, 'zuhause').variante;
-    expect(aus([10, 10, 10], 'passend')).toMatchObject({ last: 16, zielWdh: 12 });
+    expect(aus([10, 10, 10], 'passend')).toMatchObject({ last: 16, zielWdh: 10 });
     // Bis 2 darunter: Ziel bleibt; mehr: Ziel = Geschafftes im letzten Satz, nie unter U − 1, dann die
     // gerade Zahl darunter (2er-Schritte, Entscheidung 09.11.2026).
     expect(aus([10, 10, 9])).toMatchObject({ last: 16, zielWdh: 10 });
@@ -125,16 +126,20 @@ describe('Progression mit Last (Kraftschätzung)', () => {
     // (Entscheidung 30.10.2026); das Ziel steigt trotzdem erst, wenn der letzte Satz es schafft.
     expect(aus([12, 11, 7]).schwerSerie).toBe(1);
     expect(aus([12, 11, 9])).toMatchObject({ schwerSerie: 0, zielWdh: 10 });
+    // „Steigern“ wirkt erst, wenn der letzte Satz das Ziel geschafft hat.
+    expect(aus([10, 10, 9], 'leicht')).toMatchObject({ last: 16, zielWdh: 10 });
+    expect(aus([10, 10, 10], 'leicht')).toMatchObject({ last: 16, zielWdh: 12 });
   });
 
-  it('über O gedehnt: schaffen alle Sätze O, kommt das schwerere Gewicht', () => {
+  it('über O gedehnt (ältere Daten): „Passt“ hält das Ziel, „Steigern“ nimmt das schwerere Gewicht', () => {
     const z = mit(variante(kh, { last: 16, zielWdh: 14, e1rm: 22, seitSteigerung: 4 }));
-    const v = werteUebungAus(z, position(kh, 14, [14, 13, 12], { last: 16 }), MO, 'zuhause').variante;
+    expect(werteUebungAus(z, position(kh, 14, [14, 13, 12], { last: 16 }), MO, 'zuhause').variante).toMatchObject({ last: 16, zielWdh: 14 });
+    const v = werteUebungAus(z, position(kh, 14, [14, 14, 14], { last: 16, feedback: 'leicht' }), MO, 'zuhause').variante;
     expect(v.last).toBe(18);
     expect(v.seitSteigerung).toBe(0);
   });
 
-  it('„zu schwer“: Eingewöhnung nach Steigerung, deutlich verfehlt Last − 1, sonst Ziel unverändert', () => {
+  it('„Leichter“: 2 weniger; deutlich verfehlt oder an der Untergrenze Last − 1', () => {
     const neu = mit(variante(kh, { last: 18, zielWdh: 9, e1rm: 24, seitSteigerung: 0 }));
     expect(werteUebungAus(neu, position(kh, 9, [7], { last: 18, feedback: 'schwer' }), MO, 'zuhause').variante)
       .toMatchObject({ last: 18, zielWdh: 6 });
@@ -142,7 +147,14 @@ describe('Progression mit Last (Kraftschätzung)', () => {
     expect(werteUebungAus(alt, position(kh, 9, [5], { last: 18, feedback: 'schwer' }), MO, 'zuhause').variante)
       .toMatchObject({ last: 16, zielWdh: 8 });
     expect(werteUebungAus(alt, position(kh, 9, [8], { last: 18, feedback: 'schwer' }), MO, 'zuhause').variante)
-      .toMatchObject({ last: 18, zielWdh: 8, schwerSerie: 1 });   // ungerades Ziel von früher: gerade Zahl darunter
+      .toMatchObject({ last: 18, zielWdh: 6, schwerSerie: 1 });   // 9 − 2 = 7, gerade Zahl darunter
+    // An der Untergrenze: zuerst U − 1 (gerade: 6) beim selben Gewicht, beim zweiten „Leichter“ in Folge Last − 1.
+    const unten = mit(variante(kh, { last: 18, zielWdh: 8, e1rm: 24, seitSteigerung: 4 }));
+    expect(werteUebungAus(unten, position(kh, 8, [8, 8], { last: 18, feedback: 'schwer' }), MO, 'zuhause').variante)
+      .toMatchObject({ last: 18, zielWdh: 6 });
+    const wieder = mit(variante(kh, { last: 18, zielWdh: 8, e1rm: 24, seitSteigerung: 4, schwerSerie: 1 }));
+    expect(werteUebungAus(wieder, position(kh, 8, [8, 8], { last: 18, feedback: 'schwer' }), MO, 'zuhause').variante)
+      .toMatchObject({ last: 16, zielWdh: 8 });
   });
 
   it('erster Satz verfehlt das Ziel ohne Feedback: zählt als „zu schwer“', () => {
@@ -150,11 +162,11 @@ describe('Progression mit Last (Kraftschätzung)', () => {
     expect(werteUebungAus(z, position(kh, 10, [9], { last: 16 }), MO, 'zuhause').variante.zielWdh).toBe(10);
   });
 
-  it('Last geht aus: langsames Tempo, Bereich bis O + 5, dann einseitige Variante', () => {
+  it('„Steigern“, wenn die Last ausgeht: langsames Tempo, Bereich bis O + 5, dann einseitige Variante', () => {
     const klein: Ort = { id: 'klein', name: 'klein', standard: true, equipment: [{ utensilId: 'KH', kurzhanteln: { modus: 'paare', gewichteKg: [10, 12] } }] };
     const basis = { ...voll({ orte: [klein] }), muster: [{ muster: 'Huefte' as const, stufe: 5, hauptvarianten: ['kh_rdl'] }] };
     const z = (v: Partial<VarianteZustand>) => ({ ...basis, varianten: [variante('kh_rdl', { last: 12, e1rm: 30, ...v })] });
-    const p = (ziel: number) => position('kh_rdl', ziel, [ziel], { last: 12, feedback: 'passend' });
+    const p = (ziel: number) => position('kh_rdl', ziel, [ziel], { last: 12, feedback: 'leicht' });
     const tempo = werteUebungAus(z({ zielWdh: 12 }), p(12), MO, 'klein');
     expect(tempo.variante).toMatchObject({ last: 12, zielWdh: 8, langsam: true });
     expect(werteUebungAus(z({ zielWdh: 12, langsam: true }), p(12), MO, 'klein').variante.zielWdh).toBe(14);
@@ -172,7 +184,7 @@ describe('Messsatz (Entscheidungen 01.11.2026)', () => {
     const z = mit(variante(kh, { last: 16, zielWdh: 10 }));
     const { variante: v } = werteUebungAus(z, position(kh, 10, [10, 10, 11], { last: 16, reserve: 2, feedback: 'passend' }), MO, 'zuhause');
     expect(v.e1rm).toBeCloseTo(e1rm(16, 11, 2 + 2));   // plus 1 Wdh. Ermüdung je Satz davor
-    expect(v).toMatchObject({ last: 16, zielWdh: 12 });   // wirksam 11 + 2 − 1 = 12
+    expect(v).toMatchObject({ last: 16, zielWdh: 10 });   // „passend“ hält das Ziel (seit 03.12.2026)
   });
 
   it('gemessen wird mit Ziel-Reserve: 10 Wdh. bis zum Limit sind 9 mit Reserve 1, das Ziel 10 bleibt', () => {
@@ -180,41 +192,18 @@ describe('Messsatz (Entscheidungen 01.11.2026)', () => {
     const { variante: v } = werteUebungAus(z, position(kh, 10, [10, 10, 10], { last: 16, reserve: 0, feedback: 'passend' }), MO, 'zuhause');
     expect(v).toMatchObject({ last: 16, zielWdh: 10 });
   });
-
-  it('Messsatz deutlich über O: nächstes Gewicht, wenn die Schätzung es zulässt', () => {
-    const z = mit(variante(kh, { last: 16, zielWdh: 10, e1rm: e1rm(16, 15, 2) }));
-    const { variante: v } = werteUebungAus(z, position(kh, 10, [10, 10, 15], { last: 16, reserve: 2, feedback: 'passend' }), MO, 'zuhause');
-    expect(v.last).toBe(18);
-    expect(v.zielWdh).toBeGreaterThanOrEqual(7);
-  });
-
-  it('Körpergewicht: Ziel aus der Kapazität des Messsatzes minus Ziel-Reserve, höchstens 4 über dem besten ersten Satz', () => {
-    const z = mit(variante('klimmzug', { zielWdh: 6, bestErsterSatz: 6 }));
-    const { variante: v } = werteUebungAus(z, position('klimmzug', 6, [6, 6, 7], { reserve: 2, feedback: 'passend' }), MO, 'zuhause');
-    expect(v.zielWdh).toBe(8);                     // 7 + 2 − 1 = 8
-    const viel = werteUebungAus(z, position('klimmzug', 6, [6, 6, 9], { reserve: 3, feedback: 'passend' }), MO, 'zuhause').variante;
-    expect(viel.zielWdh).toBe(10);                 // 9 + 3 − 1 = 11, Deckel: bester erster Satz 6 + 4
-  });
-
-  it('Körpergewicht: erreicht der Messsatz mit Ziel-Reserve O, folgt die nächste Stufe (hier erst langsames Absenken)', () => {
-    // Ohne Archer Pullups (Stufe 7, seit 09.11.2026), sonst wären sie die nächste Variante.
-    const z = { ...voll({ einstellungen: { ausgeschlossen: ['archer_klimmzug'] } }), varianten: [variante('klimmzug', { zielWdh: 11, bestErsterSatz: 11 })], muster: [{ muster: 'vZug' as const, stufe: 6, hauptvarianten: ['klimmzug'] }] };
-    // 11 + 2 − 1 = 12 = O; Weighted Pullups liegen 2 Stufen höher, also zuerst 3 Sek. absenken mit Ziel U.
-    const { variante: v } = werteUebungAus(z, position('klimmzug', 11, [11, 11, 11], { reserve: 2, feedback: 'passend' }), MO, 'zuhause');
-    expect(v).toMatchObject({ langsam: true, zielWdh: 4 });   // U = 5, gerade Zahl darunter
-    const knapp = werteUebungAus(z, position('klimmzug', 11, [11, 11, 11], { reserve: 1, feedback: 'passend' }), MO, 'zuhause');
-    expect(knapp.variante.langsam).toBeUndefined();
-  });
 });
 
 describe('Progression ohne Last', () => {
-  it('Körpergewicht: Ziel höchstens 4 über dem besten ersten Satz; ab O die nächste Variante', () => {
+  it('Körpergewicht: „Steigern“ +2, ab der Mitte des Bereichs die nächste Variante', () => {
     const z = { ...voll(), varianten: [variante('liegestuetz', { zielWdh: 10, bestErsterSatz: 10 })],
       muster: [{ muster: 'hDruck' as const, stufe: 4, hauptvarianten: ['liegestuetz', 'kh_bankdruecken'] }] };
-    expect(werteUebungAus(z, position('liegestuetz', 10, [10, 10], { feedback: 'leicht' }), MO, 'zuhause').variante.zielWdh).toBe(12);   // Schätzung 13 (seit 23.11.2026 ohne festes +4)
+    expect(werteUebungAus(z, position('liegestuetz', 10, [10, 10], { feedback: 'leicht' }), MO, 'zuhause').variante.zielWdh).toBe(12);
     const gedeckelt = { ...z, varianten: [variante('liegestuetz', { zielWdh: 12, bestErsterSatz: 9 })] };
     expect(werteUebungAus(gedeckelt, position('liegestuetz', 12, [10], { feedback: 'leicht' }), MO, 'zuhause').variante.zielWdh).toBe(12);
-    const oben = werteUebungAus(z, position('liegestuetz', 15, [15], { feedback: 'passend' }), MO, 'zuhause');
+    expect(werteUebungAus(z, position('liegestuetz', 15, [15], { feedback: 'passend' }), MO, 'zuhause').muster.hauptvarianten)
+      .toEqual(['liegestuetz', 'kh_bankdruecken']);
+    const oben = werteUebungAus(z, position('liegestuetz', 15, [15], { feedback: 'leicht' }), MO, 'zuhause');
     // Seit 01.11.2026 zuerst die Zwischenstufe Pause Pushups (Stufe 4,5).
     expect(oben.muster.hauptvarianten).toEqual(['liegestuetz_pause', 'kh_bankdruecken']);
     expect(oben.muster.stufe).toBe(4);
@@ -233,36 +222,37 @@ describe('Progression ohne Last', () => {
   it('Zwischenstufe: liegt die nächste Variante 2 Stufen höher, erst langsames Absenken mit Ziel U', () => {
     // Mit Archer Pullups (Stufe 7, seit 09.11.2026) folgt direkt die nächste Variante.
     const mitArcher = { ...voll(), muster: [{ muster: 'vZug' as const, stufe: 6, hauptvarianten: ['klimmzug', 'chinup'] }] };
-    const archer = werteUebungAus(mitArcher, position('klimmzug', 12, [12], { feedback: 'passend' }), MO, 'zuhause');
+    const archer = werteUebungAus(mitArcher, position('klimmzug', 12, [12], { feedback: 'leicht' }), MO, 'zuhause');
     expect(archer.muster.hauptvarianten).toEqual(['archer_klimmzug', 'chinup']);
     const z = { ...voll({ einstellungen: { ausgeschlossen: ['archer_klimmzug'] } }), muster: [{ muster: 'vZug' as const, stufe: 6, hauptvarianten: ['klimmzug', 'chinup'] }] };
-    const erst = werteUebungAus(z, position('klimmzug', 12, [12], { feedback: 'passend' }), MO, 'zuhause');
+    const erst = werteUebungAus(z, position('klimmzug', 12, [12], { feedback: 'leicht' }), MO, 'zuhause');
     expect(erst.variante).toMatchObject({ zielWdh: 4, langsam: true });
     expect(erst.muster.hauptvarianten).toEqual(['klimmzug', 'chinup']);
-    const danach = werteUebungAus({ ...z, varianten: [erst.variante] }, position('klimmzug', 12, [12], { feedback: 'passend', langsam: true }), MO, 'zuhause');
+    const danach = werteUebungAus({ ...z, varianten: [erst.variante] }, position('klimmzug', 12, [12], { feedback: 'leicht', langsam: true }), MO, 'zuhause');
     expect(danach.muster.hauptvarianten).toEqual(['klimmzug_gewicht', 'chinup']);
   });
 
   it('Band: nächste Stufe; unterstützend das leichtere Band, danach die nächste Variante', () => {
     const z = voll();
-    const band = werteUebungAus(z, position('band_rudern', 15, [15], { bandStufe: 'mittel', feedback: 'passend' }), MO, 'zuhause');
+    const band = werteUebungAus(z, position('band_rudern', 15, [15], { bandStufe: 'mittel', feedback: 'leicht' }), MO, 'zuhause');
     expect(band.variante).toMatchObject({ bandStufe: 'schwer', zielWdh: 10, seitSteigerung: 0 });
-    const unterstuetzt = werteUebungAus(z, position('klimmzug_band', 12, [12], { bandStufe: 'schwer', feedback: 'passend' }), MO, 'zuhause');
+    const unterstuetzt = werteUebungAus(z, position('klimmzug_band', 12, [12], { bandStufe: 'schwer', feedback: 'leicht' }), MO, 'zuhause');
     expect(unterstuetzt.variante.bandStufe).toBe('mittel');
     const mz = { ...z, muster: [{ muster: 'vZug' as const, stufe: 4, hauptvarianten: ['klimmzug_band'] }] };
-    const leichteste = werteUebungAus(mz, position('klimmzug_band', 12, [12], { bandStufe: 'leicht', feedback: 'passend' }), MO, 'zuhause');
+    const leichteste = werteUebungAus(mz, position('klimmzug_band', 12, [12], { bandStufe: 'leicht', feedback: 'leicht' }), MO, 'zuhause');
     expect(leichteste.muster.hauptvarianten).toEqual(['chinup']);
   });
 
-  it('Halteübung: +5 Sek. bei „passend“, +10 bei „zu leicht“, ab O die nächste Variante', () => {
+  it('Halteübung: „Passt“ bleibt, „Steigern“ +5 Sek., „Leichter“ −5 Sek., über O die nächste Variante', () => {
     const z = { ...voll(), muster: [{ muster: 'Rumpf' as const, stufe: 2, hauptvarianten: ['plank'] }] };
-    expect(werteUebungAus(z, zeitPosition('plank', 30, [30], 'passend'), MO, 'zuhause').variante.zielWdh).toBe(35);
-    expect(werteUebungAus(z, zeitPosition('plank', 30, [30], 'leicht'), MO, 'zuhause').variante.zielWdh).toBe(40);
+    expect(werteUebungAus(z, zeitPosition('plank', 30, [30], 'passend'), MO, 'zuhause').variante.zielWdh).toBe(30);
+    expect(werteUebungAus(z, zeitPosition('plank', 30, [30], 'leicht'), MO, 'zuhause').variante.zielWdh).toBe(35);
+    expect(werteUebungAus(z, zeitPosition('plank', 30, [30], 'schwer'), MO, 'zuhause').variante.zielWdh).toBe(25);
     // Nächste Stufe (3): derselbe Lasttyp zuerst (Flutter Kicks, seit 09.11.2026)
-    expect(werteUebungAus(z, zeitPosition('plank', 60, [60], 'passend'), MO, 'zuhause').muster.hauptvarianten).toEqual(['flutter_kicks']);
+    expect(werteUebungAus(z, zeitPosition('plank', 60, [60], 'leicht'), MO, 'zuhause').muster.hauptvarianten).toEqual(['flutter_kicks']);
     // Bei anderem Lasttyp gilt die Rangfolge Last vor Band
     const ohne = { ...z, einstellungen: [{ ...z.einstellungen[0]!, ausgeschlossen: ['flutter_kicks'] }] };
-    expect(werteUebungAus(ohne, zeitPosition('plank', 60, [60], 'passend'), MO, 'zuhause').muster.hauptvarianten).toEqual(['kh_russian_twist']);
+    expect(werteUebungAus(ohne, zeitPosition('plank', 60, [60], 'leicht'), MO, 'zuhause').muster.hauptvarianten).toEqual(['kh_russian_twist']);
   });
 
   it('Musterstufe steigt mit der schwersten im Zielbereich bewältigten Variante', () => {
@@ -311,7 +301,12 @@ describe('Abschluss einer Einheit', () => {
     const fertig = fuehreDurch(setzePrognose(z, MO, 3), e, MO, {}, (p) => ({ wdh: p.istMaxTest ? 22 : p.zielWdh }));
     expect(fertig.maxTests).toHaveLength(1);
     expect(fertig.maxTests[0]).toMatchObject({ muster: 'hDruck', uebungId: 'liegestuetz', ergebnis: 22, einheit: 'Wdh.' });
-    expect(fertig.muster.find((m) => m.muster === 'hDruck')).toMatchObject({ stufe: 4.5, hauptvarianten: ['liegestuetz_pause', 'kh_bankdruecken'] });
+    // Seit 03.12.2026 bis zu 4 im Wechsel: die Pause Pushups ersetzen die Liegestütze, die Auswahl wird aufgefüllt.
+    const hDruck = fertig.muster.find((m) => m.muster === 'hDruck')!;
+    expect(hDruck.stufe).toBe(4.5);
+    expect(hDruck.hauptvarianten).toContain('liegestuetz_pause');
+    expect(hDruck.hauptvarianten).toContain('kh_bankdruecken');
+    expect(hDruck.hauptvarianten).not.toContain('liegestuetz');
   });
 
   it('Zirkel: Ergebnis mit Zeit je Zirkel und Ort; Bestzeit als Rekord', () => {
@@ -445,7 +440,8 @@ describe('Trainingspause', () => {
     const z1 = fuehreDurch(fuehreDurch(stark, plane(stark, MO), MO), plane(fuehreDurch(stark, plane(stark, MO), MO), plusTage(MO, 2)), plusTage(MO, 2));
     const zurueck = plusTage(MO, 30);
     const e = plane(setzePrognose(z1, zurueck, 3), zurueck);
-    const pos = e.bloecke.flatMap((b) => b.positionen).find((p) => z1.varianten.some((v) => v.uebungId === p.uebungId && v.last !== undefined)
+    const pos = e.bloecke.flatMap((b) => b.positionen).find((p) => ['kh_bankdruecken', 'kh_schraegbank'].includes(p.uebungId)
+      && z1.varianten.some((v) => v.uebungId === p.uebungId && v.last !== undefined)
       && z1.einheiten.some((x) => x.bloecke.some((b) => b.positionen.some((q) => q.uebungId === p.uebungId))))!;
     const vorher = z1.varianten.find((v) => v.uebungId === pos.uebungId)!;
     expect(pos.last).toBeLessThan(vorher.last!);
@@ -486,14 +482,15 @@ describe('Erholungswoche', () => {
     erholungswoche: false, laengerAngenommen: false, ausgewertet: true, ...werte,
   });
 
-  it('Gesamtanstrengung der letzten 4 Workouts im Schnitt 4,5 oder höher: Angebot', () => {
+  // Seit 03.12.2026 (Entscheidung) zählt die Gesamtanstrengung nicht mehr, auch ältere Werte nicht.
+  it('ältere hohe Gesamtanstrengung löst kein Angebot mehr aus', () => {
     let z = setzePrognose(zustand(), MO, 4);
     for (const [i, bewertung] of ([5, 4, 5, 4] as const).entries()) {
       const t = zeitpunkt(i * 2 > 6 ? 6 : i * 2, 8 + i);
       z = fuehreDurch(z, plane(z, t), t, { gesamtbewertung: bewertung });
     }
     const naechsterMontag = plusTage(MONTAG, 7);
-    expect(erholungswocheAngebot(z, naechsterMontag)).toBe('anstrengung');
+    expect(erholungswocheAngebot(z, naechsterMontag)).toBeNull();
     expect(erholungswocheAngebot(z, zeitpunkt(6, 20))).toBeNull(); // Woche läuft schon
     const mild = fuehreDurch(z, plane(z, zeitpunkt(6, 19)), zeitpunkt(6, 19), { gesamtbewertung: 3 });
     expect(erholungswocheAngebot(mild, naechsterMontag)).toBeNull();
@@ -601,9 +598,18 @@ describe('Wochenabschluss und persönliche Volumengrenze', () => {
     expect(grenze(wochenabschluss(aufbau(GLEICH, { gleich: 3, bewertung: 3 }), '2026-W43'))).toMatchObject({ persoenlicheGrenze: 14, gleichWochen: 0 });
     expect(grenze(wochenabschluss(aufbau(GLEICH, { gleich: 2 }), '2026-W43'))).toMatchObject({ persoenlicheGrenze: 12, gleichWochen: 3 });
     expect(grenze(wochenabschluss(aufbau(GLEICH, { gleich: 3, feedback: 'schwer' }), '2026-W43')).persoenlicheGrenze).toBe(12);
-    expect(grenze(wochenabschluss(aufbau(GLEICH, { gleich: 3, bewertung: 4 }), '2026-W43')).persoenlicheGrenze).toBe(10);
+    // Die Gesamtanstrengung zählt seit 03.12.2026 nicht mehr (Entscheidung): auch eine alte 4 verhindert nichts.
+    expect(grenze(wochenabschluss(aufbau(GLEICH, { gleich: 3, bewertung: 4 }), '2026-W43')).persoenlicheGrenze).toBe(14);
     // Ohne genug Einheiten im Fenster gibt es keinen Verlauf und keine Änderung.
     expect(grenze(wochenabschluss(aufbau([10, 10, 10], { gleich: 3 }), '2026-W43')).persoenlicheGrenze).toBe(12);
+  });
+
+  // Entscheidung 03.12.2026: Mit der Frage „Leichter / Passt / Steigern“ kommen mehr Sätze nur nach „Steigern“.
+  it('Stillstand mit „Passt“: keine zusätzlichen Sätze; nach „Steigern“ ohne Fortschritt +2', () => {
+    const passt = aufbau(GLEICH, { gleich: 3, zuletzt: { wunsch: true, feedback: 'passend' } });
+    expect(grenze(wochenabschluss(passt, '2026-W43')).persoenlicheGrenze).toBe(12);
+    const steigern = aufbau(GLEICH, { gleich: 3, zuletzt: { wunsch: true, feedback: 'leicht' } });
+    expect(grenze(wochenabschluss(steigern, '2026-W43')).persoenlicheGrenze).toBe(14);
   });
 
   it('Deckel: höchstens 4 Sätze über dem besten Wochenvolumen der letzten 4 Wochen', () => {
@@ -617,9 +623,9 @@ describe('Wochenabschluss und persönliche Volumengrenze', () => {
     expect(grenze(wochenabschluss(knapp, '2026-W43')).persoenlicheGrenze).toBe(13);
   });
 
-  it('Verlauf deutlich gefallen oder Anstrengung ab 4: −2 Sätze, nicht unter Untergrenze + 2, höchstens alle 2 Wochen', () => {
+  it('Verlauf deutlich gefallen: −2 Sätze, nicht unter Untergrenze + 2, höchstens alle 2 Wochen', () => {
     expect(grenze(wochenabschluss(aufbau(FALLEND), '2026-W43'))).toMatchObject({ persoenlicheGrenze: 10, gleichWochen: 0 });
-    expect(grenze(wochenabschluss(aufbau(STEIGEND, { bewertung: 4 }), '2026-W43')).persoenlicheGrenze).toBe(10);
+    expect(grenze(wochenabschluss(aufbau(STEIGEND, { bewertung: 4 }), '2026-W43')).persoenlicheGrenze).toBe(12);
     expect(grenze(wochenabschluss(aufbau(FALLEND, { grenze: 7 }), '2026-W43')).persoenlicheGrenze).toBe(6);
     // Direkt nach einer Änderung wartet die App eine Woche.
     expect(grenze(wochenabschluss(aufbau(FALLEND, { gleich: 0 }), '2026-W43'))).toMatchObject({ persoenlicheGrenze: 12, gleichWochen: 1 });

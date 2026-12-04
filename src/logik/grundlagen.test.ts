@@ -1,12 +1,12 @@
 // Entscheidungen 09.11.2026: Steigerung in 2er-Schritten, grobe Reserve im Messsatz, leichte Tage jedes
 // 3. Mal Körpergewicht statt einer Grundübung mit Gewicht.
 import { describe, expect, it } from 'vitest';
-import { MESSSATZ, PROGRESSION } from '../konfiguration';
-import { erstelleEinheit, kgAbwechslung } from './planung';
+import { PROGRESSION } from '../konfiguration';
+import { erstelleEinheit, hauptvarianten, kgAbwechslung } from './planung';
 import { satzVorgabe, schritte } from './player';
 import { schliesseEinheitAb, werteUebungAus } from './progression';
 import { ort, zeitpunkt, zustand } from './testhilfe';
-import type { AppZustand, Einheit, Position, VarianteZustand } from './typen';
+import type { AppZustand, Einheit, Feedback, Position, VarianteZustand } from './typen';
 import { einstellungenVon, uebungVon, wdhStufe } from './verlauf';
 
 const MO = zeitpunkt(0, 18);
@@ -27,28 +27,34 @@ describe('Steigerung in 2er-Schritten', () => {
     expect([wdhStufe(11), wdhStufe(10), wdhStufe(7.5), wdhStufe(3), wdhStufe(1), wdhStufe(1.5)]).toEqual([10, 10, 6, 2, 1, 1]);
   });
 
-  it('„passend“ +2, „zu leicht“ +4 (oder mehr Gewicht)', () => {
-    expect(PROGRESSION.zielPlusPassend).toBe(2);
-    expect(PROGRESSION.zielPlusLeicht).toBe(4);
+  // Seit 03.12.2026 (Entscheidung): „Passt“ hält das Ziel, „Steigern“ +2 (oder mehr Gewicht), „Leichter“ −2.
+  it('„Passt“ hält das Ziel, „Steigern“ +2 oder mehr Gewicht, „Leichter“ −2', () => {
+    expect(PROGRESSION.zielPlusSteigern).toBe(2);
+    expect(PROGRESSION.zielMinusLeichter).toBe(2);
     const z = { ...zustand(), varianten: [variante(KH, { last: 16, zielWdh: 8, e1rm: 26 })] };
-    expect(werteUebungAus(z, position(KH, 8, [8, 8, 8], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante.zielWdh).toBe(10);
+    const nach = (fb: Feedback, wdh = [8, 8, 8]) => werteUebungAus(z, position(KH, 8, wdh, { last: 16, feedback: fb, wunsch: true }), MO, 'zuhause').variante;
+    expect(nach('passend')).toMatchObject({ zielWdh: 8, last: 16 });
+    expect(nach('leicht')).toMatchObject({ zielWdh: 10, last: 16 });
+    // Ziel 8 liegt schon an der Untergrenze (8 bis 12): beim ersten „Leichter“ sinkt das Ziel auf U − 1 (gerade: 6),
+    // beim zweiten in Folge kommt das leichtere Gewicht.
+    expect(nach('schwer')).toMatchObject({ zielWdh: 6, last: 16, schwerSerie: 1 });
+    const nochmal = { ...zustand(), varianten: [variante(KH, { last: 16, zielWdh: 8, e1rm: 26, schwerSerie: 1 })] };
+    expect(werteUebungAus(nochmal, position(KH, 8, [8, 8, 8], { last: 16, feedback: 'schwer', wunsch: true }), MO, 'zuhause').variante)
+      .toMatchObject({ zielWdh: 8, last: 14 });
+    const hoch = { ...zustand(), varianten: [variante(KH, { last: 16, zielWdh: 12, e1rm: 26 })] };
+    expect(werteUebungAus(hoch, position(KH, 12, [12, 12, 12], { last: 16, feedback: 'schwer', wunsch: true }), MO, 'zuhause').variante)
+      .toMatchObject({ zielWdh: 10, last: 16 });
+    // Mehr geschafft und „Passt“: das Geschaffte gilt, soweit die Kraftschätzung es zulässt.
+    expect(nach('passend', [10, 10, 10]).zielWdh).toBe(10);
   });
 
   it('ein geschafftes ungerades Ziel von früher sinkt durch das Abrunden nicht', () => {
     // Die Schätzung lässt nur 9 zu: das Ziel 9 bleibt, statt auf 8 zu fallen.
     const knapp = { ...zustand(), varianten: [variante(KH, { last: 16, zielWdh: 9, e1rm: 16 * (1 + 9 / 30) })] };
     expect(werteUebungAus(knapp, position(KH, 9, [9], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante.zielWdh).toBe(9);
-    // Lässt sie 10 zu, geht es auf die nächste gerade Zahl.
+    // „Passt“ hält das Ziel seit 03.12.2026 (Entscheidung), auch wenn die Schätzung mehr zuließe.
     const genug = { ...zustand(), varianten: [variante(KH, { last: 16, zielWdh: 9, e1rm: 24 })] };
-    expect(werteUebungAus(genug, position(KH, 9, [9], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante.zielWdh).toBe(10);
-  });
-});
-
-describe('Messsatz mit groben Stufen', () => {
-  it('„Noch 1 bis 2“ zählt als 1,5 Reserve: 10 Wdh. bei Ziel 10 sind passend, das Ziel steigt um 2', () => {
-    const z = { ...zustand(), varianten: [variante(KH, { last: 16, zielWdh: 10, e1rm: 24 })] };
-    const p = position(KH, 10, [10, 10, 10], { last: 16, reserve: MESSSATZ.stufen.einsBisZwei, feedback: 'passend' });
-    expect(werteUebungAus(z, p, MO, 'zuhause').variante).toMatchObject({ last: 16, zielWdh: 12 });
+    expect(werteUebungAus(genug, position(KH, 9, [9], { last: 16, feedback: 'passend' }), MO, 'zuhause').variante.zielWdh).toBe(9);
   });
 });
 
@@ -89,7 +95,11 @@ describe('Abwechslung mit Körpergewicht', () => {
   });
 
   it('die Planung ersetzt die Hantelübung; die Körpergewichtsvariante wird normal gesteigert', () => {
-    const z = mitEinheiten(basis(), 'nn');
+    // Seit 03.12.2026 wechseln bis zu 4 Übungen: Die anderen kamen nach den zwei Hanteltrainings dran, so ist
+    // das Bankdrücken wieder fällig.
+    const z0 = mitEinheiten(basis(), 'nn');
+    const andere = hauptvarianten(z0, 'hDruck', o, jetzt).map((k) => k.uebung.id).filter((id) => id !== KH);
+    const z = { ...z0, einheiten: [...z0.einheiten, ...andere.map((id, i) => einheit(`a${i}`, zeitpunkt(2 + i, 18), [position(id, 10, [10, 10, 10])]))] };
     const e = erstelleEinheit(z, { jetzt, ortId: 'zuhause', prognose: 3, morgenWieder: false, laenger: false, muskeln: ['Brust'] });
     const p = e.bloecke.flatMap((b) => b.positionen).find((x) => x.abwechslungFuer === KH)!;
     expect(uebungVon(z, p.uebungId)).toMatchObject({ muster: 'hDruck', lasttyp: 'KG' });

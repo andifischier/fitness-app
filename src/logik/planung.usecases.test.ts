@@ -42,7 +42,7 @@ const mindestanteil = (fall: string, katalog: string, m: Muskel) =>
 describe('Use Cases', () => {
   for (const katalog of ['test', 'voll'] as const) {
     for (const fall of FAELLE) {
-      it(`${fall.name} (${katalog}er Katalog): Volumen und höchstens ${EINHEIT.maxUebungen} Übungen`, () => {
+      it(`${fall.name} (${katalog}er Katalog): Volumen und Zahl der Übungen`, () => {
         const z = eingespielt(zustand({ katalog, orte: [ort()] }));
         const { erledigt, einheiten } = simuliereWoche(z, fall.prognose, fall.termine);
         const letzte = fall.termine[fall.termine.length - 1]!;
@@ -61,7 +61,9 @@ describe('Use Cases', () => {
             .filter((p) => !p.istMaxTest && MUSTER_ART[uebungVon(z, p.uebungId)!.muster] !== 'zusatz');
           const prognose = fall.termine[i]?.prognose ?? fall.prognose;
           const arme = prognose <= EINHEIT.armeZusatzBisPrognose ? EINHEIT.armeZusatzMuster.length : 0;
-          expect(imBudget.length).toBeLessThanOrEqual(EINHEIT.maxUebungen + arme);
+          // Seit 03.12.2026 höchstens 4 Sätze je Übung, dafür bei 1 bis 2 Einheiten bis zu 8 Übungen im Zeitbudget.
+          const max = prognose <= EINHEIT.maxUebungenWenigEinheiten.bisPrognose ? EINHEIT.maxUebungenWenigEinheiten.uebungen : EINHEIT.maxUebungen;
+          expect(imBudget.length).toBeLessThanOrEqual(max + arme);
         }
       });
     }

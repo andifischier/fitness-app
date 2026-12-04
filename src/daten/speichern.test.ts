@@ -287,24 +287,25 @@ describe('Abschluss und Bewertung', () => {
     return e;
   };
 
-  it('speichert Gesamtanstrengung, Notiz und Sterne; 1 Stern ersetzt die Hauptvariante', async () => {
+  it('speichert Notiz und Sterne; 1 Stern ersetzt die Hauptvariante', async () => {
     const d = neueDb();
     await speichereOrt(ort(), d);
     await d.einheiten.add(beendet());
     await d.muster.put({ muster: 'hDruck', stufe: 5, hauptvarianten: ['kh_bankdruecken', 'kh_schraegbank'] });
-    expect(await speichereAbschluss('a', { gesamtbewertung: 4, notiz: '  Schulter ok ', bewertungen: { kh_bankdruecken: 1 } }, '2026-10-20T18:41:00', d)).toBe(true);
+    expect(await speichereAbschluss('a', { notiz: '  Schulter ok ', bewertungen: { kh_bankdruecken: 1 } }, '2026-10-20T18:41:00', d)).toBe(true);
     const e = (await d.einheiten.get('a'))!;
-    expect(e).toMatchObject({ gesamtbewertung: 4, notiz: 'Schulter ok' });
+    expect(e).toMatchObject({ notiz: 'Schulter ok' });
     expect((await ladeEinstellungen(d)).bewertungen).toEqual({ kh_bankdruecken: 1 });
-    expect((await d.muster.get('hDruck'))?.hauptvarianten).toEqual(['liegestuetz_fuesse_erhoeht', 'kh_schraegbank']);
+    expect((await d.muster.get('hDruck'))?.hauptvarianten.slice(0, 2)).toEqual(['liegestuetz_fuesse_erhoeht', 'kh_schraegbank']);
   });
 
-  it('lässt Gesamtanstrengung und Notiz weg, wenn nichts angegeben ist', async () => {
+  it('lässt die Notiz weg, wenn nichts angegeben ist; eine ältere Gesamtanstrengung bleibt', async () => {
     const d = neueDb();
-    await d.einheiten.add(beendet());
+    await d.einheiten.add({ ...beendet(), gesamtbewertung: 3, notiz: 'alt' });
     await speichereAbschluss('a', { notiz: ' ', bewertungen: {} }, '2026-10-20T18:41:00', d);
     const e = (await d.einheiten.get('a'))!;
-    expect('gesamtbewertung' in e || 'notiz' in e).toBe(false);
+    expect('notiz' in e).toBe(false);
+    expect(e.gesamtbewertung).toBe(3);
     expect((await ladeEinstellungen(d)).bewertungen).toBeUndefined();
   });
 
@@ -324,7 +325,7 @@ describe('Abschluss und Bewertung', () => {
   it('speichert nichts für eine noch nicht beendete Einheit', async () => {
     const d = neueDb();
     await d.einheiten.add({ ...beendet(), status: 'laufend' });
-    expect(await speichereAbschluss('a', { gesamtbewertung: 3, bewertungen: {} }, '2026-10-20T18:41:00', d)).toBe(false);
+    expect(await speichereAbschluss('a', { bewertungen: {} }, '2026-10-20T18:41:00', d)).toBe(false);
   });
 
   it('ändert die Bewertung im Tab Übungen und entfernt sie mit der eigenen Übung', async () => {
@@ -403,6 +404,29 @@ describe('Datenbank Version 3', () => {
     await speicherePrioritaeten({ ...STANDARD_PRIORITAETEN, Bauch: 'hoch' }, d);
     expect((await ladeEinstellungen(d)).prioritaeten.Bauch).toBe('hoch');
     expect((await d.muskeln.get('Bauch'))?.persoenlicheGrenze).toBe(12);
+  });
+});
+
+describe('Datenbank Version 5', () => {
+  const nachMigration = async (pausenSek: Einstellungen['pausenSek']) => {
+    const name = `migration-${Math.random()}`;
+    const alt = new Dexie(name);
+    alt.version(4).stores({ einstellungen: '' });
+    await alt.table('einstellungen').put({ ...STANDARD_EINSTELLUNGEN, pausenSek }, 1);
+    alt.close();
+    const d = new FitnessDb(name);
+    const e = (await d.einstellungen.toArray())[0]!;
+    d.close();
+    return e.pausenSek;
+  };
+
+  it('stellt die alten Standardpausen auf 60 Sek. klassisch und 30 Sek. Kombi um', async () => {
+    expect(await nachMigration({ grund: 90, isolation: 60, supersatz: 60 })).toEqual({ grund: 60, isolation: 60, supersatz: 30 });
+    expect(STANDARD_EINSTELLUNGEN.pausenSek).toEqual({ grund: 60, isolation: 60, supersatz: 30 });
+  });
+
+  it('lässt selbst geänderte Pausen unverändert', async () => {
+    expect(await nachMigration({ grund: 120, isolation: 45, supersatz: 75 })).toEqual({ grund: 120, isolation: 45, supersatz: 75 });
   });
 });
 

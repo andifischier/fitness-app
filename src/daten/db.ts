@@ -11,6 +11,8 @@ import { bereinigeHauptvarianten } from '../logik/migration';
 
 // Früherer Standard der Isolations- und Kombi-Pause (bis Version 1 der Datenbank)
 const PAUSE_ALT = 75;
+// Frühere Standardpausen (bis Version 4 der Datenbank): Grundübung 90, Kombi 60 Sek.
+const PAUSEN_ALT_V4 = { grund: 90, supersatz: 60 } as const;
 // Früherer Standard der Muskelprioritäten „Oberkörper betont“ (bis Version 2 der Datenbank)
 const PRIORITAETEN_ALT: Record<Muskel, Prioritaet> = {
   Brust: 'hoch', Ruecken: 'hoch', Schultern: 'hoch', Bizeps: 'hoch', Trizeps: 'hoch',
@@ -80,6 +82,13 @@ export class FitnessDb extends Dexie {
       const eigene: Uebung[] = await tx.table('eigeneUebungen').toArray();
       await tx.table('muster').bulkPut(bereinigeHauptvarianten(muster, [...KATALOG.uebungen, ...eigene]));
     });
+    // Version 5 (Wunsch des Nutzers 03.12.2026): Pausen klassisch 60 Sek., Kombi 30 Sek. Umgestellt wird nur ein
+    // Wert, der noch auf dem alten Standard steht (Grundübung 90, Kombi 60); selbst geänderte Werte bleiben.
+    this.version(5).upgrade((tx) => tx.table('einstellungen').toCollection().modify((e: Einstellungen) => {
+      for (const art of ['grund', 'supersatz'] as const) {
+        if (e.pausenSek?.[art] === PAUSEN_ALT_V4[art]) e.pausenSek[art] = STANDARD_EINSTELLUNGEN.pausenSek[art];
+      }
+    }));
   }
 }
 

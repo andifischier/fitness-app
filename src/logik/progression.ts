@@ -11,13 +11,13 @@ import {
   vonSelbstWaehlbar, wochenDosis, wochenziele,
 } from './planung';
 import {
-  BAND_STUFEN, MUSKELN, type AppZustand, type BandStufe, type Einheit, type Einstellungen, type Feedback, type MaxTest,
+  BAND_STUFEN, MUSKELN, type AppZustand, type BandStufe, type Einheit, type Einstellungen, type MaxTest,
   type Muskel, type MuskelZustand, type MusterId, type MusterZustand, type Ort, type Position, type Uebung,
   type VarianteZustand, type Vorstand, type Woche, type Zyklus,
 } from './typen';
 import {
-  ausgeruht, bandVon, e1rm, leichtereVariante, einheitZeit, einstellungenVon, ersterSatz, faelligerMaxTest, feedbackVon, fertigeEinheiten, kapazitaetswert,
-  leistungswert, letzterWirksam, reserveFuer, seitRueckkehrTrainiert, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei,
+  ausgeruht, bandVon, e1rm, leichtereVariante, einstellungenVon, ersterSatz, faelligerMaxTest, feedbackVon, kapazitaetswert,
+  leistungswert, letzterWirksam, reserveVon, seitRueckkehrTrainiert, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei,
   wdhStufe, zielReserve, type Pause, type Sitzung,
 } from './verlauf';
 
@@ -62,27 +62,6 @@ export function naechsteVariante(z: AppZustand, ort: Ort, u: Uebung, jetzt: stri
     .sort((a, b) => a.stufe - b.stufe || anderer(a) - anderer(b) || LASTTYP_RANG[a.lasttyp] - LASTTYP_RANG[b.lasttyp]
       || reihenfolge.indexOf(a.id) - reihenfolge.indexOf(b.id));
   return liste.find((v) => !ausser.includes(v.id)) ?? liste[0];
-}
-
-// Ziel bei Körpergewicht und Band aus allen Sätzen (Entscheidung 30.10.2026): Jeder Satz plus die
-// Reserve laut Bewertung ergibt, was in diesem Satz bis zum Versagen gegangen wäre. Eine Ausgleichsgerade
-// über die Sätze schätzt daraus das Nachlassen (nie eine Zunahme) und den letzten Satz; das Ziel ist
-// dieser letzte Satz minus Ziel-Reserve, damit auch der letzte Satz es mit 1 bis 3 Reserve schafft.
-// Mit Messsatz (Entscheidung 01.11.2026) ist dessen Kapazität (Wiederholungen + angetippte Reserve) direkt
-// gemessen: Ziel = Kapazität minus Ziel-Reserve; die Sätze davor enden beim Ziel und sagen nichts darüber.
-export function zielAusSaetzen(e: Einstellungen, p: Position, fb: Feedback): number | undefined {
-  const werte = p.ergebnisse.map((s) => s.wdh ?? s.sek).filter((w): w is number => w !== undefined);
-  if (werte.length === 0) return undefined;
-  if (p.reserve !== undefined) return Math.floor(werte.at(-1)! + p.reserve - zielReserve(e) + 1e-6);
-  const r = reserveFuer(fb, e);
-  const kapazitaet = werte.map((w) => w + r);
-  const n = kapazitaet.length;
-  const mi = (n - 1) / 2;
-  const mk = mittel(kapazitaet)!;
-  const nenner = kapazitaet.reduce((s, _, i) => s + (i - mi) ** 2, 0);
-  const steigung = nenner > 0 ? Math.min(0, kapazitaet.reduce((s, k, i) => s + (i - mi) * (k - mk), 0) / nenner) : 0;
-  const letzter = mk + steigung * (n - 1 - mi);
-  return Math.floor(letzter - zielReserve(e) + 1e-6);
 }
 
 // Einseitige Variante desselben Musters (mindestens gleiche Stufe), falls im Katalog und am Ort möglich.
@@ -156,14 +135,16 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
   const erster = ersterSatz(p);
   // Mit Messsatz zählt, was der letzte Satz mit Ziel-Reserve geschafft hätte (Entscheidung 01.11.2026).
   const letzter = letzterWirksam(e, p);
-  const gemessen = p.reserve !== undefined && u.bereich.einheit === 'Wdh.';
   if (erster === undefined || letzter === undefined) return { variante: alt ?? v, muster };
   const { von: U, bis: O } = bereichFuer(e, u, z);
+  // Bei A und B wird beim Wechsel die jeweils andere übersprungen; bei wechselnder Auswahl (Entscheidung
+  // 03.12.2026) ist die nächste Variante auch dann richtig, wenn sie schon in der Auswahl ist.
+  const besetzt = istRotation(u.muster, e) ? [] : muster.hauptvarianten;
 
   if (p.istMaxTest) {
     // Ergebnis über dem Bereich der getesteten Variante: nächstschwerere Variante ab der nächsten Einheit.
     if (erster > O) {
-      const naechste = naechsteVariante(z, ort, u, jetzt, muster.hauptvarianten);
+      const naechste = naechsteVariante(z, ort, u, jetzt, besetzt);
       if (naechste) {
         muster.stufe = Math.max(muster.stufe, naechste.stufe);
         wechsle(muster, u.id, naechste.id, z);
@@ -172,25 +153,38 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
     return { variante: alt ?? v, muster };
   }
 
+  // Entscheidung 03.12.2026: Das Feedback ist ein Wunsch für das nächste Mal. „Steigern“ (leicht): mehr Gewicht
+  // bzw. die schwerere Variante, sonst 2 Wdh. mehr; „Passt“ (passend): das Ziel bleibt (außer der Nutzer hat in allen
+  // Sätzen mehr geschafft); „Leichter“ (schwer): 2 Wdh. weniger, am unteren Ende des Bereichs leichter. Nie mehr Sätze.
   const fb = feedbackVon(p);
   const ziel = p.zielWdh;
   const seit = alt?.seitSteigerung ?? PROGRESSION.startSeitSteigerung;
   const inSek = u.bereich.einheit === 'Sek.';
-  const toleranz = PROGRESSION.letzterSatzToleranz * (inSek ? PROGRESSION.sekProWdh : 1);
-  const unterU = PROGRESSION.deutlichVerfehltUnterU * (inSek ? PROGRESSION.sekProWdh : 1);
-  // Eingewöhnung nach einer Steigerung: Hält der erste Satz mit, sinken spätere Sätze nur das Ziel.
-  // Leichter (Gewicht, Band, Variante) wird es erst, wenn schon der erste Satz deutlich unter dem
-  // Bereich liegt; bricht nur der letzte Satz ein, sinkt das Ziel (nie unter U − 1).
+  const proWdh = inSek ? PROGRESSION.sekProWdh : 1;
+  const toleranz = PROGRESSION.letzterSatzToleranz * proWdh;
+  const unterU = PROGRESSION.deutlichVerfehltUnterU * proWdh;
+  const plus = inSek ? PROGRESSION.zeitPlusSteigern : PROGRESSION.zielPlusSteigern;
+  const minus = inSek ? PROGRESSION.zeitMinusLeichter : PROGRESSION.zielMinusLeichter;
+  // Eingewöhnung nach einer Steigerung: Hält der erste Satz mit, sinken spätere Sätze ohne Wunsch nur das Ziel.
   const eingewoehnung = seit < PROGRESSION.eingewoehnungEinheiten && erster >= U - unterU;
   const deutlichVerfehlt = erster < U - unterU;
-  // Nicht geschafft: „zu schwer“ oder der letzte Satz unter dem Ziel. Dann hält die App das Ziel; fehlt
-  // mehr als die Toleranz (oder in der Eingewöhnung), sinkt es auf das Geschaffte, nie unter U − 1.
-  const nichtGeschafft = fb === 'schwer' || letzter < ziel;
+  // Nicht geschafft: „Leichter“ oder der letzte Satz unter dem Ziel. „Steigern“ wirkt nur mit geschafftem Ziel.
+  const leichterGewuenscht = fb === 'schwer';
+  const nichtGeschafft = leichterGewuenscht || letzter < ziel;
   const senken = eingewoehnung || letzter < ziel - toleranz;
   // Leichteste Möglichkeit am Ort (keine leichtere Variante, Last oder Band): Das Ziel darf dann unter
   // den Bereich sinken (Entscheidung 30.10.2026).
   const minZiel = inSek ? PROGRESSION.minZielLeichteste.sek : PROGRESSION.minZielLeichteste.wdh;
   const gesenkt = (amEnde = false) => Math.min(ziel, Math.max(amEnde ? minZiel : U - 1, letzter));
+  // „Leichter“: 2 Wdh. weniger (höchstens so viel wie geschafft); liegt das unter U − 1, wird es leichter.
+  const zielLeichter = Math.min(ziel - minus, Math.max(U - 1, letzter));
+  // Leichter wird es am unteren Ende erst, wenn schon der erste Satz unter U − 1 blieb oder der Nutzer zum
+  // zweiten Mal in Folge „Leichter“ wählt; sonst sinkt zuerst das Ziel (nie unter U − 1). So kostet ein
+  // schlechter Tag kein Gewicht (Annahme 03.12.2026).
+  const zuTiefFuerBereich = zielLeichter < U - 1 && (erster < U - proWdh || (alt?.schwerSerie ?? 0) >= 1);
+  // „Passt“: Das Ziel bleibt; hat der Nutzer in allen Sätzen mehr geschafft, gilt das (höchstens O).
+  const kleinsterSatz = Math.min(...p.ergebnisse.map((x) => x.wdh ?? x.sek ?? 0));
+  const zielPasst = Math.max(ziel, Math.min(O, kleinsterSatz));
   const last = p.ergebnisse[0]?.last ?? p.last;
   const band = bandVon(p);
   if (last !== undefined) v.last = last;
@@ -202,16 +196,17 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
   let gesteigert = false;
 
   // Nächste Variante; bei einem Sprung ab 2 Stufen zuerst langsames Absenken (nur Körpergewicht).
-  const wechselZurNaechsten = (naechste = naechsteVariante(z, ort, u, jetzt, muster.hauptvarianten)) => {
-    if (!naechste) return;
+  const wechselZurNaechsten = (naechste = naechsteVariante(z, ort, u, jetzt, besetzt)): boolean => {
+    if (!naechste) return false;
     if (u.lasttyp === 'KG' && !v.langsam && naechste.stufe - u.stufe >= PROGRESSION.zwischenstufeAbStufen) {
       v.langsam = true;
       v.zielWdh = U;
-      return;
+      return true;
     }
     delete v.langsam;
     v.zielWdh = U;
     wechsle(muster, u.id, naechste.id, z);
+    return true;
   };
 
   if (u.lasttyp === 'Last' && last !== undefined) {
@@ -219,7 +214,7 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
     if (aktuell !== undefined) {
       v.e1rm = alt?.e1rm === undefined ? aktuell : PROGRESSION.e1rmGlaettung * alt.e1rm + (1 - PROGRESSION.e1rmGlaettung) * aktuell;
     }
-    const schaetzung = v.e1rm ?? e1rm(last, erster, reserveFuer(fb, e));
+    const schaetzung = v.e1rm ?? e1rm(last, erster, reserveVon(p, e));
     // Das Ziel gilt für alle Sätze: Beim schwereren Gewicht muss es auch der letzte Satz schaffen,
     // also abzüglich der Ermüdung der Sätze davor.
     const ermuedung = PROGRESSION.ermuedungProSatz * Math.max(0, p.ergebnisse.length - 1);
@@ -230,57 +225,52 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
       v.zielWdh = begrenze(moeglich, U - 1, O);
       gesteigert = true;
     };
+    const leichtereLast = naechsteLast(ort, u, last, -1);
+    const leichter = leichtereLast === null ? leichtereVariante(z, ort, u, jetzt, muster.hauptvarianten) : undefined;
+    const leichterMachen = () => {
+      if (leichtereLast !== null) {
+        v.last = leichtereLast;
+        v.zielWdh = U;
+      } else if (leichter) {
+        wechsle(muster, u.id, leichter.id, z);
+        v.zielWdh = U;
+      } else v.zielWdh = Math.max(minZiel, Math.min(U, letzter));
+    };
     if (p.last !== undefined && last !== p.last) {
       // Gewicht im ersten Satz geändert (Entscheidung 21.10.2026): Ziel wie nach dem Kalibrierungssatz
       // aus der Kraftschätzung bei diesem Gewicht; das Ziel des geplanten Gewichts ist kein Maßstab.
       v.zielWdh = begrenze(wdhBei(schaetzung, last, zielReserve(e)), U - 1, O);
-    } else if (nichtGeschafft) {
-      const leichtereLast = naechsteLast(ort, u, last, -1);
-      const leichter = leichtereLast === null ? leichtereVariante(z, ort, u, jetzt, muster.hauptvarianten) : undefined;
-      if (deutlichVerfehlt) {
-        if (leichtereLast !== null) {
-          v.last = leichtereLast;
-          v.zielWdh = U;
-        } else if (leichter) {
-          wechsle(muster, u.id, leichter.id, z);
-          v.zielWdh = U;
-        } else v.zielWdh = Math.max(minZiel, Math.min(U, letzter));
-      } else if (hoeher !== null && ziel > O && letzter >= O) {
-        // Über O gedehnt und alle Sätze mindestens O, nur knapp unter dem gedehnten Ziel: schwerer.
-        steigern();
-      } else if (senken) v.zielWdh = gesenkt(leichtereLast === null && !leichter);
-    } else {
-      const plus = fb === 'leicht' ? PROGRESSION.zielPlusLeicht : PROGRESSION.zielPlusPassend;
-      const neu = Math.max(ziel, Math.min(ziel + plus, wdhBei(schaetzung, last, zielReserve(e))));
-      // „Zu leicht“ (Entscheidung 30.10.2026): sofort eine Gewichtsstufe mehr, wenn die Schätzung dort
-      // mindestens U − 1 Wiederholungen im letzten Satz zulässt; sonst wie bisher mehr Wiederholungen.
-      // Mit Messsatz: Lag der letzte Satz mit Ziel-Reserve schon über O, wird wie bei einem Ziel über O
-      // geprüft, ob das nächste Gewicht geht.
-      if (fb === 'leicht' && hoeher !== null && moeglich >= U - PROGRESSION.leichtSchwererAbUnterU) steigern();
-      else if (neu <= O && !(gemessen && letzter > O && hoeher !== null)) v.zielWdh = neu;
+    } else if (deutlichVerfehlt) leichterMachen();
+    else if (leichterGewuenscht) {
+      // In der Eingewöhnung nach einer Steigerung bleibt das Gewicht; nur das Ziel sinkt (nie unter U − 1).
+      if (eingewoehnung) v.zielWdh = Math.min(zielLeichter, gesenkt());
+      else if (zuTiefFuerBereich) leichterMachen();
+      else v.zielWdh = senken ? Math.min(zielLeichter, gesenkt(leichtereLast === null && !leichter)) : zielLeichter;
+    } else if (letzter < ziel) {
+      if (senken) v.zielWdh = gesenkt(leichtereLast === null && !leichter);
+    } else if (fb === 'leicht') {
+      const neu = ziel + plus;
+      if (hoeher !== null) {
+        if (moeglich >= U - PROGRESSION.leichtSchwererAbUnterU || neu > O) steigern();
+        else v.zielWdh = neu;
+      } else if (neu <= O) v.zielWdh = neu;
+      else if (!v.langsam) {
+        // Die Last geht aus: 1. langsameres Tempo, 2. Bereich bis O + 5, 3. einseitig, 4. nächste Variante
+        v.langsam = true;
+        v.zielWdh = U;
+      } else if (neu <= O + PROGRESSION.dehnungLastEnde) v.zielWdh = neu;
       else {
-        if (hoeher !== null) {
-          if (moeglich >= U || neu > O + PROGRESSION.dehnungUeberO) steigern();
-          else v.zielWdh = Math.min(neu, O + PROGRESSION.dehnungUeberO);
-        } else if (!v.langsam) {
-          // Die Last geht aus: 1. langsameres Tempo, 2. Bereich bis O + 5, 3. einseitig, 4. nächste Variante
-          v.langsam = true;
-          v.zielWdh = U;
-        } else if (neu <= O + PROGRESSION.dehnungLastEnde) v.zielWdh = neu;
-        else {
-          const naechste = einseitigeVariante(z, ort, u, jetzt, muster.hauptvarianten) ?? naechsteVariante(z, ort, u, jetzt, muster.hauptvarianten);
-          if (naechste) wechselZurNaechsten(naechste);
-          else v.zielWdh = O + PROGRESSION.dehnungLastEnde;
-        }
+        const naechste = einseitigeVariante(z, ort, u, jetzt, besetzt) ?? naechsteVariante(z, ort, u, jetzt, besetzt);
+        if (!wechselZurNaechsten(naechste)) v.zielWdh = O + PROGRESSION.dehnungLastEnde;
       }
-    }
-  } else if (nichtGeschafft) {
-    // Band: zuerst ein leichteres Band; sonst und bei Körpergewicht und Halten die leichtere Variante am
-    // Ort, auch wenn sie schon die andere Hauptvariante ist (Entscheidungen 30.10.2026). Gibt es nichts
+    } else v.zielWdh = Math.max(ziel, Math.min(zielPasst, wdhBei(schaetzung, last, zielReserve(e)) - ermuedung));
+  } else {
+    // Körpergewicht, Band und Halteübungen. Leichter: zuerst ein leichteres Band, sonst die leichtere Variante
+    // am Ort, auch wenn sie schon die andere Hauptvariante ist (Entscheidungen 30.10.2026). Gibt es nichts
     // Leichteres, sinkt das Ziel auf das Geschaffte, auch unter den Bereich.
     const leichteresBand = u.lasttyp === 'Band' && band ? naechsteBandStufe(ort, u, band, -1) : null;
     const leichter = leichteresBand ? undefined : leichtereVariante(z, ort, u, jetzt, muster.hauptvarianten);
-    if (deutlichVerfehlt) {
+    const leichterMachen = () => {
       if (leichteresBand) {
         v.bandStufe = leichteresBand;
         v.zielWdh = U;
@@ -288,24 +278,27 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
         delete v.langsam;
         wechsle(muster, u.id, leichter.id, z);
         v.zielWdh = U;
-      } else v.zielWdh = Math.max(minZiel, Math.min(U, letzter));
-    } else if (senken) v.zielWdh = gesenkt(!leichteresBand && !leichter);
-  } else if (letzter >= O) {
-    const staerker = u.lasttyp === 'Band' && band ? naechsteBandStufe(ort, u, band, 1) : null;
-    if (staerker) {
-      v.bandStufe = staerker;
-      v.zielWdh = U;
-      gesteigert = true;
-    } else wechselZurNaechsten();
-  } else if (u.lasttyp === 'Zeit') {
-    v.zielWdh = Math.min(O, ziel + (fb === 'leicht' ? PROGRESSION.zeitPlusLeicht : PROGRESSION.zeitPlusPassend));
-  } else {
-    // Körpergewicht und Band (Entscheidung 23.11.2026, „nur wenn Luft da ist“; ersetzt „+2 bzw. +4“):
-    // Das Ziel steigt auf das, was der letzte Satz mit Ziel-Reserve zeigt (Messsatz, sonst Schätzung aus
-    // allen Sätzen), höchstens 4 Wdh. über dem bisher besten ersten Satz; nie tiefer als bisher.
-    const deckel = v.bestErsterSatz + PROGRESSION.kgMaxUeberBestem;
-    const geschaetzt = zielAusSaetzen(e, p, fb) ?? ziel;
-    v.zielWdh = Math.min(O, Math.max(ziel, Math.min(geschaetzt, deckel)));
+      } else v.zielWdh = Math.max(minZiel, Math.min(zielLeichter, letzter));
+    };
+    if (deutlichVerfehlt) leichterMachen();
+    else if (leichterGewuenscht) {
+      if (eingewoehnung) v.zielWdh = Math.min(zielLeichter, gesenkt());
+      else if (zuTiefFuerBereich) leichterMachen();
+      else v.zielWdh = senken ? Math.min(zielLeichter, gesenkt(!leichteresBand && !leichter)) : zielLeichter;
+    } else if (letzter < ziel) {
+      if (senken) v.zielWdh = gesenkt(!leichteresBand && !leichter);
+    } else if (fb === 'leicht') {
+      const neu = ziel + plus;
+      const mitte = U + (O - U) * PROGRESSION.steigernVarianteAbAnteil;
+      const staerker = u.lasttyp === 'Band' && band ? naechsteBandStufe(ort, u, band, 1) : null;
+      if (letzter >= mitte || neu > O) {
+        if (staerker) {
+          v.bandStufe = staerker;
+          v.zielWdh = U;
+          gesteigert = true;
+        } else if (!wechselZurNaechsten()) v.zielWdh = Math.min(O, neu);
+      } else v.zielWdh = neu;
+    } else v.zielWdh = zielPasst;
   }
 
   if (!inSek) {
@@ -340,7 +333,7 @@ function legeHauptvariantenFest(z: AppZustand, einheit: Einheit, ort: Ort, start
     if (mz.hauptvarianten.length > 0) {
       const einStern = mz.hauptvarianten.some((id) => sterneVon(e, id) === 1);
       // Wechselnde Auswahl (Entscheidung 23.11.2026): bisher gespeicherte A und B auffüllen
-      const auffuellen = istRotation(u.muster) && mz.hauptvarianten.length < ROTATION.anzahl;
+      const auffuellen = istRotation(u.muster, e) && mz.hauptvarianten.length < ROTATION.anzahl;
       if ((!einStern && !auffuellen) || !alle.every((v) => v && uebungErlaubt(e, ort, v, start))) continue;
     }
     const ids = hauptvarianten(neu, u.muster, ort, start).filter((k) => !k.istErsatz).map((k) => k.uebung.id);
@@ -544,11 +537,6 @@ function vorstand(z: AppZustand, positionen: Position[]): Vorstand {
 
 // ---------- Wochenabschluss ----------
 
-// Mittlere Gesamtanstrengung der Woche (nur bewertete Einheiten).
-function anstrengung(z: AppZustand, wocheId: string): number | undefined {
-  return mittel(fertigeEinheiten(z).filter((x) => x.woche === wocheId && x.gesamtbewertung !== undefined)
-    .map((x) => x.gesamtbewertung!));
-}
 
 // Bedingung, unter der eine Leistung gemessen wurde: Band und Tempo (Entscheidung 30.10.2026: langsames
 // Absenken oder ein anderes Band sind kein Leistungsabfall). Das Gewicht zählt seit 01.11.2026 nicht mehr:
@@ -637,6 +625,21 @@ function schwerAusserhalbEingewoehnung(z: AppZustand, m: Muskel, wocheId: string
   return false;
 }
 
+// Mehr Sätze nur nach „Steigern“ (Entscheidung 03.12.2026): In den letzten 4 Wochen hat der Nutzer bei einer Übung
+// dieses Muskels „Steigern“ gewählt. Ältere Einheiten ohne die Frage zählen wie bisher (Stillstand genügt).
+function steigernGewuenscht(z: AppZustand, m: Muskel, wocheId: string): boolean {
+  const wochen = new Set(Array.from({ length: VOLUMENGRENZE.stillstandWochen }, (_, i) => wocheVerschoben(wocheId, -i)));
+  let mitFrage = false;
+  for (const u of alleUebungen(z).filter((x) => x.primaer.includes(m))) {
+    for (const s of sitzungen(z, u.id)) {
+      if (!wochen.has(s.einheit.woche) || !s.position.wunsch) continue;
+      mitFrage = true;
+      if (s.position.feedback === 'leicht') return true;
+    }
+  }
+  return !mitFrage;
+}
+
 // Höchstes erledigtes Wochenvolumen des Muskels in dieser und den 3 Wochen davor.
 function bestesVolumen(z: AppZustand, m: Muskel, wocheId: string): number {
   const ids = Array.from({ length: VOLUMENGRENZE.bestesAusWochen }, (_, i) => wocheVerschoben(wocheId, -i));
@@ -706,7 +709,6 @@ export function wochenabschluss(z: AppZustand, wocheId: string): AppZustand {
   if (!woche || woche.ausgewertet) return z;
   const e = einstellungenVon(z);
   const g = VOLUMENGRENZE;
-  const schnitt = anstrengung(z, wocheId);
 
   const muskeln: MuskelZustand[] = MUSKELN.map((m) => {
     const alt = z.muskeln.find((x) => x.muskel === m) ?? {
@@ -720,13 +722,13 @@ export function wochenabschluss(z: AppZustand, wocheId: string): AppZustand {
     if (woche.erholungswoche || ziel <= 0 || woche.erledigt[m] < g.bewertenAbAnteilZiel * ziel) return mz;
     const p = WOCHENZIEL.prioritaet[e.prioritaeten[m]];
     // Entscheidung 01.11.2026 („nur bei Stillstand“): `gleichWochen` zählt die bewerteten Wochen seit der
-    // letzten Änderung. −2 bei gefallenem Verlauf der letzten 4 Wochen oder hoher Anstrengung; +2 nur, wenn
-    // der Verlauf stagniert (weder gefallen noch gestiegen) und die Erholung gut war; bei Fortschritt bleibt
-    // die Grenze. Ohne genug Einheiten für einen Verlauf ändert sich nichts.
+    // letzten Änderung. −2 bei gefallenem Verlauf der letzten 4 Wochen; +2 nur, wenn der Verlauf stagniert
+    // (weder gefallen noch gestiegen) und keine Übung „zu schwer“ war; bei Fortschritt bleibt die Grenze. Ohne
+    // genug Einheiten für einen Verlauf ändert sich nichts. Die Gesamtanstrengung zählt seit 03.12.2026 nicht
+    // mehr (Entscheidung: die Frage entfällt).
     const seit = mz.gleichWochen + 1;
     mz.gleichWochen = seit;
-    const hoheAnstrengung = schnitt !== undefined && schnitt >= g.anstrengungAb;
-    if (hoheAnstrengung || istGefallen(trend)) {
+    if (istGefallen(trend)) {
       if (seit >= g.senkenAbstandWochen) {
         const tiefer = Math.max(p.untergrenze + g.minUeberUntergrenze, mz.persoenlicheGrenze - g.schritt);
         if (tiefer < mz.persoenlicheGrenze) {
@@ -735,7 +737,7 @@ export function wochenabschluss(z: AppZustand, wocheId: string): AppZustand {
         }
       }
     } else if (trend && !steigt(trend) && seit >= g.stillstandWochen && !schwerAusserhalbEingewoehnung(z, m, wocheId)
-      && (schnitt === undefined || schnitt <= g.anstrengungHoechstens)) {
+      && steigernGewuenscht(z, m, wocheId)) {
       // Deckel: höchstens 4 Sätze über dem besten Wochenvolumen der letzten 4 Wochen.
       const hoeher = Math.min(mz.persoenlicheGrenze + g.schritt, p.obergrenze, bestesVolumen(z, m, wocheId) + g.maxUeberBestem);
       if (hoeher > mz.persoenlicheGrenze) {
@@ -767,7 +769,7 @@ export function wochenabschluss(z: AppZustand, wocheId: string): AppZustand {
 
 // ---------- Erholungswoche ----------
 
-export type ErholungswocheGrund = 'leistung' | 'anstrengung' | 'zehnWochen';
+export type ErholungswocheGrund = 'leistung' | 'zehnWochen';
 
 // Angebot einer Erholungswoche bei der ersten Einheit der Woche (Entscheidung 20.10.2026: alle
 // Auslöser nur als Angebot). Ausgewertet werden nur Daten vor dieser Woche.
@@ -775,7 +777,6 @@ export function erholungswocheAngebot(z: AppZustand, jetzt: string): Erholungswo
   const wocheId = isoWoche(jetzt);
   if (z.wochen.some((w) => w.id === wocheId)) return null;
   if (z.wochen.find((w) => w.id === wocheVerschoben(wocheId, -1))?.erholungswoche) return null;
-  const bis = wocheStart(wocheId);
 
   // Leistung gefallen (Entscheidung 01.11.2026): Verlauf der letzten 4 Wochen bis zur Vorwoche bei
   // mindestens 2 Mustern deutlich gefallen (gleiches Maß wie bei der Volumengrenze).
@@ -787,17 +788,7 @@ export function erholungswocheAngebot(z: AppZustand, jetzt: string): Erholungswo
   }
   if (muster >= ERHOLUNGSWOCHE.musterMitAbfall) return 'leistung';
 
-  // Gesamtanstrengung (Entscheidung 01.11.2026): Schnitt der letzten 4 bewerteten Einheiten mindestens 1 Punkt
-  // über dem eigenen Schnitt der 8 Wochen davor; ohne genug eigene Bewertungen gilt fest 4,5.
-  const bewertet = fertigeEinheiten(z).filter((x) => einheitZeit(x) < bis && x.gesamtbewertung !== undefined);
-  const letzte = bewertet.slice(-ERHOLUNGSWOCHE.anstrengungWorkouts);
-  if (letzte.length === ERHOLUNGSWOCHE.anstrengungWorkouts) {
-    const ab = plusTage(einheitZeit(letzte[0]!), -7 * ERHOLUNGSWOCHE.anstrengungEigeneWochen);
-    const eigene = bewertet.slice(0, -ERHOLUNGSWOCHE.anstrengungWorkouts).filter((x) => einheitZeit(x) >= ab).map((x) => x.gesamtbewertung!);
-    const schwelle = eigene.length >= ERHOLUNGSWOCHE.anstrengungEigeneMin
-      ? mittel(eigene)! + ERHOLUNGSWOCHE.anstrengungUeberEigenem : ERHOLUNGSWOCHE.anstrengungAb;
-    if (mittel(letzte.map((x) => x.gesamtbewertung!))! >= schwelle) return 'anstrengung';
-  }
+  // Die Gesamtanstrengung als Auslöser entfällt seit 03.12.2026 (Entscheidung: die Frage entfällt).
 
   // 10 Wochen ohne eine Woche unter 60 % des üblichen Volumens
   const erste = z.wochen.map((w) => w.id).sort()[0];

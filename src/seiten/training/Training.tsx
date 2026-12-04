@@ -5,19 +5,19 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { beendeEinheit, speichereAbschluss, speichereLaufendeEinheit, starteEinheit } from '../../daten/speichern';
 import { lokaleZeit } from '../../daten/zeit';
-import { MESSSATZ, PLAYER, PROGRESSION } from '../../konfiguration';
+import { BEWERTUNG, PLAYER, PROGRESSION } from '../../konfiguration';
 import { lastraster } from '../../logik/equipment';
 import { zirkelBestzeit, zirkelVorgaben } from '../../logik/heute';
 import { kannTauschen, lastAnzeige, mobilityZeilen, musterNachSaetzen, tausche } from '../../logik/planung';
 import {
   aktuellerBlock, aktuellerSchritt, balkenAbschnitte, beende, bewerteAlle, blockwechselNach, erledigteSaetze, fortschrittshinweis, letzterSatzAm, letztesMal,
   offeneFeedbacks, pauseNach, positionVon, satzVorgabe, schritte, feedbackVorschlag, lastWaehlbar, bandAuswahl, starte, sternFragen, trageSatzEin,
-  type Balkenschritt, type Messung, type SatzVorgabe, type Schritt, type Stelle,
+  type Balkenschritt, type SatzVorgabe, type Schritt, type Stelle,
 } from '../../logik/player';
 import { neueRekorde, vorschauNaechstesMal } from '../../logik/progression';
 import type { AppZustand, BandStufe, Einheit, Feedback, Sterne, Uebung } from '../../logik/typen';
-import { uebungVon } from '../../logik/verlauf';
-import { Ablaufliste, Hinweis, Knopf, Laedt, Sternwahl } from '../../ui/bausteine';
+import { gefallenVon, uebungVon } from '../../logik/verlauf';
+import { Ablaufliste, Hinweis, Knopf, Laedt, Gefallenwahl } from '../../ui/bausteine';
 import { AufwaermSchritte } from '../../ui/aufwaermen';
 import { TauschBlatt } from '../../ui/blaetter';
 import { Icon } from '../../ui/Icon';
@@ -30,8 +30,8 @@ import { Uebergang, useUebergang } from '../../ui/uebergang';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
 import { Countdown, Stoppuhr, Zaehler } from '../../ui/zaehler';
 
-// Angaben der Abschlussseite (Gesamtanstrengung freiwillig, nichts vorausgewählt; Sterne der gefragten Übungen).
-interface Angaben { gesamtbewertung?: Sterne; notiz?: string; bewertungen?: Record<string, Sterne>; gefragt?: string[] }
+// Angaben der Abschlussseite (Notiz; Bewertung der gefragten Übungen). Die Gesamtanstrengung entfällt seit 03.12.2026.
+interface Angaben { notiz?: string; bewertungen?: Record<string, Sterne>; gefragt?: string[] }
 
 export function TrainingSeite() {
   const { id } = useParams();
@@ -65,7 +65,7 @@ export function TrainingSeite() {
 
 type Pausenzeit = { ende: number; dauer: number };
 // Blockwechsel: Pause mit Übersicht des nächsten Blocks, weiter mit „Los“. Abschluss: eine Seite mit
-// Übungsfeedback, Gesamtanstrengung und Notiz, am Ende oder beim vorzeitigen Beenden (`vorzeitig`).
+// Übungsfeedback und Notiz, am Ende oder beim vorzeitigen Beenden (`vorzeitig`).
 type Phase = { art: 'aufwaermen' } | { art: 'satz' } | ({ art: 'pause' } & Pausenzeit) | ({ art: 'blockwechsel' } & Pausenzeit)
   | { art: 'abschluss'; vorzeitig?: boolean };
 
@@ -97,10 +97,10 @@ function Player({ z, start, onBeenden }: { z: AppZustand; start: Einheit; onBeen
     }
   };
 
-  const erledigt = async (wert: number, last?: number, messung?: Messung, band?: BandStufe) => {
+  const erledigt = async (wert: number, last?: number, wunsch?: Feedback, band?: BandStufe) => {
     if (!schritt) return;
     bereiteTonVor();
-    const neu = trageSatzEin(z, einheit, schritt, wert, lokaleZeit(), last, messung, band);
+    const neu = trageSatzEin(z, einheit, schritt, wert, lokaleZeit(), last, wunsch, band);
     try {
       if (!(await speichereLaufendeEinheit(neu))) throw new Error('nicht gespeichert');
     } catch {
@@ -358,18 +358,15 @@ function Kopf({ z, u, label, farbe = BLOCKFARBEN[0], onTauschen }: {
 
 function Satz({ z, einheit, schritt, u, farbe, onTauschen, onErledigt }: {
   z: AppZustand; einheit: Einheit; schritt: Schritt; u: Uebung; farbe: Blockfarbe; onTauschen?: () => void;
-  onErledigt: (wert: number, last?: number, messung?: Messung, band?: BandStufe) => void;
+  onErledigt: (wert: number, last?: number, wunsch?: Feedback, band?: BandStufe) => void;
 }) {
   const p = positionVon(einheit, schritt);
   const v = satzVorgabe(z, einheit, schritt);
   const [wert, setWert] = useState(v.vorbelegung);
   const [last, setLast] = useState(v.last);
   const [band, setBand] = useState(v.bandStufe);
-  const [reserve, setReserve] = useState<number>();
-  const [unsauber, setUnsauber] = useState(false);
-  const messsatz = v.messReserve !== undefined;
-  const messung: Messung | undefined = messsatz && (reserve !== undefined || unsauber)
-    ? { reserve: unsauber ? 0 : reserve!, technikUnsauber: unsauber } : undefined;
+  const [wunsch, setWunsch] = useState<Feedback>();
+  const frage = v.frageNachher === true;
   const ort = z.orte.find((o) => o.id === einheit.ortId);
   const letztes = letztesMal(z, u.id, einheit.id);
   const fortschritt = useMemo(() => fortschrittshinweis(z, einheit, schritt, lokaleZeit()), [z, einheit, schritt]);
@@ -388,18 +385,15 @@ function Satz({ z, einheit, schritt, u, farbe, onTauschen, onErledigt }: {
       {v.art !== 'maxTest' && v.inSek && <Countdown ziel={v.wert} onStopp={setWert} />}
       {!(v.art === 'maxTest' && v.inSek) && (
         <Zaehler wert={wert} onChange={setWert} einheit={v.inSek ? 'Sekunden' : 'Wiederholungen'}
-          hinweis={messsatz ? 'Mehr oder weniger geschafft? Mit + oder − anpassen.'
+          hinweis={frage ? 'Mehr oder weniger geschafft? Mit + oder − anpassen.'
             : v.art === 'ziel' && !v.kalibrierung ? 'Weniger geschafft? Mit − anpassen.' : undefined} />
       )}
-      {messsatz && (
-        <Reservewahl reserve={unsauber ? undefined : reserve} unsauber={unsauber}
-          onReserve={(r) => { setReserve(r); setUnsauber(false); }} onUnsauber={() => { setUnsauber(!unsauber); setReserve(undefined); }} />
-      )}
+      {frage && <Wunschwahl inSek={v.inSek} wunsch={wunsch} onWunsch={setWunsch} />}
       {fortschritt
         ? <Fortschritt h={fortschritt} />
         : letztes && !p.istMaxTest && <p className="mt-3 text-center text-basis text-gedaempft">Letztes Mal: {letztesText(u, letztes)}</p>}
       <div className="mt-auto pt-8">
-        <Knopf deaktiviert={messsatz && !messung} onClick={() => onErledigt(wert, last, messung, band)}>
+        <Knopf deaktiviert={frage && !wunsch} onClick={() => onErledigt(wert, last, wunsch, band)}>
           {p.istMaxTest ? 'Test erledigt' : 'Satz erledigt'}
         </Knopf>
       </div>
@@ -407,35 +401,24 @@ function Satz({ z, einheit, schritt, u, farbe, onTauschen, onErledigt }: {
   );
 }
 
-// Messsatz (Entscheidungen 01.11.2026): Nach dem letzten Satz einer Übung tippt der Nutzer an, wie viel
-// sauber noch gegangen wäre, oder dass die Technik unsauber wurde. Erst dann geht es weiter. Seit 09.11.2026
-// (Entscheidung) drei grobe Stufen statt 0 bis 5+, weil man die genaue Zahl im Satz nicht weiß.
-const RESERVE_STUFEN: { text: string; wert: number }[] = [
-  { text: 'Ging nichts mehr', wert: MESSSATZ.stufen.nichts },
-  { text: 'Noch 1 bis 2', wert: MESSSATZ.stufen.einsBisZwei },
-  { text: 'Noch 3 oder mehr', wert: MESSSATZ.stufen.dreiOderMehr },
-];
-
-function Reservewahl({ reserve, unsauber, onReserve, onUnsauber }: {
-  reserve?: number; unsauber: boolean; onReserve: (r: number) => void; onUnsauber: () => void;
-}) {
+// Nach dem letzten Satz einer Übung (Entscheidung 03.12.2026, ersetzt die Reserve-Frage des Messsatzes): Wie soll es
+// nächstes Mal weitergehen? Erst danach geht es weiter.
+function Wunschwahl({ inSek, wunsch, onWunsch }: { inSek: boolean; wunsch?: Feedback; onWunsch: (fb: Feedback) => void }) {
+  const optionen = feedbackOptionen(inSek);
+  const gewaehlt = optionen.find((o) => o.wert === wunsch);
   return (
     <section className="mt-5">
-      <p className="text-gross font-bold">Wie viele saubere wären noch gegangen?</p>
-      <div role="radiogroup" aria-label="Wiederholungen in Reserve" className="mt-3 grid grid-cols-3 gap-2">
-        {RESERVE_STUFEN.map(({ text, wert }) => (
-          <button key={text} type="button" role="radio" aria-checked={reserve === wert} onClick={() => onReserve(wert)}
-            className={`min-h-primaer rounded-xl px-2 text-basis leading-tight ${reserve === wert
+      <p className="text-gross font-bold">Wie soll es nächstes Mal weitergehen?</p>
+      <div role="radiogroup" aria-label="Nächstes Mal" className="mt-3 grid grid-cols-3 gap-2">
+        {optionen.map(({ wert, titel }) => (
+          <button key={wert} type="button" role="radio" aria-checked={wunsch === wert} onClick={() => onWunsch(wert)}
+            className={`min-h-primaer rounded-xl px-2 text-basis leading-tight ${wunsch === wert
               ? 'border-2 border-akzent bg-akzent-hell font-extrabold text-akzent' : 'border border-rand bg-flaeche font-semibold'}`}>
-            {text}
+            {titel}
           </button>
         ))}
       </div>
-      <button type="button" role="checkbox" aria-checked={unsauber} onClick={onUnsauber}
-        className={`mt-2 min-h-touch w-full rounded-xl px-4 text-basis ${unsauber
-          ? 'border-2 border-akzent bg-akzent-hell font-bold text-akzent' : 'border border-rand bg-flaeche font-semibold'}`}>
-        Technik wurde unsauber
-      </button>
+      {gewaehlt && <p className="mt-2 text-hinweis text-gedaempft">{gewaehlt.text}</p>}
     </section>
   );
 }
@@ -723,7 +706,7 @@ function FeedbackKarte({ z, einheit, stelle, wahl, farbe, onWahl }: {
   const p = einheit.bloecke[stelle.block]!.positionen[stelle.position]!;
   const u = uebungVon(z, p.uebungId);
   const vorschau = useMemo(
-    () => vorschauNaechstesMal(z, einheit, { ...p, feedback: wahl }, lokaleZeit()),
+    () => vorschauNaechstesMal(z, einheit, { ...p, feedback: wahl, wunsch: true }, lokaleZeit()),
     [z, einheit, p, wahl],
   );
   if (!u) return null;
@@ -743,7 +726,7 @@ function FeedbackKarte({ z, einheit, stelle, wahl, farbe, onWahl }: {
         {[last, `${zahlen.length} ${zahlen.length === 1 ? 'Satz' : 'Sätze'}: ${zahlen.join(' · ')} ${inSek ? 'Sek.' : 'Wdh.'}`].filter(Boolean).join(' · ')}
       </p>
       {jeSatz && <p className="mt-1 text-basis text-gedaempft">{jeSatz}</p>}
-      <div role="radiogroup" aria-label={`Wie war ${u.name}?`} className="mt-3 grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label={`Nächstes Mal ${u.name}`} className="mt-3 grid grid-cols-3 gap-2">
         {feedbackOptionen(inSek).map((o) => (
           <button key={o.wert} type="button" role="radio" aria-checked={wahl === o.wert} onClick={() => onWahl(o.wert)}
             className={`min-h-touch rounded-xl px-2 text-basis ${wahl === o.wert
@@ -763,23 +746,22 @@ function FeedbackKarte({ z, einheit, stelle, wahl, farbe, onWahl }: {
 }
 
 // Abschluss (Mockups 6 und 7), seit 29.10.2026 eine einzige Seite am Ende (Entscheidung): Dauer, Sätze,
-// Rekorde, darunter alle fertigen Übungen mit zu leicht / passend / zu schwer (vorausgewählt; das Geschaffte
-// steht seit 30.10.2026 schon in den Sätzen), Gesamtanstrengung (freiwillig, nichts vorausgewählt), Notiz und
-// optional Abkühlen. Ein „Speichern“ für alles. Das Training endet mit dem letzten Satz; die Seite zeigt den
-// Stand, den das Speichern ergibt. Sterne für alle noch unbewerteten Übungen und höchstens 2, deren Bewertung
+// Rekorde, darunter alle fertigen Übungen ohne Antwort mit Leichter / Passt / Steigern (vorausgewählt; das Geschaffte
+// steht seit 30.10.2026 schon in den Sätzen), Notiz und optional Abkühlen (die Gesamtanstrengung entfällt seit
+// 03.12.2026, Entscheidung). Ein „Speichern“ für alles. Das Training endet mit dem letzten Satz; die Seite zeigt den
+// Stand, den das Speichern ergibt. Gern / Selten / Nie für alle noch unbewerteten Übungen und höchstens 2, deren Bewertung
 // 6 Wochen alt ist (freiwillig, vorausgefüllt; Entscheidungen 29.10. und 30.10.2026).
 function Abschluss({ z, einheit, fehler, onSpeichern }: {
   z: AppZustand; einheit: Einheit; fehler: boolean; onSpeichern: (neu: Einheit, angaben: Angaben) => void;
 }) {
   const stellen = useMemo(() => offeneFeedbacks(einheit), [einheit]);
   const [gewaehlt, setGewaehlt] = useState<Record<string, Feedback>>({});
-  const [anstrengung, setAnstrengung] = useState<Sterne>();
   const [notiz, setNotiz] = useState('');
   const [abkuehlen, setAbkuehlen] = useState(false);
   const [jetzt] = useState(lokaleZeit);
   const [fragen] = useState(() => sternFragen(z, einheit, jetzt));
   const [sterne, setSterne] = useState<Record<string, Sterne>>({});
-  const bisherSterne = einstellungenAus(z).bewertungen ?? {};
+  const e0 = einstellungenAus(z);
   const schluessel = (s: Stelle) => `${s.block}.${s.position}`;
   const wahl = (s: Stelle) => gewaehlt[schluessel(s)] ?? feedbackVorschlag(z, einheit, s);
   const bewertet = bewerteAlle(einheit, stellen, stellen.map(wahl));
@@ -803,7 +785,7 @@ function Abschluss({ z, einheit, fehler, onSpeichern }: {
   const speichern = () => {
     const text = notiz.trim();
     onSpeichern(bewertet, {
-      ...(anstrengung ? { gesamtbewertung: anstrengung } : {}), ...(text ? { notiz: text } : {}), bewertungen: sterne, gefragt: fragen,
+      ...(text ? { notiz: text } : {}), bewertungen: sterne, gefragt: fragen,
     });
   };
 
@@ -841,7 +823,7 @@ function Abschluss({ z, einheit, fehler, onSpeichern }: {
 
       {stellen.length > 0 && (
         <>
-          <h2 className="mt-7 text-gross font-bold">{stellen.length > 1 ? 'Wie waren die Übungen?' : 'Wie war die Übung?'}</h2>
+          <h2 className="mt-7 text-gross font-bold">{stellen.length > 1 ? 'Wie soll es bei diesen Übungen weitergehen?' : 'Wie soll es nächstes Mal weitergehen?'}</h2>
           <ul className="mt-1 text-hinweis text-gedaempft">
             {feedbackOptionen(inSek).map((o) => <li key={o.wert}><span className="font-semibold">{o.titel}:</span> {o.text}</li>)}
           </ul>
@@ -856,37 +838,27 @@ function Abschluss({ z, einheit, fehler, onSpeichern }: {
 
       {fragen.length > 0 && (
         <>
-          <h2 className="mt-7 text-gross font-bold">{fragen.length > 1 ? 'Wie gefallen dir die Übungen?' : 'Wie gefällt dir die Übung?'}</h2>
-          <Hinweis>Freiwillig. Mehr Sterne: kommt öfter dran. 1 Stern: wird ab der nächsten Einheit ersetzt, wenn es eine Alternative gibt.</Hinweis>
+          <h2 className="mt-7 text-gross font-bold">{fragen.length > 1 ? 'Wie gern machst du diese Übungen?' : 'Wie gern machst du diese Übung?'}</h2>
+          <Hinweis>Freiwillig. Gern: kommt öfter dran. Selten: nur ab und zu als Abwechslung. Nie: wird ersetzt, wenn es eine ähnlich schwere Alternative gibt.</Hinweis>
           <ul className="mt-3 rounded-karte border border-rand bg-flaeche px-5">
             {fragen.map((id) => {
               const name = uebungVon(z, id)?.name ?? id;
               return (
-                <li key={id} className="border-b border-linie pt-3 pb-1 last:border-b-0">
-                  <p className="text-basis font-semibold">{name}</p>
-                  <div className="-ml-2.5">
-                    <Sternwahl label={`Bewertung ${name}`} wert={sterne[id] ?? bisherSterne[id]}
-                      onChange={(n) => setSterne({ ...sterne, [id]: n })} />
-                  </div>
+                <li key={id} className="border-b border-linie py-3 last:border-b-0">
+                  <p className="mb-2 text-basis font-semibold">{name}</p>
+                  <Gefallenwahl label={`Bewertung ${name}`} wert={id in sterne ? gefallenVon({ ...e0, bewertungen: sterne }, id) : gefallenVon(e0, id)}
+                    onChange={(g) => {
+                      const neu = { ...sterne };
+                      if (g) neu[id] = BEWERTUNG.stufen[g];
+                      else delete neu[id];
+                      setSterne(neu);
+                    }} />
                 </li>
               );
             })}
           </ul>
         </>
       )}
-
-      <h2 className="mt-7 text-gross font-bold">Wie anstrengend war es insgesamt?</h2>
-      <div role="radiogroup" aria-label="Gesamtanstrengung" className="mt-3 grid grid-cols-5 gap-2">
-        {([1, 2, 3, 4, 5] as const).map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={anstrengung === n}
-            onClick={() => setAnstrengung(anstrengung === n ? undefined : n)}
-            className={`min-h-primaer rounded-xl text-gross ${anstrengung === n
-              ? 'border-2 border-akzent bg-akzent-hell font-extrabold text-akzent' : 'border border-rand bg-flaeche font-semibold'}`}>
-            {n}
-          </button>
-        ))}
-      </div>
-      <div className="mt-2 flex justify-between text-hinweis text-gedaempft"><span>sehr leicht</span><span>am Limit</span></div>
 
       <label className="mt-7 block">
         <span className="mb-2 block text-basis font-semibold text-gedaempft">Notiz (optional)</span>

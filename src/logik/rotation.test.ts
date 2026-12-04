@@ -1,17 +1,18 @@
-// Wechselnde Auswahl für Bauch, Bizeps und Trizeps (Entscheidung 23.11.2026)
+// Wechselnde Auswahl für Bauch, Bizeps und Trizeps (Entscheidung 23.11.2026), seit 03.12.2026 für alle Muster
 import { describe, expect, it } from 'vitest';
 import { ROTATION, STANDARD_EINSTELLUNGEN } from '../konfiguration';
 import { wocheMitPrognose } from './heute';
 import { erstelleEinheit, hauptvarianten } from './planung';
 import { offeneWochenabschluesse, schliesseEinheitAb, wochenabschluss } from './progression';
 import { ort, zeitpunkt, zustand } from './testhilfe';
-import type { AppZustand, Einheit } from './typen';
+import type { AppZustand, Einheit, Sterne } from './typen';
 import { uebungVon } from './verlauf';
 import { uebungMoeglich } from './equipment';
 import { fehlendeMuster } from './einstellungen';
 
 const ZUHAUSE = ort(['KH', 'BANK', 'STANGE', 'BAND', 'ERH']);
-const start = (): AppZustand => zustand({ katalog: 'voll', orte: [ZUHAUSE], einstellungen: { ...STANDARD_EINSTELLUNGEN }, maxTests: [] });
+const start = (bewertungen: Record<string, Sterne> = {}): AppZustand =>
+  zustand({ katalog: 'voll', orte: [ZUHAUSE], einstellungen: { ...STANDARD_EINSTELLUNGEN, bewertungen }, maxTests: [] });
 
 function absolviert(z: AppZustand, e: Einheit, jetzt: string): Einheit {
   return {
@@ -34,8 +35,8 @@ function absolviert(z: AppZustand, e: Einheit, jetzt: string): Einheit {
 }
 
 // 4 Wochen mit 3 Einheiten; liefert je Muster die Übungen in der Reihenfolge, in der sie kamen.
-function vierWochen(): Map<string, string[]> {
-  let s = start();
+function vierWochen(bewertungen: Record<string, Sterne> = {}): Map<string, string[]> {
+  let s = start(bewertungen);
   const folge = new Map<string, string[]>();
   for (let w = 0; w < 4; w++) {
     for (const tag of [0, 2, 4]) {
@@ -55,29 +56,46 @@ function vierWochen(): Map<string, string[]> {
 }
 
 describe('Wechselnde Auswahl (Entscheidung 23.11.2026)', () => {
-  it('Bauch, Bizeps und Trizeps haben bis zu 4 Übungen, keine zwei gleichnamigen', () => {
+  it('alle Muster außer Kondition haben bis zu 4 Übungen, keine zwei gleichnamigen (seit 03.12.2026)', () => {
     const z = start();
+    expect(ROTATION.muster).not.toContain('Kondition');
     for (const m of ROTATION.muster) {
       const liste = hauptvarianten(z, m, ZUHAUSE, zeitpunkt(0, 18)).map((k) => k.uebung);
-      expect(liste.length, m).toBeGreaterThanOrEqual(3);
+      if (m === 'Beinbeuger') { expect(liste, m).toEqual([]); continue; }   // ohne Türanker keine Beincurls
+      expect(liste.length, m).toBeGreaterThanOrEqual(m === 'Waden' || m === 'BrustIso' ? 1 : 3);
       expect(liste.length, m).toBeLessThanOrEqual(ROTATION.anzahl);
       expect(new Set(liste.map((u) => u.name.replace(/^(Dumbbell|Weighted|Band) /, ''))).size, m).toBe(liste.length);
     }
   });
 
-  it('andere Muster behalten höchstens A und B', () => {
-    const z = start();
+  it('beim Ziel „Kraft“ behalten die Grundbewegungen A und B', () => {
+    const z = zustand({ katalog: 'voll', orte: [ZUHAUSE], einstellungen: { ...STANDARD_EINSTELLUNGEN, ziele: ['kraft'] }, maxTests: [] });
     expect(hauptvarianten(z, 'hDruck', ZUHAUSE, zeitpunkt(0, 18)).length).toBeLessThanOrEqual(2);
+    expect(hauptvarianten(z, 'Bizeps', ZUHAUSE, zeitpunkt(0, 18)).length).toBeGreaterThanOrEqual(3);
   });
 
   it('in 4 Wochen wechseln die Übungen: keine kommt zweimal hintereinander, jede der Auswahl kommt vor', () => {
     const folge = vierWochen();
-    for (const m of ['Rumpf', 'Bizeps', 'Trizeps']) {
+    for (const m of ['Rumpf', 'Bizeps', 'Trizeps', 'hDruck', 'Knie']) {
       const liste = folge.get(m) ?? [];
       expect(liste.length, m).toBeGreaterThanOrEqual(4);
       for (let i = 1; i < liste.length; i++) expect(liste[i], `${m}: ${liste.join(', ')}`).not.toBe(liste[i - 1]);
       expect(new Set(liste).size, `${m}: ${liste.join(', ')}`).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('„Gern“ kommt öfter, „Selten“ seltener (Entscheidung 03.12.2026)', () => {
+    const basis = start();
+    const liste = hauptvarianten(basis, 'Bizeps', ZUHAUSE, zeitpunkt(0, 18)).map((k) => k.uebung.id);
+    expect(liste.length).toBe(3);
+    // Hammer Curls „Selten“, Konzentrationscurls „Gern“ (beide bleiben in der Auswahl)
+    const [selten, gern] = [liste[1]!, liste[2]!];
+    expect(hauptvarianten(start({ [gern]: 5, [selten]: 2 }), 'Bizeps', ZUHAUSE, zeitpunkt(0, 18)).map((k) => k.uebung.id))
+      .toEqual(expect.arrayContaining([gern, selten]));
+    const folge = vierWochen({ [gern]: 5, [selten]: 2 }).get('Bizeps') ?? [];
+    const anzahl = (id: string) => folge.filter((x) => x === id).length;
+    expect(anzahl(gern), folge.join(', ')).toBeGreaterThan(anzahl(selten));
+    expect(anzahl(selten), folge.join(', ')).toBeGreaterThanOrEqual(1);
   });
 });
 

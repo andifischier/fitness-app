@@ -6,7 +6,7 @@ import { STANDARD_EINSTELLUNGEN } from '../konfiguration';
 import { heuteFrei, offeneTage, prognoseAusTagen, testtagHeute, vorschlagTage, wochenausblick } from './ausblick';
 import { fokusNachInhalt, wocheMitPrognose } from './heute';
 import { erstelleEinheit, hauptvarianten, nieTrainiert } from './planung';
-import { werteUebungAus, zielAusSaetzen } from './progression';
+import { werteUebungAus } from './progression';
 import { startvarianteLautTabelle } from './testtag';
 import { eingespielt, ort, zeitpunkt, zustand } from './testhilfe';
 import type { AppZustand, Einheit, Einstellungen, Feedback, Position } from './typen';
@@ -43,7 +43,7 @@ describe('Frage 1: zweite Übung höchstens 1 Stufe schwerer', () => {
 
   it('Varianten mit Gewicht: die Last regelt die Schwierigkeit, B bleibt frei', () => {
     const z = voll({ level: 'einsteiger' });
-    expect(hauptvarianten(z, 'hDruck', z.orte[0]!, MO)).toHaveLength(2);
+    expect(hauptvarianten(z, 'hDruck', z.orte[0]!, MO).length).toBeGreaterThanOrEqual(2);
   });
 
   it('bei Gleichstand von A und B ohne Gewicht kommt die leichtere zuerst', () => {
@@ -109,31 +109,28 @@ describe('Frage 3: „zu schwer“ erst ab 3 Wiederholungen zu wenig', () => {
   });
 });
 
-describe('Frage 4: Ziel bei Körpergewicht und Band aus allen Sätzen', () => {
-  const e = { ...STANDARD_EINSTELLUNGEN };
-  const ziel = (wdh: number[], fb: Feedback) => zielAusSaetzen(e, position('chinup', 5, wdh), fb);
-
-  it('rechnet das Nachlassen über die Sätze ein', () => {
-    // Genau das Ziel geschafft, „passend“ (2 Reserve): ein Ziel mehr
-    expect(ziel([8, 8, 8], 'passend')).toBe(9);
-    // Chinups 9, 8, 8, 7, 7: der letzte Satz ginge mit 1 Reserve auf 7
-    expect(ziel([9, 8, 8, 7, 7], 'passend')).toBe(7);
-    expect(ziel([9, 8, 8, 7, 7], 'leicht')).toBe(9);
-    // Steigende Sätze zählen nicht als Zunahme
-    expect(ziel([6, 8, 10], 'passend')).toBe(9);
+// Seit 03.12.2026 (Entscheidung) ersetzt der Wunsch nach der Übung die Schätzung aus allen Sätzen.
+describe('Körpergewicht: Leichter, Passt, Steigern', () => {
+  // Chinups, Bereich 5 bis 12
+  const aus = (zielWdh: number, wdh: number[], feedback?: Feedback) => werteUebungAus(
+    { ...voll(), varianten: [{ uebungId: 'chinup', zielWdh, seitSteigerung: 5, schwerSerie: 0, bestErsterSatz: zielWdh }] },
+    position('chinup', zielWdh, wdh, feedback ? { feedback, wunsch: true } : {}), MO, 'zuhause');
+  it('„Passt“: das Ziel bleibt; wer in allen Sätzen mehr geschafft hat, bekommt das als Ziel (gerade Zahl)', () => {
+    expect(aus(4, [4, 4, 4, 4], 'passend').variante.zielWdh).toBe(4);
+    expect(aus(4, [6, 6, 5], 'passend').variante.zielWdh).toBe(4);
+    expect(aus(4, [6, 6, 6], 'passend').variante.zielWdh).toBe(6);
   });
-
-  it('steigt nur, wenn der letzte Satz Luft zeigt (Entscheidung 23.11.2026); höchstens 4 über dem besten ersten Satz; gerade Zahlen', () => {
-    const z = voll();
-    const aus = (zielWdh: number, wdh: number[], feedback: Feedback, best?: number) =>
-      werteUebungAus({ ...z, varianten: best ? [{ uebungId: 'chinup', zielWdh, seitSteigerung: 5, schwerSerie: 0, bestErsterSatz: best }] : [] },
-        position('chinup', zielWdh, wdh, { feedback }), MO, 'zuhause').variante.zielWdh;
-    expect(aus(5, [9, 8, 8, 7, 7], 'passend')).toBe(6);        // Schätzung 7, als gerade Zahl 6
-    expect(aus(5, [9, 8, 8, 7, 7], 'leicht')).toBe(8);         // 5 + 4 = 9, als gerade Zahl 8
-    expect(aus(8, [8, 8, 8], 'passend')).toBe(8);          // Schätzung 9, als gerade Zahl 8: bleibt
-    expect(aus(6, [10, 10, 10], 'leicht')).toBe(12);           // Schätzung 13, als gerade Zahl 12
-    expect(aus(6, [7, 7, 6], 'passend', 7)).toBe(6);
-    expect(aus(6, [9, 9, 9], 'passend', 9)).toBe(10);         // Schätzung 10: deutlich Luft
+  it('„Steigern“: 2 mehr; ab der Mitte des Bereichs die schwerere Variante', () => {
+    expect(aus(4, [4, 4, 4], 'leicht').variante.zielWdh).toBe(6);
+    const schwerer = aus(8, [10, 10, 9], 'leicht');
+    expect(schwerer.muster.hauptvarianten).not.toContain('chinup');
+    expect(schwerer.variante.zielWdh).toBe(4);   // Startziel der neuen Variante: U 5, als gerade Zahl 4
+    // Ziel nicht geschafft: „Steigern“ wirkt nicht, das Ziel bleibt.
+    expect(aus(6, [6, 5], 'leicht').variante.zielWdh).toBe(6);
+  });
+  it('„Leichter“: 2 weniger, an der Untergrenze die leichtere Variante', () => {
+    expect(aus(8, [8, 8, 8], 'schwer').variante.zielWdh).toBe(6);
+    expect(aus(4, [4, 4, 4], 'schwer').muster.hauptvarianten).not.toContain('chinup');
   });
 });
 
@@ -211,18 +208,3 @@ describe('Anzeige-Korrekturen', () => {
   });
 });
 
-describe('Steigerung nur, wenn Luft da ist (Entscheidung 23.11.2026)', () => {
-  // Chinups 4 × 6, Messsatz am Ende mit angetippter Reserve
-  const aus = (letzter: number, reserve: number) => werteUebungAus(
-    { ...voll(), varianten: [{ uebungId: 'chinup', zielWdh: 6, seitSteigerung: 5, schwerSerie: 0, bestErsterSatz: 6 }] },
-    position('chinup', 6, [6, 6, 6, letzter], { reserve }), MO, 'zuhause').variante.zielWdh;
-  it('mit Mühe geschafft: das Ziel bleibt', () => {
-    expect(aus(6, 0)).toBe(6);       // „Ging nichts mehr“
-    expect(aus(6, 1.5)).toBe(6);     // „Noch 1 bis 2“
-    expect(aus(7, 1.5)).toBe(6);
-  });
-  it('mit Luft: das Ziel steigt', () => {
-    expect(aus(8, 1.5)).toBe(8);
-    expect(aus(7, 4)).toBe(10);      // „Noch 3 oder mehr“
-  });
-});

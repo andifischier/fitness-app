@@ -6,7 +6,7 @@ import { entferneUebung } from './anpassen';
 import { erstelleEinheit, setzeVorbelastung, tausche } from './planung';
 import { satzVorgabe, schritte, trageSatzEin } from './player';
 import { werteUebungAus } from './progression';
-import { eingespielt, ort, setzePrognose, zeitpunkt, zustand } from './testhilfe';
+import { eingespielt, nurVarianten, ort, setzePrognose, zeitpunkt, zustand } from './testhilfe';
 import type { AppZustand, Einheit, Position } from './typen';
 import { ausgeruht, kapazitaetswert, einstellungenVon, uebungVon } from './verlauf';
 
@@ -28,7 +28,8 @@ function liegestuetzZustand(): AppZustand {
     { uebungId: 'liegestuetz', zielWdh: 12, seitSteigerung: 3, schwerSerie: 0, zuletzt: '2026-09-01T10:00:00' },
     { uebungId: 'liegestuetz_pause', zielWdh: 10, seitSteigerung: 3, schwerSerie: 0, zuletzt: '2026-09-01T10:00:00' },
   ];
-  return setzePrognose(z, MO, 3);
+  // Seit 03.12.2026 wechseln bis zu 4 Übungen: hier genau diese zwei Liegestütz-Varianten.
+  return setzePrognose(nurVarianten(z, 'hDruck', ['liegestuetz', 'liegestuetz_pause']), MO, 3);
 }
 const plane = (z: AppZustand, extra: Partial<Parameters<typeof erstelleEinheit>[1]> = {}) =>
   erstelleEinheit(z, { jetzt: MO, ortId: 'zuhause', prognose: 3, morgenWieder: true, laenger: false, ...extra });
@@ -103,7 +104,8 @@ describe('Vorbelastung in der Einheit', () => {
     expect(finde(ohne, 'liegestuetz').vorbelastet).toBeUndefined();
     // Tausch der späteren Übung: die neue bekommt die Senkung ebenso.
     const bj = e.bloecke.findIndex((b) => b.positionen[0]!.uebungId === 'liegestuetz');
-    const getauscht = tausche(z, e, bj, 0, 'knieliegestuetz');
+    const mitKnie = { ...z, einstellungen: z.einstellungen.map((x) => ({ ...x, ausgeschlossen: x.ausgeschlossen.filter((id) => id !== 'knieliegestuetz') })) };
+    const getauscht = tausche(mitKnie, e, bj, 0, 'knieliegestuetz');
     expect(finde(getauscht, 'knieliegestuetz').vorbelastet).toBe(W);
     // Mehrfaches Neubestimmen ändert nichts.
     expect(setzeVorbelastung(z, setzeVorbelastung(z, e))).toEqual(e);
@@ -134,7 +136,7 @@ describe('Auswertung wie ausgeruht', () => {
   it('knapp unter dem gesenkten Ziel: das Ziel der Variante bleibt bei 12, kein Rückschritt durch Müdigkeit', () => {
     const z = liegestuetzZustand();
     const p: Position = {
-      uebungId: 'liegestuetz', saetze: 3, zielWdh: 12 - W, vorbelastet: W, feedback: 'schwer',
+      uebungId: 'liegestuetz', saetze: 3, zielWdh: 12 - W, vorbelastet: W,
       ergebnisse: [10, 10, 9].map((wdh, i) => ({ nr: i + 1, wdh, zeit: MO })),
     };
     expect(werteUebungAus(z, p, MO, 'zuhause').variante.zielWdh).toBe(12);

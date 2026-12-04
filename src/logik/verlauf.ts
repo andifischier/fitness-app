@@ -19,9 +19,19 @@ export function einstellungenVon(z: AppZustand): Einstellungen {
   return z.einstellungen[0] ?? STANDARD_EINSTELLUNGEN;
 }
 
-// Bewertung einer Übung; ohne Bewertung gilt 3 (neutral).
+// Bewertung einer Übung als Stufe (Entscheidung 03.12.2026): Gern, Selten, Nie; ohne Bewertung keine.
+export type Gefallen = 'gern' | 'selten' | 'nie';
+export function gefallenVon(e: Einstellungen, uebungId: string): Gefallen | undefined {
+  const s = e.bewertungen?.[uebungId];
+  if (s === undefined) return undefined;
+  return s >= BEWERTUNG.gernAbSterne ? 'gern' : s >= BEWERTUNG.seltenAbSterne ? 'selten' : 'nie';
+}
+
+// Wirksame Sterne für die Planung: Gern 5, Selten 2, Nie 1, ohne Bewertung 3 (neutral). Ältere Sterne zählen
+// nach ihrer Stufe (4 wie 5, 3 wie 2).
 export function sterneVon(e: Einstellungen, uebungId: string): Sterne {
-  return e.bewertungen?.[uebungId] ?? BEWERTUNG.neutral;
+  const g = gefallenVon(e, uebungId);
+  return g ? BEWERTUNG.stufen[g] : BEWERTUNG.neutral;
 }
 
 export function uebungVon(z: AppZustand, id: string): Uebung | undefined {
@@ -79,6 +89,12 @@ export function reserveFuer(fb: Feedback, e: Einstellungen): number {
   const r = PROGRESSION.reserve;
   if (fb === 'passend') return e.zielReserve === '2-3' ? r.passendSchonend : r.passend;
   return r[fb];
+}
+
+// Reserve für Kraftschätzung und Leistungsverlauf. Seit 03.12.2026 (Entscheidung) ist das Feedback ein Wunsch
+// („Leichter“, „Passt“, „Steigern“) und keine Reserve mehr: Dann zählt die Reserve von „passend“.
+export function reserveVon(p: Position, e: Einstellungen): number {
+  return reserveFuer(p.wunsch ? 'passend' : feedbackVon(p), e);
 }
 
 export function zielReserve(e: Einstellungen): number {
@@ -143,7 +159,7 @@ export function leistungswert(e: Einstellungen, u: Uebung, p: Position): number 
   if (p.reserve !== undefined && letzteLast !== undefined && letzter.wdh !== undefined) {
     return e1rm(letzteLast, letzter.wdh, p.reserve + ermuedungVor(p));
   }
-  const reserve = reserveFuer(feedbackVon(p), e);
+  const reserve = reserveVon(p, e);
   const werte = p.ergebnisse
     .map((s) => ((s.last ?? p.last) !== undefined && s.wdh !== undefined ? e1rm(s.last ?? p.last!, s.wdh, reserve) : undefined))
     .filter((w): w is number => w !== undefined);
@@ -178,7 +194,7 @@ export function kapazitaetswert(e: Einstellungen, u: Uebung, roh: Position): num
   if (u.bereich.einheit === 'Sek.') return ersterSatz(p);
   const letzter = letzterSatz(p);
   if (letzter === undefined) return undefined;
-  return PROGRESSION.e1rmTeiler + letzter + ermuedungVor(p) + (p.reserve ?? reserveFuer(feedbackVon(p), e));
+  return PROGRESSION.e1rmTeiler + letzter + ermuedungVor(p) + (p.reserve ?? reserveVon(p, e));
 }
 
 // Der Messsatz ist der letzte, müdeste Satz: Je Satz davor geht 1 Wdh. verloren. Für die Kraftschätzung

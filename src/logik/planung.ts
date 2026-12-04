@@ -14,7 +14,7 @@ import {
 } from './typen';
 import {
   BAND_NAMEN, einheitZeit, einstellungenVon, faelligerMaxTest, fertigeEinheiten, istErholt, kapazitaetswert, letzteEinheitZeit, seitRueckkehrTrainiert,
-  leichtereVariante, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei, wdhStufe, zielReserve, type Pause,
+  gefallenVon, leichtereVariante, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei, wdhStufe, zielReserve, type Pause,
 } from './verlauf';
 import { workoutAmOrt } from './workouts';
 
@@ -282,13 +282,13 @@ export function hauptvarianten(z: AppZustand, muster: MusterId, ort: Ort, jetzt:
     const gueltig = gespeichert.map((id) => erlaubt.find((u) => u.id === id));
     if (gueltig.length > 0 && gueltig.every((u) => u)) {
       const fest = ohneEinStern(z, e, gueltig as Uebung[], erlaubt);
-      return (istRotation(muster) ? rotationsAuswahl(z, e, muster, fest, erlaubt) : fest).map((u) => ({ uebung: u, istErsatz: false }));
+      return (istRotation(muster, e) ? rotationsAuswahl(z, e, ort, jetzt, muster, fest, erlaubt) : fest).map((u) => ({ uebung: u, istErsatz: false }));
     }
     // Übungen „nur als Favorit“ kommen nie von selbst (Entscheidung 10.11.2026); hat das Muster sonst keine,
     // entfällt es am Ort (Entscheidung 23.11.2026, z. B. Beincurls ohne Türanker).
     const automatisch = erlaubt.filter((u) => vonSelbstWaehlbar(e, u));
     if (automatisch.length === 0) return [];
-    if (istRotation(muster)) return rotationsAuswahl(z, e, muster, [], erlaubt).map((u) => ({ uebung: u, istErsatz: false }));
+    if (istRotation(muster, e)) return rotationsAuswahl(z, e, ort, jetzt, muster, [], erlaubt).map((u) => ({ uebung: u, istErsatz: false }));
     const sortiert = rangiere(z, e, muster, automatisch);
     const a = sortiert[0]!;
     // B höchstens 1 Stufe über der Musterstufe (Entscheidung 30.10.2026); sonst nur A. Bei Varianten
@@ -319,7 +319,10 @@ export function hauptvarianten(z: AppZustand, muster: MusterId, ort: Ort, jetzt:
   return [];
 }
 
-export const istRotation = (muster: MusterId) => ROTATION.muster.includes(muster);
+// Wechselnde Auswahl für alle Muster außer Kondition (Entscheidung 03.12.2026). Beim Ziel „Kraft“ behalten die
+// Grundbewegungen A und B, weil A dort zweimal vor B kommt und mit 4 bis 8 Wiederholungen läuft.
+export const istRotation = (muster: MusterId, e: Einstellungen) => ROTATION.muster.includes(muster)
+  && !(e.ziele.includes('kraft') && MUSTER_ART[muster] === 'grund');
 
 // Name ohne Zusatz wie „Dumbbell“: Russian Twists und Dumbbell Russian Twists gelten als eine Übung.
 const grundname = (u: Uebung) => u.name.split(' ').filter((w) => !ROTATION.namensZusatz.includes(w)).join(' ').toLowerCase();
@@ -327,17 +330,24 @@ const grundname = (u: Uebung) => u.name.split(' ').filter((w) => !ROTATION.namen
 // Wechselnde Auswahl (Entscheidung 23.11.2026): die gespeicherten Übungen, aufgefüllt nach der Rangfolge bis
 // `ROTATION.anzahl`; ohne Gewicht höchstens 1 Stufe über der Musterstufe (wie Variante B), keine mit 1 Stern
 // und keine zweite mit demselben Grundnamen. Höchstens die Hälfte mit Gewicht, solange es genug andere gibt
-// (sonst wären es beim Bauch nur Hantelübungen).
-function rotationsAuswahl(z: AppZustand, e: Einstellungen, muster: MusterId, fest: Uebung[], erlaubt: Uebung[]): Uebung[] {
+// (sonst wären es beim Bauch nur Hantelübungen; gilt nur für `ROTATION.haelfteOhneGewicht`).
+// Ohne eigene Beincurls am Ort (Entscheidung 23.11.2026) bleibt bei der Hüfte ein Platz für eine Übung des
+// anderen Hauptmuskels, damit die hinteren Oberschenkel mitkommen.
+function rotationsAuswahl(z: AppZustand, e: Einstellungen, ort: Ort, jetzt: string, muster: MusterId, fest: Uebung[],
+  erlaubt: Uebung[]): Uebung[] {
   const grenze = musterstufe(z, e, muster) + EINHEIT.bMaxUeberMusterstufe;
   const auswahl = [...fest];
   const rangfolge = rangiere(z, e, muster, erlaubt.filter((x) => vonSelbstWaehlbar(e, x))).map((r) => r.u);
-  for (const haelfte of [true, false]) {
+  const zweiterMuskel = muster === 'Huefte' && hauptvarianten(z, 'Beinbeuger', ort, jetzt, e).length === 0
+    && new Set(rangfolge.map(hauptmuskel)).size > 1;
+  const nurEinMuskel = (u: Uebung) => auswahl.every((x) => hauptmuskel(x) === hauptmuskel(u));
+  for (const haelfte of ROTATION.haelfteOhneGewicht.includes(muster) ? [true, false] : [false]) {
     for (const u of rangfolge) {
       if (auswahl.length >= ROTATION.anzahl) break;
       if (auswahl.some((x) => x.id === u.id || grundname(x) === grundname(u))) continue;
       if (auswahl.length > 0 && (sterneVon(e, u.id) === 1 || (u.lasttyp !== 'Last' && u.stufe > grenze))) continue;
       if (haelfte && u.lasttyp === 'Last' && auswahl.filter((x) => x.lasttyp === 'Last').length >= ROTATION.anzahl / 2) continue;
+      if (zweiterMuskel && auswahl.length === ROTATION.anzahl - 1 && nurEinMuskel(u)) continue;
       auswahl.push(u);
     }
   }
@@ -368,10 +378,10 @@ export function ohneEinStern(z: AppZustand, e: Einstellungen, liste: Uebung[], e
 // leichtere (Entscheidung 30.10.2026).
 // Ziel „Kraft“ (Entscheidung 01.11.2026): Bei Grundbewegungen kommt A zweimal, bevor B einmal dran ist.
 function faellige(z: AppZustand, kandidaten: Kandidat[]): Kandidat | undefined {
-  if (kandidaten[0] && istRotation(kandidaten[0].uebung.muster) && !kandidaten[0].istErsatz) return amLaengstenNicht(z, kandidaten);
+  const e = einstellungenVon(z);
+  if (kandidaten[0] && istRotation(kandidaten[0].uebung.muster, e) && !kandidaten[0].istErsatz) return amLaengstenNicht(z, e, kandidaten);
   const [a, b] = kandidaten;
   if (!a || !b) return a;
-  const e = einstellungenVon(z);
   const ids = new Set([a.uebung.id, b.uebung.id]);
   const zuletzt: string[] = [];
   const aVorB = e.ziele.includes('kraft') && istGrund(a.uebung) ? PROFIL.kraftAVorB : 1;
@@ -391,18 +401,24 @@ function faellige(z: AppZustand, kandidaten: Kandidat[]): Kandidat | undefined {
 }
 
 // Wechselnde Auswahl (Entscheidung 23.11.2026): die Übung, die am längsten nicht dran war (Max-Tests und
-// Zirkel zählen nicht); noch nie trainierte zuerst, bei Gleichstand die Reihenfolge der Auswahl.
-function amLaengstenNicht(z: AppZustand, kandidaten: Kandidat[]): Kandidat | undefined {
+// Zirkel zählen nicht); noch nie trainierte zuerst (unter ihnen „Gern“ vor „Selten“), bei Gleichstand die
+// Reihenfolge der Auswahl. Seit 03.12.2026 gewichtet: Die Zahl der Einheiten seit dem letzten Mal zählt bei „Gern“ doppelt und bei
+// „Selten“ halb (`ROTATION.faelligkeit`), so kommen Lieblinge etwa doppelt so oft wie andere.
+function amLaengstenNicht(z: AppZustand, e: Einstellungen, kandidaten: Kandidat[]): Kandidat | undefined {
   const zuletzt = new Map<string, number>();
-  fertigeEinheiten(z).forEach((einheit, i) => {
+  const einheiten = fertigeEinheiten(z);
+  einheiten.forEach((einheit, i) => {
     for (const p of einheit.bloecke.filter((bl) => bl.typ !== 'zirkel').flatMap((bl) => bl.positionen)) {
       if (!p.istMaxTest && p.ergebnisse.length > 0) zuletzt.set(p.uebungId, i);
     }
   });
+  const faellig = (k: Kandidat) => {
+    const i = zuletzt.get(k.uebung.id);
+    const faktor = ROTATION.faelligkeit[gefallenVon(e, k.uebung.id) ?? 'ohne'];
+    return (i === undefined ? ROTATION.nieTrainiert : einheiten.length - i) * faktor;
+  };
   let beste: Kandidat | undefined;
-  for (const k of kandidaten) {
-    if (!beste || (zuletzt.get(k.uebung.id) ?? -1) < (zuletzt.get(beste.uebung.id) ?? -1)) beste = k;
-  }
+  for (const k of kandidaten) if (!beste || faellig(k) > faellig(beste)) beste = k;
   return beste;
 }
 
@@ -850,7 +866,10 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
     if (!zuletzt) return 0;
     const andereMuster = kandidaten.some((k) => hauptmuskel(k.uebung) === h && k.uebung.muster !== u.muster
       && !ERGAENZUNG[k.uebung.muster]);
-    return (zuletzt.id === u.id ? EINHEIT.abschlagLetzteEinheit : 0)
+    // Bei wechselnder Auswahl zählt eine andere Übung desselben Musters wie dieselbe Übung (Entscheidung
+    // 03.12.2026): Glute Bridge nach Hip Thrust ist kein neuer Reiz und soll Beincurls nicht verdrängen.
+    const gleich = zuletzt.id === u.id || (zuletzt.muster === u.muster && istRotation(u.muster, e));
+    return (gleich ? EINHEIT.abschlagLetzteEinheit : 0)
       + (zuletzt.muster === u.muster && andereMuster ? EINHEIT.abschlagGleichesMuster : 0);
   };
   // Eine weitere Übung für einen schon bedienten Hauptmuskel nur, wenn dafür noch mindestens die
@@ -889,8 +908,7 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
       && !gewaehlt.some((a) => a.k.uebung.muster === x.uebung.muster) && moeglich(x));
   };
   const offen = () => kandidaten.filter((k) => moeglich(k) && vielfalt(k));
-  const { min, maxWenigEinheiten, wenigBisPrognose } = EINHEIT.saetzeProUebung;
-  const maxUeblich = prognose <= wenigBisPrognose ? maxWenigEinheiten : EINHEIT.saetzeProUebung.max;
+  const { min, max: maxUeblich } = EINHEIT.saetzeProUebung;
   const maxSaetze = (u: Uebung) => (nieTrainiert(z, u.id) ? Math.min(maxUeblich, EINHEIT.maxSaetzeErstesMal) : maxUeblich);
   const fuelle = (maxUebungen: number) => { while (gesamt < budget && gewaehlt.length < maxUebungen) {
     const liste = offen();
@@ -924,7 +942,8 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
     gesamt += saetze * kosten(beste.uebung);
     for (const [m, v] of beitrag(beste.uebung)) dosis[m] += saetze * v;
   } };
-  fuelle(EINHEIT.maxUebungen);
+  const { uebungen: maxWenig, bisPrognose: wenigBis } = EINHEIT.maxUebungenWenigEinheiten;
+  fuelle(prognose <= wenigBis ? maxWenig : EINHEIT.maxUebungen);
   // Zeitbudget voll: kein ganzer Satz passt mehr (einseitige Sätze kosten mehr als einer).
   const bedarfOffen = budget - gesamt < 1 - 1e-9 && offen().length > 0;
 

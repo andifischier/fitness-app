@@ -38,7 +38,8 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   prioritaeten: STANDARD_PRIORITAETEN,
   zielReserve: '1-3',
   zirkelAnteil: 'alle2Wochen',
-  pausenSek: { grund: 90, isolation: 60, supersatz: 60 },
+  // Seit 03.12.2026 (Wunsch des Nutzers): klassisch 1 Min., Kombi 30 Sek. (vorher 90 / 60 / 60)
+  pausenSek: { grund: 60, isolation: 60, supersatz: 30 },
   favoriten: [],
   ausgeschlossen: [],
   einschraenkungen: [],
@@ -185,7 +186,11 @@ export const EINHEIT = {
   // Wunschdauer bekommen nur die schon geplanten Muskeln mehr, bis zu so vielen Sätzen je Muskel und Einheit
   // (auch über das Wochenziel), höchstens 3 Übungen je Muskel und 10 Übungen im Zeitbudget
   mehrZeit: { maxSaetzeProMuskel: 16, maxUebungenJeMuskel: 3, maxUebungen: 10 },
-  saetzeProUebung: { min: 2, max: 4, maxWenigEinheiten: 5, wenigBisPrognose: 2 },  // bei 1 bis 2 Einheiten bis 5 Sätze
+  // Höchstens 4 Sätze je Übung, auch bei 1 bis 2 Einheiten (Entscheidung 03.12.2026, vorher dort bis 5): mehr
+  // Volumen kommt über eine weitere Übung statt über einen 5. Satz
+  saetzeProUebung: { min: 2, max: 4 },
+  // Dafür bei einer Prognose von 1 bis 2 bis zu 8 statt 6 Übungen im Zeitbudget (Entscheidung 03.12.2026)
+  maxUebungenWenigEinheiten: { uebungen: 8, bisPrognose: 2 },
   minOffenerBedarf: 0.25,
   maxSaetzeBauchWaden: 3,
   // Vorbelastung (Entscheidung 02.11.2026): Hat der Hauptmuskel einer Übung in dieser Einheit schon
@@ -215,9 +220,17 @@ export const EINHEIT = {
 // Wechselnde Auswahl (Entscheidung 23.11.2026): Bauch, Bizeps und Trizeps haben statt der Hauptvarianten A
 // und B bis zu `anzahl` Übungen; jedes Training kommt die, die am längsten nicht dran war. Gleichnamige
 // Übungen mit und ohne Gewicht (Russian Twists, Dumbbell Russian Twists) zählen dabei als eine.
+// Seit 03.12.2026 für alle Muster außer Kondition; beim Ziel „Kraft“ behalten die Grundbewegungen A und B.
 export const ROTATION = {
-  muster: ['Rumpf', 'Bizeps', 'Trizeps'] as readonly MusterId[],
+  muster: ['hDruck', 'vDruck', 'hZug', 'vZug', 'Knie', 'Einbein', 'Huefte', 'Beinbeuger', 'Bizeps', 'Trizeps', 'Schulter',
+    'BrustIso', 'Rumpf', 'Waden'] as readonly MusterId[],
   anzahl: 4,
+  // Höchstens die Hälfte mit Gewicht, solange es genug andere gibt (nur hier, sonst wären es beim Bauch nur Hantelübungen)
+  haelfteOhneGewicht: ['Rumpf', 'Bizeps', 'Trizeps'] as readonly MusterId[],
+  // Wie schnell eine Übung wieder fällig wird (Entscheidung 03.12.2026): Gern doppelt so oft, Selten halb so oft
+  faelligkeit: { gern: 2, ohne: 1, selten: 0.5, nie: 0.5 },
+  // Noch nie trainiert zählt wie so viele Einheiten seit dem letzten Mal (also immer zuerst)
+  nieTrainiert: 1e6,
   namensZusatz: ['Dumbbell', 'Weighted', 'Band', 'Barbell', 'Kettlebell'] as readonly string[],
 } as const;
 
@@ -347,15 +360,22 @@ export const PROGRESSION = {
   zielReserveSchonend: 2,
   e1rmGlaettung: 0.5,
   e1rmTeiler: 30,
-  // Steigerung in 2er-Schritten (Entscheidung 09.11.2026): +2 bei „passend“, +4 bei „zu leicht“; Ziele mit
-  // Wiederholungen sind gerade Zahlen (ungerade Werte werden abgerundet, z. B. 11 auf 10)
-  zielPlusPassend: 2,
-  zielPlusLeicht: 4,
+  // Ziele mit Wiederholungen sind gerade Zahlen (Entscheidung 09.11.2026; ungerade werden abgerundet, 11 auf 10).
+  // Nach jeder Übung sagt der Nutzer „Leichter“, „Passt“ oder „Steigern“ (Entscheidung 03.12.2026, ersetzt die
+  // Reserve-Frage und „+2 bei passend, +4 bei zu leicht“): „Passt“ hält das Ziel, „Steigern“ nimmt mehr Gewicht
+  // bzw. die schwerere Variante, sonst 2 Wdh. (Halteübungen 5 Sek.) mehr; „Leichter“ 2 Wdh. (5 Sek.) weniger,
+  // am unteren Ende des Bereichs leichteres Gewicht, Band oder Variante.
   wdhSchritt: 2,
-  // „Zu leicht“ bei Last: sofort schwerer, wenn die Schätzung dort mindestens U − so viele zulässt
-  // (Entscheidung 30.10.2026)
+  zielPlusSteigern: 2,
+  zielMinusLeichter: 2,
+  zeitPlusSteigern: 5,
+  zeitMinusLeichter: 5,
+  // „Steigern“ bei Last: das nächste Gewicht, wenn die Schätzung dort mindestens U − so viele im letzten Satz
+  // zulässt oder das Ziel sonst über O stiege (Entscheidung 30.10.2026, seit 03.12.2026 für „Steigern“)
   leichtSchwererAbUnterU: 1,
-  dehnungUeberO: 3,
+  // „Steigern“ ohne Gewicht: stärkeres Band bzw. schwerere Variante, sobald der letzte Satz mindestens die Mitte
+  // des Bereichs erreicht oder das Ziel sonst über O stiege (Annahme 03.12.2026)
+  steigernVarianteAbAnteil: 0.5,
   dehnungLastEnde: 5,
   deutlichVerfehltUnterU: 2,
   // Letzter Satz zählt (Entscheidung 30.10.2026): fehlen dort mehr als so viele Wdh. (Sek.: × 5) zum Ziel,
@@ -369,12 +389,9 @@ export const PROGRESSION = {
   // das Ziel für den letzten Satz (Steigerung und Laststeigerung)
   ermuedungProSatz: 1,
   eingewoehnungEinheiten: 2,
-  kgMaxUeberBestem: 4,           // „zu leicht“ +4 darf über den besten ersten Satz hinaus (Entscheidung 09.11.2026)
   // Leichteste Möglichkeit am Ort (keine leichtere Variante, Last oder Band): Das Ziel darf unter den
   // Bereich sinken, aber nicht unter diese Werte (Entscheidung 30.10.2026)
   minZielLeichteste: { wdh: 1, sek: 5 },
-  zeitPlusPassend: 5,
-  zeitPlusLeicht: 10,
   neueVarianteReserve: 3,
   zwischenstufeAbStufen: 2,
   tempoAbsenkenSek: 3,
@@ -390,8 +407,6 @@ export const VOLUMENGRENZE = {
   bewertenAbAnteilZiel: 0.8,
   stillstandWochen: 4,            // +2 frühestens so viele bewertete Wochen nach der letzten Änderung
   senkenAbstandWochen: 2,         // −2 frühestens so viele bewertete Wochen nach der letzten Änderung
-  anstrengungHoechstens: 3,
-  anstrengungAb: 4,
   schritt: 2,
   minUeberUntergrenze: 2,
   maxUeberBestem: 4,
@@ -426,13 +441,6 @@ export const MESSSATZ = {
 // Erholungswochen und Trainingspause
 export const ERHOLUNGSWOCHE = {
   musterMitAbfall: 2,             // Muster mit gefallenem Verlauf (Entscheidung 01.11.2026)
-  anstrengungWorkouts: 4,
-  anstrengungAb: 4.5,                 // ohne genug eigene Bewertungen
-  // Entscheidung 01.11.2026: Schnitt der letzten 4 mindestens so viel über dem eigenen Schnitt der
-  // 8 Wochen davor (dafür mindestens 4 bewertete Einheiten)
-  anstrengungUeberEigenem: 1,
-  anstrengungEigeneWochen: 8,
-  anstrengungEigeneMin: 4,
   // In der Erholungswoche 1 Wdh. (Halteübungen 5 Sek.) mehr Reserve: Ziel entsprechend niedriger,
   // Messsatz endet 1 früher; Ziel und Last der Variante bleiben unverändert
   reservePlus: 1,
@@ -500,11 +508,16 @@ export const UEBERGANG = {
   kurve: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
 } as const;
 
-// Bewertung der Übungen mit 1 bis 5 Sternen (Entscheidung 21.10.2026, „ausgewogen“)
+// Bewertung der Übungen (Entscheidung 21.10.2026, „ausgewogen“). Seit 03.12.2026 (Entscheidung) drei Stufen statt
+// 1 bis 5 Sternen: „Gern“, „Selten“, „Nie“; ohne Angabe normal. Gespeichert wird weiter eine Sternzahl (Gern 5,
+// Selten 2, Nie 1); ältere Sterne zählen so: 4 und 5 Gern, 2 und 3 Selten, 1 Nie.
 export const BEWERTUNG = {
   neutral: 3,                       // ohne Bewertung
-  // Zu- und Abschlag in Schritt 6 der Übungswahl
-  zuschlag: { 1: 0, 2: -0.2, 3: 0, 4: 0.1, 5: 0.2 },
+  stufen: { gern: 5, selten: 2, nie: 1 },
+  gernAbSterne: 4,
+  seltenAbSterne: 2,
+  // Zu- und Abschlag in Schritt 6 der Übungswahl (seit 03.12.2026 Selten −0,5 statt 2 Sterne −0,2)
+  zuschlag: { 1: 0, 2: -0.5, 3: 0, 4: 0.1, 5: 0.2 },
   // 1 Stern: Ersatz der Hauptvariante mit höchstens 1 Stufe Abstand und mindestens 2 Sternen
   ersatzMaxStufen: 1,
   ersatzMinSterne: 2,

@@ -5,7 +5,7 @@ import {
   alternativen, aufwaermenFuer, bildeBloecke, dosisProMuskel, erholungsfenster, erstelleEinheit, hauptvarianten, istErholt, kannTauschen, startfragen,
   startwerte, tausche, wochenziele, zirkelVorschlagen,
 } from './planung';
-import { absolviere, eingespielt, ort, setzePrognose, simuliereWoche, zeitpunkt, zustand } from './testhilfe';
+import { absolviere, eingespielt, nurVarianten, ort, setzePrognose, simuliereWoche, zeitpunkt, zustand } from './testhilfe';
 import { uebungVon } from './verlauf';
 import { MUSKELN, type AppZustand, type Block, type Einheit, type MuskelZustand, type Muskel } from './typen';
 
@@ -72,7 +72,8 @@ describe('Wochenziel und Prioritäten', () => {
   it('gespeicherte persönliche Grenze hat Vorrang', () => {
     const z = { ...zustand(), muskeln: [{ ...belastet('Brust', MO, 0), letzteBelastung: undefined, persoenlicheGrenze: 14 }] };
     // Zeitbudget begrenzt; Bauch und Waden zählen seit 01.11.2026 nicht in der Summe der Gewichte (6,6 statt 6,0).
-    expect(wochenziele(z, 1, 'zuhause', MO).Brust).toBe(7);
+    // Seit 03.12.2026 kürzere Pausen (Kombi 30 Sek.): 35 statt 28 Sätze je Einheit, Brust 8 statt 7.
+    expect(wochenziele(z, 1, 'zuhause', MO).Brust).toBe(8);
     expect(wochenziele(z, 5, 'zuhause', MO).Brust).toBe(14);
   });
 });
@@ -155,7 +156,9 @@ describe('Aufbau der Einheit', () => {
     };
     for (const e of einheiten) {
       expect(e.format).not.toBe('klassisch');
-      expect(e.bloecke.filter((b) => b.typ === 'einzeln').length).toBeLessThanOrEqual(1);
+      // Seit 03.12.2026 (bis zu 4 Übungen im Wechsel) kann eine Einheit Hip Thrust und Beincurls am Ende haben;
+      // beide nutzen die hinteren Oberschenkel und dürfen nicht in eine Runde, so bleiben sie einzeln.
+      expect(e.bloecke.filter((b) => b.typ === 'einzeln').length).toBeLessThanOrEqual(2);
       for (const b of e.bloecke.filter((x) => x.typ === 'supersatz')) {
         expect(b.positionen.length).toBeGreaterThanOrEqual(2);
         expect(b.positionen.length).toBeLessThanOrEqual(3);
@@ -272,10 +275,12 @@ describe('Hauptvarianten, Ersatz und Sperren', () => {
 
   it('A und B nach Musterstufe, Lasttyp und Equipment', () => {
     const z = voll();
+    // Seit 03.12.2026 bis zu 4 im Wechsel; die ersten zwei folgen der Rangfolge wie früher A und B.
     const vZug = hauptvarianten(z, 'vZug', z.orte[0]!, MO).map((k) => k.uebung.id);
-    expect(vZug).toEqual(['chinup', 'klimmzug_band']);
+    expect(vZug.slice(0, 2)).toEqual(['chinup', 'klimmzug_band']);
+    expect(vZug.length).toBeLessThanOrEqual(4);
     const hDruck = hauptvarianten({ ...z, muster: [{ muster: 'hDruck', stufe: 6, hauptvarianten: [] }] }, 'hDruck', z.orte[0]!, MO);
-    expect(hDruck.map((k) => k.uebung.lasttyp)).toEqual(['Last', 'Last']);
+    expect(hDruck.map((k) => k.uebung.lasttyp).slice(0, 2)).toEqual(['Last', 'Last']);
   });
 
   it('Favorit wird Hauptvariante', () => {
@@ -285,11 +290,11 @@ describe('Hauptvarianten, Ersatz und Sperren', () => {
 
   it('gespeicherte Hauptvarianten bleiben, solange sie am Ort möglich sind', () => {
     const z = { ...voll(), muster: [{ muster: 'hZug' as const, stufe: 5, hauptvarianten: ['tischrudern', 'band_rudern'] }] };
-    expect(hauptvarianten(z, 'hZug', z.orte[0]!, MO).map((k) => k.uebung.id)).toEqual(['tischrudern', 'band_rudern']);
+    expect(hauptvarianten(z, 'hZug', z.orte[0]!, MO).map((k) => k.uebung.id).slice(0, 2)).toEqual(['tischrudern', 'band_rudern']);
     // Unterwegs geht das Band-Rudern nicht: neu gewählt werden Tischrudern und (seit 09.11.2026) Tischrudern
     // mit erhöhten Füßen.
     const unterwegs = ort(['TISCH', 'ERH'], 'unterwegs');
-    expect(hauptvarianten(z, 'hZug', unterwegs, MO).map((k) => k.uebung.id)).toEqual(['tischrudern', 'tischrudern_fuesse_erhoeht']);
+    expect(hauptvarianten(z, 'hZug', unterwegs, MO).map((k) => k.uebung.id).slice(0, 2)).toEqual(['tischrudern', 'tischrudern_fuesse_erhoeht']);
   });
 
   it('vZug ohne Stange: Band-Latzug (selbst eine vZug-Variante), sonst Ersatz Tischrudern', () => {
@@ -303,7 +308,7 @@ describe('Hauptvarianten, Ersatz und Sperren', () => {
     // Ohne Kurzhanteln und Bänder ersetzt Chin-up das Bizeps-Muster; vZug nutzt hier andere Varianten.
     const z = {
       ...voll(['STANGE', 'TISCH', 'ERH'], { favoriten: ['chinup'] }),
-      muster: [{ muster: 'vZug' as const, stufe: 6, hauptvarianten: ['klimmzug', 'negative_klimmzuege'] }],
+      muster: [{ muster: 'vZug' as const, stufe: 6, hauptvarianten: ['klimmzug', 'negative_klimmzuege', 'archer_klimmzug', 'dead_hang'] }],
     };
     const positionen = plane(z).bloecke.flatMap((b) => b.positionen);
     expect(positionen.find((p) => p.uebungId === 'chinup')).toMatchObject({ istErsatz: true });
@@ -341,6 +346,7 @@ describe('Hauptvarianten, Ersatz und Sperren', () => {
   });
 });
 
+// Seit 03.12.2026 wechseln bis zu 4 Übungen je Muster; die Tests beschränken das Muster auf zwei Varianten.
 describe('A und B wechseln sich ab (Entscheidung 30.10.2026)', () => {
   const folge = (z0: AppZustand, ids3: string[]) => {
     let z = z0;
@@ -355,17 +361,18 @@ describe('A und B wechseln sich ab (Entscheidung 30.10.2026)', () => {
     return liste;
   };
 
-  it('gleicher Hauptmuskel: strikt im Wechsel, ohne Verlauf die leichtere Variante ohne Gewicht zuerst', () => {
-    const z = eingespielt({ ...zustand({ katalog: 'voll', orte: [ort(['STANGE', 'ERH'])] }),
-      muster: [{ muster: 'vZug', stufe: 6, hauptvarianten: ['klimmzug', 'chinup'] }] });
-    expect(folge(z, ['klimmzug', 'chinup'])).toEqual([['chinup'], ['klimmzug'], ['chinup']]);
+  // Wechselnde Auswahl: ohne Verlauf in der gespeicherten Reihenfolge (früher bei A und B die leichtere zuerst).
+  it('gleicher Hauptmuskel: strikt im Wechsel, ohne Verlauf in der gespeicherten Reihenfolge', () => {
+    const z = nurVarianten(eingespielt({ ...zustand({ katalog: 'voll', orte: [ort(['STANGE', 'ERH'])] }),
+      muster: [{ muster: 'vZug', stufe: 6, hauptvarianten: ['klimmzug', 'chinup'] }] }), 'vZug', ['klimmzug', 'chinup']);
+    expect(folge(z, ['klimmzug', 'chinup'])).toEqual([['klimmzug'], ['chinup'], ['klimmzug']]);
   });
 
-  it('ohne Verlauf kommt die Variante mit mehr Sternen zuerst', () => {
-    const z = eingespielt({ ...zustand({ katalog: 'voll', orte: [ort(['STANGE', 'ERH'])] }),
-      muster: [{ muster: 'vZug', stufe: 6, hauptvarianten: ['klimmzug', 'chinup'] }] });
-    z.einstellungen = [{ ...z.einstellungen[0]!, bewertungen: { klimmzug: 4 } }];
-    expect(folge(z, ['klimmzug', 'chinup'])[0]).toEqual(['klimmzug']);
+  it('ohne Verlauf kommt die Variante, die du gern machst, zuerst', () => {
+    const z = nurVarianten(eingespielt({ ...zustand({ katalog: 'voll', orte: [ort(['STANGE', 'ERH'])] }),
+      muster: [{ muster: 'vZug', stufe: 6, hauptvarianten: ['klimmzug', 'chinup'] }] }), 'vZug', ['klimmzug', 'chinup']);
+    z.einstellungen = [{ ...z.einstellungen[0]!, bewertungen: { chinup: 4 } }];
+    expect(folge(z, ['klimmzug', 'chinup'])[0]).toEqual(['chinup']);
   });
 
   it('verschiedene Hauptmuskeln: beide bleiben frei (Rumänisches Kreuzheben und Hip Thrust)', () => {

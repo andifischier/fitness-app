@@ -80,10 +80,14 @@ describe('Datum und Zahlen', () => {
 });
 
 describe('Übungsfeedback und Abschluss', () => {
-  it('erklärt die Buttons bei Halteübungen in Sekunden', () => {
-    expect(feedbackOptionen(false).map((o) => o.text)[1]).toBe('1 bis 3 Wiederholungen wären noch gegangen');
+  // Entscheidung 03.12.2026: Leichter, Passt, Steigern
+  it('erklärt die Buttons, bei Halteübungen in Sekunden', () => {
+    expect(feedbackOptionen(false).map((o) => [o.wert, o.titel])).toEqual([['schwer', 'Leichter'], ['passend', 'Passt'], ['leicht', 'Steigern']]);
+    expect(feedbackOptionen(false).map((o) => o.text)).toEqual([
+      'Nächstes Mal 2 Wiederholungen weniger, wenn nötig leichter.', 'Nächstes Mal genauso.', 'Nächstes Mal schwerer, sonst 2 Wiederholungen mehr.',
+    ]);
     expect(feedbackOptionen(true).map((o) => o.text)).toEqual([
-      'Mehr als 10 Sekunden wären noch gegangen', 'Bis 10 Sekunden wären noch gegangen', 'Ziel nicht geschafft oder Haltung brach ein',
+      'Nächstes Mal 5 Sek. weniger, wenn nötig leichter.', 'Nächstes Mal genauso.', 'Nächstes Mal schwerer, sonst 5 Sek. mehr.',
     ]);
   });
 
