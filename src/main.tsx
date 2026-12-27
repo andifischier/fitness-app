@@ -6,8 +6,10 @@ import { Absturz } from './ui/Absturz';
 import { speicherSchutz } from './daten/db';
 import { fuehreWochenabschluesseAus } from './daten/speichern';
 import { lokaleZeit } from './daten/zeit';
+import { SPRACHE } from './sprache';
 import './index.css';
 
+document.documentElement.lang = SPRACHE;
 void speicherSchutz();
 fuehreWochenabschluesseAus(lokaleZeit()).catch((fehler: unknown) => console.error(fehler));
 

@@ -11,8 +11,9 @@ import { Hinweis, Laedt, Seite } from '../../ui/bausteine';
 import { Icon } from '../../ui/Icon';
 import { equipmentText, MUSTER_NAMEN } from '../../ui/texte';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
+import { tr } from '../../sprache';
 
-const GEFALLEN_TEXT = { gern: 'Gern', selten: 'Selten', nie: 'Nie' } as const;
+const GEFALLEN_TEXT = { gern: tr('Gern', 'Often'), selten: tr('Selten', 'Rarely'), nie: tr('Nie', 'Never') } as const;
 const auswahlStil = 'min-h-touch w-full rounded-xl border border-rand bg-flaeche px-3 text-basis';
 
 export function UebungenSeite() {
@@ -36,43 +37,43 @@ export function UebungenSeite() {
   const zurueck = parameter.toString();
 
   return (
-    <Seite titel="Übungen">
+    <Seite titel={tr('Übungen', 'Exercises')}>
       <Link to="/uebungen/workouts" className="flex min-h-touch items-center gap-3 rounded-karte border border-rand bg-flaeche px-5 py-3">
         <span className="flex-1">
-          <span className="block text-gross font-semibold">Meine Workouts</span>
-          <span className="block text-hinweis text-gedaempft">Eigene Übungslisten und Zirkel anlegen und bearbeiten</span>
+          <span className="block text-gross font-semibold">{tr('Meine Workouts', 'My workouts')}</span>
+          <span className="block text-hinweis text-gedaempft">{tr('Eigene Übungslisten und Zirkel anlegen und bearbeiten', 'Create and edit your own exercise lists and circuits')}</span>
         </span>
         <span className="text-gedaempft"><Icon name="weiter" groesse={20} /></span>
       </Link>
       <label className="relative block">
-        <span className="sr-only">Übung suchen</span>
+        <span className="sr-only">{tr('Übung suchen', 'Search exercises')}</span>
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gedaempft"><Icon name="suche" groesse={20} /></span>
-        <input type="search" value={text} placeholder="Übung suchen" onChange={(e) => setze('suche', e.target.value)}
+        <input type="search" value={text} placeholder={tr('Übung suchen', 'Search exercises')} onChange={(e) => setze('suche', e.target.value)}
           className="min-h-touch w-full rounded-xl border border-rand bg-flaeche py-2 pl-10 pr-4 text-gross outline-none focus:border-akzent" />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label>
-          <span className="mb-1 block text-hinweis text-gedaempft">Muster</span>
+          <span className="mb-1 block text-hinweis text-gedaempft">{tr('Muster', 'Movement pattern')}</span>
           <select className={auswahlStil} value={muster} onChange={(e) => setze('muster', e.target.value)}>
-            <option value="">Alle Muster</option>
+            <option value="">{tr('Alle Muster', 'All patterns')}</option>
             {MUSTER_IDS.map((m) => <option key={m} value={m}>{MUSTER_NAMEN[m]}</option>)}
           </select>
         </label>
         <label>
-          <span className="mb-1 block text-hinweis text-gedaempft">Ort</span>
+          <span className="mb-1 block text-hinweis text-gedaempft">{tr('Ort', 'Location')}</span>
           <select className={auswahlStil} value={ort ? ortId : ''} onChange={(e) => setze('ort', e.target.value)}>
-            <option value="">Alle Orte</option>
+            <option value="">{tr('Alle Orte', 'All locations')}</option>
             {z.orte.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         </label>
       </div>
       <div className="flex items-center justify-between">
-        <Hinweis>{treffer.length === 1 ? '1 Übung' : `${treffer.length} Übungen`}</Hinweis>
+        <Hinweis>{treffer.length === 1 ? tr('1 Übung', '1 exercise') : tr(`${treffer.length} Übungen`, `${treffer.length} exercises`)}</Hinweis>
         <Link to="/uebungen/neu" className="flex min-h-touch items-center px-2 text-basis font-semibold text-akzent">
-          + Eigene Übung
+          {tr('+ Eigene Übung', '+ Custom exercise')}
         </Link>
       </div>
-      {treffer.length === 0 && <Hinweis>Keine Übung gefunden.</Hinweis>}
+      {treffer.length === 0 && <Hinweis>{tr('Keine Übung gefunden.', 'No exercise found.')}</Hinweis>}
       {nachMuster(treffer).map(([m, liste]) => (
         <section key={m}>
           <h2 className="mb-2 text-gross font-bold">{MUSTER_NAMEN[m]}</h2>
@@ -90,8 +91,8 @@ function UebungZeile({ z, u, zurueck }: { z: AppZustand; u: Uebung; zurueck: str
   const favorit = e.favoriten.includes(u.id);
   const ausgeschlossen = e.ausgeschlossen.includes(u.id);
   const gefallen = gefallenVon(e, u.id);
-  const merkmale = [u.herkunft === 'eigene' && 'Eigene', gefallen && GEFALLEN_TEXT[gefallen],
-    ausgeschlossen && 'Ausgeschlossen'].filter(Boolean).join(' · ');
+  const merkmale = [u.herkunft === 'eigene' && tr('Eigene', 'Custom'), gefallen && GEFALLEN_TEXT[gefallen],
+    ausgeschlossen && tr('Ausgeschlossen', 'Excluded')].filter(Boolean).join(' · ');
   const ziel = `/uebungen/${encodeURIComponent(u.id)}${zurueck ? `?zurueck=${encodeURIComponent(zurueck)}` : ''}`;
   return (
     <li className="flex items-center gap-2 border-b border-linie last:border-b-0">
@@ -101,7 +102,7 @@ function UebungZeile({ z, u, zurueck }: { z: AppZustand; u: Uebung; zurueck: str
           {equipmentText(u.equipment, alleUtensilien(z))}{merkmale && ` · ${merkmale}`}
         </span>
       </Link>
-      <button type="button" aria-pressed={favorit} aria-label={`${u.name} als Favorit`}
+      <button type="button" aria-pressed={favorit} aria-label={tr(`${u.name} als Favorit`, `${u.name} as favourite`)}
         onClick={() => void aendereEinstellungen((alt) => mitFavorit(alt, u.id, !favorit))}
         className={`flex size-touch shrink-0 items-center justify-center ${favorit ? 'text-akzent' : 'text-gedaempft'}`}>
         <Icon name="stern" groesse={22} gefuellt={favorit} />

@@ -12,6 +12,7 @@ import {
   ausgeruht, e1rm, einstellungenVon, feedbackVon, letzterSatz, fertigeEinheiten, leistungswert, sitzungen,
   uebungVon, wdhBei, wdhStufe, zielReserve,
 } from './verlauf';
+import { tr } from '../sprache';
 
 // Ein Schritt ist ein Satz (bzw. eine Zirkel-Station in einer Runde).
 export interface Schritt { block: number; position: number; satz: number }
@@ -154,7 +155,7 @@ export function satzVorgabe(z: AppZustand, einheit: Einheit, s: Schritt): SatzVo
   const werte = { last: satzLast(z, einheit, s), bandStufe: satzBand(einheit, s) };
   const basis = { inSek, ...werte, kalibrierung: false, langsam: p.langsam === true, zaehlen: false, gesenkt: false };
   if (p.istMaxTest) {
-    return { ...basis, zaehlen: true, art: 'maxTest', wert: 0, vorbelegung: 0, reserve: inSek ? 'Nur so lange, wie die Haltung sauber bleibt.' : 'Ohne Pause, nur saubere Wiederholungen.' };
+    return { ...basis, zaehlen: true, art: 'maxTest', wert: 0, vorbelegung: 0, reserve: inSek ? tr('Nur so lange, wie die Haltung sauber bleibt.', 'Only for as long as your form stays clean.') : tr('Ohne Pause, nur saubere Wiederholungen.', 'Without a break, clean reps only.') };
   }
   if (b.typ === 'zirkel') return { ...basis, art: 'station', wert: p.zielWdh, vorbelegung: p.zielWdh, reserve: '' };
   const kalibrierung = istKalibrierung(z, einheit, s);
@@ -162,9 +163,9 @@ export function satzVorgabe(z: AppZustand, einheit: Einheit, s: Schritt): SatzVo
   const frage = !kalibrierung && s.satz === p.saetze;
   const reserve = kalibrierung
     ? `${u && lastAnzeige(z, u) === 'vorschlag'
-      ? `Vorschlag aus deinem Testtag für etwa ${bereich!.von} Wiederholungen; passt es nicht, ändere es.`
-      : `Wähle ein Gewicht für etwa ${bereich!.von} Wiederholungen.`} Aufhören, wenn noch ${PROGRESSION.neueVarianteReserve} gingen.`
-    : `${reserveText(e.zielReserve, inSek)}${p.abwechslungFuer ? ` Abwechslung: Körpergewicht statt ${uebungVon(z, p.abwechslungFuer)?.name ?? 'Hanteln'}.` : ''}${erholung ? ' Erholungswoche: Ziel mit 1 Wiederholung mehr Reserve.' : ''}${p.vorbelastet ? ` Der Muskel hat heute schon gearbeitet, darum ist das Ziel ${p.vorbelastet}${inSek ? ' Sek.' : ''} niedriger.` : ''}`;
+      ? tr(`Vorschlag aus deinem Testtag für etwa ${bereich!.von} Wiederholungen; passt es nicht, ändere es.`, `Suggested from your test day for about ${bereich!.von} reps; change it if it doesn't fit.`)
+      : tr(`Wähle ein Gewicht für etwa ${bereich!.von} Wiederholungen.`, `Choose a weight for about ${bereich!.von} reps.`)}${tr(' Aufhören, wenn noch ', ' Stop when you could still do ')}${PROGRESSION.neueVarianteReserve}${tr(' gingen.', ' more.')}`
+    : `${reserveText(e.zielReserve, inSek)}${p.abwechslungFuer ? tr(` Abwechslung: Körpergewicht statt ${uebungVon(z, p.abwechslungFuer)?.name ?? 'Hanteln'}.`, ` Variety: bodyweight instead of ${uebungVon(z, p.abwechslungFuer)?.name ?? 'dumbbells'}.`) : ''}${erholung ? tr(' Erholungswoche: Ziel mit 1 Wiederholung mehr Reserve.', ' Recovery week: target with 1 more rep in reserve.') : ''}${p.vorbelastet ? tr(` Der Muskel hat heute schon gearbeitet, darum ist das Ziel ${p.vorbelastet}${inSek ? ' Sek.' : ''} niedriger.`, ` This muscle has already worked today, so the target is ${p.vorbelastet}${inSek ? ' sec' : ''} lower.`) : ''}`;
   const gesenkt = !kalibrierung && s.satz > 1 && p.zielFolgesaetze !== undefined && p.zielFolgesaetze < p.zielWdh;
   const wert = kalibrierung ? bereich!.von : gesenkt ? p.zielFolgesaetze! : p.zielWdh;
   // Nach dem Kalibrierungssatz gilt das neu berechnete Ziel, nicht das Geschaffte.
@@ -175,8 +176,8 @@ export function satzVorgabe(z: AppZustand, einheit: Einheit, s: Schritt): SatzVo
 
 function reserveText(zielReserve: '1-3' | '2-3', inSek: boolean): string {
   const h = PLAYER.reserveHaltenSek;
-  if (inSek) return `Aufhören, wenn noch ${h.von} bis ${h.bis} Sekunden gingen.`;
-  return `Aufhören, wenn noch ${zielReserve === '2-3' ? '2 bis 3' : '1 bis 3'} Wiederholungen gingen.`;
+  if (inSek) return tr(`Aufhören, wenn noch ${h.von} bis ${h.bis} Sekunden gingen.`, `Stop when you could still hold for ${h.von} to ${h.bis} seconds.`);
+  return tr(`Aufhören, wenn noch ${zielReserve === '2-3' ? '2 bis 3' : '1 bis 3'} Wiederholungen gingen.`, `Stop when you could still do ${zielReserve === '2-3' ? '2 to 3' : '1 to 3'} reps.`);
 }
 
 // Last und Ziel der restlichen Sätze nach dem Kalibrierungssatz: schwerste Last am Ort, bei der die

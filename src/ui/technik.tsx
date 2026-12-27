@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { videoIdVon, videoLinkVon, type TechnikInhalt } from '../logik/einstellungen';
 import type { Einstellungen } from '../logik/typen';
 import { Icon } from './Icon';
+import { tr } from '../sprache';
 
 export function Technik({ e, u, offen: start = false }: { e: Einstellungen; u: TechnikInhalt; offen?: boolean }) {
   const [offen, setOffen] = useState(start);
@@ -13,7 +14,7 @@ export function Technik({ e, u, offen: start = false }: { e: Einstellungen; u: T
   const link = (
     <a href={videoLinkVon(e, u)} target="_blank" rel="noreferrer"
       className="flex min-h-touch items-center gap-2 text-basis font-semibold text-akzent">
-      <Icon name="video" groesse={22} /> Auf YouTube öffnen
+      <Icon name="video" groesse={22} /> {tr('Auf YouTube öffnen', 'Open on YouTube')}
     </a>
   );
   return (
@@ -21,7 +22,7 @@ export function Technik({ e, u, offen: start = false }: { e: Einstellungen; u: T
       {!start && (
         <button type="button" aria-expanded={offen} onClick={() => setOffen(!offen)}
           className="flex min-h-touch items-center gap-2 text-gross font-semibold text-akzent">
-          <Icon name="video" groesse={22} /> So geht's
+          <Icon name="video" groesse={22} /> {tr("So geht's", 'How to do it')}
         </button>
       )}
       {offen && (
@@ -41,7 +42,7 @@ export function Technik({ e, u, offen: start = false }: { e: Einstellungen; u: T
           ) : (
             <button type="button" onClick={() => setVideo(true)}
               className="flex min-h-touch items-center gap-2 text-left text-basis font-semibold text-akzent">
-              <Icon name="video" groesse={22} /> Video hier abspielen (braucht Internet)
+              <Icon name="video" groesse={22} /> {tr('Video hier abspielen (braucht Internet)', 'Play video here (needs internet)')}
             </button>
           ))}
           {link}

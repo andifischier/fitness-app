@@ -638,3 +638,12 @@
   Datenbank-Version 5 stellt gespeicherte Pausen um, die noch auf dem alten Standard stehen; selbst geänderte
   bleiben. Zeitbudget je 40 Min.: Kombi 35 statt 28 Sätze, klassisch 20 statt 17. Tests und Spezifikation angepasst.
 - **Warum:** Wunsch des Nutzers.
+
+## 27.12.2026: App auch auf Englisch
+- **Was:** Sprache Deutsch oder English, wählbar in den Einstellungen und im ersten Schritt des Onboardings
+  (Start auf Deutsch). Übersetzt sind alle Seiten, Hinweise und Meldungen sowie die Anleitungen aller 184 Übungen,
+  Utensilien, Zirkel und das Aufwärmen (`docs/katalog_en.json`). Zahlen, Datum und kg bleiben wie bisher.
+  Trainingslogik und gespeicherte Daten sind unverändert. Neue Tests in `src/sprache.test.ts`.
+- **Nebenbei behoben:** Nach einer Halteübung im Aufwärmen stand „So geht's“ doppelt auf dem Bildschirm. Die
+  Chips der Trainingstage sind jetzt mittig beschriftet (die englischen Kürzel waren abgeschnitten).
+- **Warum:** Wunsch des Nutzers.

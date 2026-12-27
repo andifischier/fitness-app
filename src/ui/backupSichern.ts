@@ -4,6 +4,7 @@
 import { backupDateiname, exportiere, merkeBackup } from '../daten/backup';
 import { db } from '../daten/db';
 import { lokaleZeit } from '../daten/zeit';
+import { tr } from '../sprache';
 
 export type Sicherung = 'geteilt' | 'gespeichert' | 'abgebrochen';
 
@@ -36,7 +37,7 @@ export async function sichereBackup(art: 'teilen' | 'speichern'): Promise<Sicher
   const blob = await exportiere(jetzt, db, false);
   if (art === 'teilen' && kannTeilen()) {
     try {
-      await navigator.share({ files: [teilbar(blob, jetzt)], title: 'Fitness-Backup' });
+      await navigator.share({ files: [teilbar(blob, jetzt)], title: tr('Fitness-Backup', 'Fitness backup') });
       await merkeBackup(jetzt);
       return 'geteilt';
     } catch (fehler) {

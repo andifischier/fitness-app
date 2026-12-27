@@ -12,9 +12,10 @@ import {
   Auswahl, Chip, Fehler, Hinweis, Karte, Knopf, Laedt, Mehrfachauswahl, Schalter, Seite, Stepper, Textfeld, Zahlenfeld,
 } from '../../ui/bausteine';
 import { Icon } from '../../ui/Icon';
-import { LASTTYP_NAMEN, MUSKEL_NAMEN, MUSTER_NAMEN, utensilName } from '../../ui/texte';
+import { einheitWort, LASTTYP_NAMEN, MUSKEL_NAMEN, MUSTER_NAMEN, utensilName } from '../../ui/texte';
 import { useZustand } from '../../ui/useZustand';
 import { nachMuster, suche } from '../../ui/blaetter';
+import { tr } from '../../sprache';
 
 // Schritt 1: Vorlage wählen
 export function VorlageSeite() {
@@ -22,9 +23,9 @@ export function VorlageSeite() {
   const [text, setText] = useState('');
   if (!z) return <Laedt />;
   return (
-    <Seite titel="Eigene Übung" zurueck="/uebungen">
-      <Hinweis>Wähle eine ähnliche Übung als Vorlage. Alle Angaben werden übernommen und lassen sich ändern.</Hinweis>
-      <Textfeld typ="search" label="Vorlage suchen" wert={text} onChange={setText} platzhalter="z. B. Rows" />
+    <Seite titel={tr('Eigene Übung', 'Custom exercise')} zurueck="/uebungen">
+      <Hinweis>{tr('Wähle eine ähnliche Übung als Vorlage. Alle Angaben werden übernommen und lassen sich ändern.', 'Choose a similar exercise as a template. All details are copied and can be changed.')}</Hinweis>
+      <Textfeld typ="search" label={tr('Vorlage suchen', 'Search templates')} wert={text} onChange={setText} platzhalter={tr('z. B. Rows', 'e.g. Rows')} />
       {nachMuster(suche(alleUebungen(z), text)).map(([m, liste]) => (
         <section key={m}>
           <h2 className="mb-2 text-gross font-bold">{MUSTER_NAMEN[m]}</h2>
@@ -49,10 +50,10 @@ export function NeueUebungSeite() {
   const { vorlageId = '' } = useParams();
   if (!z) return <Laedt />;
   const vorlage = uebungVon(z, vorlageId);
-  if (!vorlage) return <Seite titel="Neue Übung" zurueck="/uebungen/neu"><Hinweis>Die Vorlage gibt es nicht.</Hinweis></Seite>;
+  if (!vorlage) return <Seite titel={tr('Neue Übung', 'New exercise')} zurueck="/uebungen/neu"><Hinweis>{tr('Die Vorlage gibt es nicht.', "This template doesn't exist.")}</Hinweis></Seite>;
   return (
-    <Formular z={z} start={entwurfAusVorlage(vorlage)} titel="Neue Übung" zurueck="/uebungen/neu"
-      hinweis={`Vorlage: ${vorlage.name}`} gesperrt={false} />
+    <Formular z={z} start={entwurfAusVorlage(vorlage)} titel={tr('Neue Übung', 'New exercise')} zurueck="/uebungen/neu"
+      hinweis={tr(`Vorlage: ${vorlage.name}`, `Template: ${vorlage.name}`)} gesperrt={false} />
   );
 }
 
@@ -61,9 +62,9 @@ export function BearbeitenSeite() {
   const { id = '' } = useParams();
   if (!z) return <Laedt />;
   const u = z.eigeneUebungen.find((x) => x.id === id);
-  if (!u) return <Seite titel="Übung bearbeiten" zurueck="/uebungen"><Hinweis>Nur eigene Übungen lassen sich bearbeiten.</Hinweis></Seite>;
+  if (!u) return <Seite titel={tr('Übung bearbeiten', 'Edit exercise')} zurueck="/uebungen"><Hinweis>{tr('Nur eigene Übungen lassen sich bearbeiten.', 'Only custom exercises can be edited.')}</Hinweis></Seite>;
   return (
-    <Formular z={z} start={u} titel="Übung bearbeiten" zurueck={`/uebungen/${encodeURIComponent(u.id)}`}
+    <Formular z={z} start={u} titel={tr('Übung bearbeiten', 'Edit exercise')} zurueck={`/uebungen/${encodeURIComponent(u.id)}`}
       gesperrt={uebungGenutzt(z, u.id)} />
   );
 }
@@ -95,68 +96,68 @@ function Formular({ z, start, titel, zurueck, hinweis, gesperrt }: {
       {hinweis && <Hinweis>{hinweis}</Hinweis>}
       <Karte>
         <div className="flex flex-col gap-4">
-          <Textfeld label="Name" wert={u.name} platzhalter="z. B. Hammercurls" onChange={(name) => aendere({ name })} />
+          <Textfeld label="Name" wert={u.name} platzhalter={tr('z. B. Hammercurls', 'e.g. Hammer Curls')} onChange={(name) => aendere({ name })} />
           <label className="block">
-            <span className="mb-1 block text-hinweis text-gedaempft">Muster</span>
+            <span className="mb-1 block text-hinweis text-gedaempft">{tr('Muster', 'Movement pattern')}</span>
             <select value={u.muster} disabled={gesperrt} onChange={(e) => aendere({ muster: e.target.value as Uebung['muster'] })}
               className="min-h-touch w-full rounded-xl border border-rand bg-flaeche px-3 text-gross disabled:text-gedaempft">
               {MUSTER_IDS.map((m) => <option key={m} value={m}>{MUSTER_NAMEN[m]}</option>)}
             </select>
           </label>
-          {gesperrt && <Hinweis>Du hast mit dieser Übung schon trainiert. Muster und Belastung bleiben deshalb gleich.</Hinweis>}
+          {gesperrt && <Hinweis>{tr('Du hast mit dieser Übung schon trainiert. Muster und Belastung bleiben deshalb gleich.', 'You have already trained with this exercise, so movement pattern and load stay the same.')}</Hinweis>}
         </div>
       </Karte>
 
-      <Karte titel="Muskeln" hinweis="Hauptmuskeln zählen voll, mitbeteiligte halb.">
+      <Karte titel={tr('Muskeln', 'Muscles')} hinweis={tr('Hauptmuskeln zählen voll, mitbeteiligte halb.', 'Main muscles count fully, others involved count half.')}>
         <div className="flex flex-col gap-4">
           <div>
-            <p className="mb-2 text-basis font-semibold">Hauptmuskeln</p>
+            <p className="mb-2 text-basis font-semibold">{tr('Hauptmuskeln', 'Main muscles')}</p>
             <Mehrfachauswahl werte={u.primaer} onChange={(primaer) => aendere({ primaer })}
               optionen={MUSKELN.map((m) => ({ wert: m, text: MUSKEL_NAMEN[m] }))} />
           </div>
           <div>
-            <p className="mb-2 text-basis font-semibold">Mitbeteiligt</p>
+            <p className="mb-2 text-basis font-semibold">{tr('Mitbeteiligt', 'Also involved')}</p>
             <Mehrfachauswahl werte={n.sekundaer} onChange={(sekundaer) => aendere({ sekundaer })}
               optionen={MUSKELN.filter((m) => !u.primaer.includes(m)).map((m) => ({ wert: m, text: MUSKEL_NAMEN[m] }))} />
           </div>
         </div>
       </Karte>
 
-      <Karte titel="Schwierigkeit" hinweis="Stufe innerhalb des Musters, 1 = leicht, 10 = schwer. Bestimmt die Reihenfolge beim Wechsel zur nächsten Übung.">
-        <Stepper label="Schwierigkeit" wert={u.stufe} min={1} max={10} onChange={(stufe) => aendere({ stufe })} />
+      <Karte titel={tr('Schwierigkeit', 'Difficulty')} hinweis={tr('Stufe innerhalb des Musters, 1 = leicht, 10 = schwer. Bestimmt die Reihenfolge beim Wechsel zur nächsten Übung.', 'Level within the movement pattern, 1 = easy, 10 = hard. Sets the order when moving on to the next exercise.')}>
+        <Stepper label={tr('Schwierigkeit', 'Difficulty')} wert={u.stufe} min={1} max={10} onChange={(stufe) => aendere({ stufe })} />
       </Karte>
 
       <EquipmentAuswahl z={z} gruppen={u.equipment} onChange={(equipment) => aendere({ equipment })} />
 
-      <Karte titel="Belastung">
+      <Karte titel={tr('Belastung', 'Load')}>
         <div className="flex flex-col gap-4">
           {gesperrt
             ? <p className="text-basis">{LASTTYP_NAMEN[u.lasttyp]}</p>
             : <Auswahl spalten={2} optionen={LASTTYPEN} wert={u.lasttyp} onChange={(lasttyp) => aendere({ lasttyp })} />}
           <div className="grid grid-cols-2 gap-3">
-            <Zahlenfeld label={`Bereich von (${n.bereich.einheit})`} start={String(start.bereich.von)}
+            <Zahlenfeld label={tr(`Bereich von (${einheitWort(n.bereich.einheit)})`, `Range from (${einheitWort(n.bereich.einheit)})`)} start={String(start.bereich.von)}
               onText={(t) => aendere({ bereich: { ...u.bereich, von: leseZahl(t) ?? Number.NaN } })} />
-            <Zahlenfeld label={`bis (${n.bereich.einheit})`} start={String(start.bereich.bis)}
+            <Zahlenfeld label={tr(`bis (${einheitWort(n.bereich.einheit)})`, `to (${einheitWort(n.bereich.einheit)})`)} start={String(start.bereich.bis)}
               onText={(t) => aendere({ bereich: { ...u.bereich, bis: leseZahl(t) ?? Number.NaN } })} />
           </div>
           {u.lasttyp === 'Band' && (
-            <Schalter titel="Band unterstützt" hinweis="Fortschritt ist das nächstleichtere Band, z. B. Band-Assisted Pullups."
+            <Schalter titel={tr('Band unterstützt', 'Band-assisted')} hinweis={tr('Fortschritt ist das nächstleichtere Band, z. B. Band-Assisted Pullups.', 'Progress means the next lighter band, e.g. Band-Assisted Pullups.')}
               an={u.unterstuetzend} onChange={(unterstuetzend) => aendere({ unterstuetzend })} />
           )}
           {u.lasttyp === 'Last' && mitHantel && (
             <div>
-              <p className="mb-2 text-basis font-semibold">Hanteln</p>
+              <p className="mb-2 text-basis font-semibold">{tr('Hanteln', 'Weights')}</p>
               <Auswahl spalten={2} wert={n.anzahlGewichte ?? 2} onChange={(anzahlGewichte) => aendere({ anzahlGewichte })}
-                optionen={[{ wert: 1 as const, text: 'Eine' }, { wert: 2 as const, text: 'Zwei (je Hand)' }]} />
+                optionen={[{ wert: 1 as const, text: tr('Eine', 'One') }, { wert: 2 as const, text: tr('Zwei (je Hand)', 'Two (one per hand)') }]} />
             </div>
           )}
-          <Schalter titel="Für Zirkel geeignet" hinweis="Kann als Station in Zirkel-Workouts vorkommen."
+          <Schalter titel={tr('Für Zirkel geeignet', 'Suitable for circuits')} hinweis={tr('Kann als Station in Zirkel-Workouts vorkommen.', 'Can appear as a station in circuit workouts.')}
             an={u.zirkelGeeignet} onChange={(zirkelGeeignet) => aendere({ zirkelGeeignet })} />
         </div>
       </Karte>
 
       {versuch && <Fehler meldungen={fehler} />}
-      <Knopf onClick={() => void speichern()}>Speichern</Knopf>
+      <Knopf onClick={() => void speichern()}>{tr('Speichern', 'Save')}</Knopf>
     </Seite>
   );
 }
@@ -167,13 +168,13 @@ function EquipmentAuswahl({ z, gruppen, onChange }: { z: AppZustand; gruppen: st
   const setzeGruppe = (i: number, g: string[]) => onChange(gruppen.map((x, j) => (j === i ? g : x)));
   return (
     <Karte titel="Equipment"
-      hinweis={gruppen.length === 0 ? 'Kein Equipment nötig.' : 'Jede Zeile wird gebraucht; innerhalb einer Zeile reicht eines der markierten Utensilien.'}>
+      hinweis={gruppen.length === 0 ? tr('Kein Equipment nötig.', 'No equipment needed.') : tr('Jede Zeile wird gebraucht; innerhalb einer Zeile reicht eines der markierten Utensilien.', 'Every row is required; within a row, one of the selected items is enough.')}>
       <div className="flex flex-col gap-4">
         {gruppen.map((g, i) => (
           <div key={i} className="rounded-xl border border-linie p-3">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-basis font-semibold">{i === 0 ? 'Braucht' : 'Und außerdem'}</p>
-              <button type="button" aria-label="Zeile entfernen" onClick={() => onChange(gruppen.filter((_, j) => j !== i))}
+              <p className="text-basis font-semibold">{i === 0 ? tr('Braucht', 'Needs') : tr('Und außerdem', 'And also')}</p>
+              <button type="button" aria-label={tr('Zeile entfernen', 'Remove row')} onClick={() => onChange(gruppen.filter((_, j) => j !== i))}
                 className="flex size-touch items-center justify-center text-gedaempft">
                 <Icon name="kreuz" groesse={20} />
               </button>
@@ -188,7 +189,7 @@ function EquipmentAuswahl({ z, gruppen, onChange }: { z: AppZustand; gruppen: st
             </div>
           </div>
         ))}
-        <Knopf art="schlicht" onClick={() => onChange([...gruppen, []])}>+ Utensil verlangen</Knopf>
+        <Knopf art="schlicht" onClick={() => onChange([...gruppen, []])}>{tr('+ Utensil verlangen', '+ Require item')}</Knopf>
       </div>
     </Karte>
   );

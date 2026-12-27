@@ -17,9 +17,9 @@ Gebaut wird eine persönliche Trainings-App als Web-App (PWA), die einen adaptiv
 | Nutzer | Nur eine Person, kein Login, kein Store-Release |
 | Plattform | PWA, auf dem Handy installierbar, offline nutzbar |
 | Daten | Nur lokal auf dem Gerät, Backup als Export/Import-Datei; wöchentlicher Vorschlag mit Sichern in Drive per Teilen-Menü (Entscheidung 21.10.2026) |
-| Übungsnamen | Englisch, wie von Freeletics gewohnt („Pushups“, „Pullups“, „Squats“); Hantelübungen mit der üblichen englischen Gym-Bezeichnung. Gilt auch für das Aufwärmen. Anleitungen, Hinweise und Bedienung bleiben deutsch. Maßgeblich ist der Name im Katalog; nennt die Spezifikation eine Übung deutsch, ist dieselbe Katalogübung gemeint (Entscheidung 29.10.2026) |
+| Übungsnamen | Englisch, wie von Freeletics gewohnt („Pushups“, „Pullups“, „Squats“); Hantelübungen mit der üblichen englischen Gym-Bezeichnung. Gilt auch für das Aufwärmen. Anleitungen, Hinweise und Bedienung folgen der gewählten Sprache (Zeile „Sprache“). Maßgeblich ist der Name im Katalog; nennt die Spezifikation eine Übung deutsch, ist dieselbe Katalogübung gemeint (Entscheidung 29.10.2026) |
 | Übungsvideos | Keine eigenen Videos, pro Übung eine Kurzanleitung und ein fest eingebettetes YouTube-Video (alle Katalogübungen, Entscheidung 21.10.2026) |
-| Sprache | Deutsch |
+| Sprache | Deutsch (Standard) oder Englisch, wählbar im ersten Schritt des Onboardings und in den Einstellungen; gilt für die ganze App inklusive aller Anleitungen. Zahlen, Datum und kg bleiben in beiden Sprachen in deutscher Schreibweise (Entscheidung 27.12.2026) |
 | Einheiten | kg |
 
 **Nicht im Scope:** Ernährung, Social Features, Wearable-Anbindung, Cloud-Sync, Bezahlfunktionen.
@@ -60,7 +60,7 @@ Das Onboarding erfasst Ziele, Rahmenbedingungen und Equipment und endet mit eine
 
 **Ablauf Onboarding**
 
-1. Ziele und Level wählen.
+1. Sprache (oben, Entscheidung 27.12.2026), Ziele und Level wählen.
 2. Übliche Einheiten pro Woche, Standarddauer und Muskelprioritäten festlegen.
 3. Ersten Ort anlegen und Equipment aus dem Katalog abhaken.
 4. Optional Einschränkungen setzen; Favoriten und Ausschlüsse setzt der Nutzer jederzeit im Tab Übungen (das Onboarding zeigt dazu nur einen Hinweis; Entscheidung 20.10.2026).
@@ -655,9 +655,9 @@ Navigation unten mit 4 Tabs: Heute, Fortschritt (mit Unterreiter Verlauf), Übun
 | Abschluss | Dauer, Sätze, Rekorde, Leichter / Passt / Steigern für Übungen ohne Wunsch, Gern / Selten / Nie (gezielt), Notiz, optional Abkühlen, ein „Speichern“ (seit 03.12.2026 ohne Gesamtanstrengung) | Zirkel: Zeit und Bestzeit-Vergleich |
 | Fortschritt | Karte „Sätze pro Muskel“ (Entscheidung 21.10.2026: „Diese Woche“ und „Sätze pro Woche“ zusammengelegt; seit 23.11.2026 die Beinmuskeln als eine Zeile „Beine“ mit dem Schnitt je Beinmuskel, ebenso „Beine“ bei der Muskelwahl vor dem Start): je Muskel diese Woche erledigt von Ziel als Balken, darunter die letzten 6 Wochen als kleine Säulen (erst ab der zweiten Woche), alle am Ziel gemessen, mit Hinweis „zählt als Entlastung“ bei abgeschlossenen Wochen unter 60 % des üblichen Volumens oder Erholungswochen; Max-Test-Verlauf pro Muster (Chips für alle getesteten Muster inklusive Plank in Sekunden); eigene Karte Zirkel-Bestzeiten (Zirkel, Ort, Bestzeit, Datum; eine Zeile je Übungsauswahl, abweichende Übungen werden genannt, Entscheidung 21.10.2026); Unterreiter Verlauf mit allen Einheiten. Tipp auf eine Einheit zeigt Datum, Ort, Dauer, alle Übungen mit Sätzen, Last, Feedback, Gesamtanstrengung und Notiz; darunter „Einheit löschen“ mit Rückfrage (nicht beim Testtag, Entscheidung 29.10.2026): Die Einheit verschwindet aus Verlauf, Woche, Sätzen pro Muskel, Max-Tests und Zirkel-Bestzeiten; die Erholung zählt ab der letzten übrigen Einheit. Ziel, Gewicht bzw. Band und Variante jeder Übung gehen auf den Stand vor der Einheit zurück, sofern die Übung (bzw. bei der Variante das Muster) danach nicht wieder trainiert wurde. | Leer: „Nach deiner ersten Einheit siehst du hier deinen Fortschritt.“ |
 | Übungen | Oben „Meine Workouts“ (Liste, „Neues Workout“, Editor; siehe „Eigene Workouts“), Suche, Filter nach Muster und Ort, Favorit/Ausschluss, Gern / Selten / Nie (seit 03.12.2026 statt Sterne 1 bis 5), eigene Übung anlegen (ähnliche Übung als Vorlage, alle Angaben vorausgefüllt und änderbar; Kurzanleitung und festes Video der Vorlage werden nicht übernommen), Detail mit „So geht's“ (Kurzanleitung, Video), „Dein Verlauf“ (letzte 5 Einheiten mit Datum, Gewicht und Wiederholungen je Satz, darunter das nächste Ziel; nur mit Training, Entscheidung 21.10.2026), eigener Video-Link (ein YouTube-Link wird in der App abgespielt) | Eigene Übung lässt sich nur löschen, solange sie nie trainiert wurde (Entscheidung 20.10.2026) |
-| Einstellungen | Orte und Equipment (Mockup 9, Regeln siehe Orte), Profil, Prioritäten, Dauer, Zirkel-Anteil, Pausen, Einschränkungen, Backup (Export/Import); ganz unten Karte „Von vorn beginnen“ mit „App zurücksetzen“: zuerst Backup anbieten (In Drive sichern, Auf dem Handy speichern, Ohne Backup weiter), dann „Wirklich alle Daten löschen?“ mit „Alles löschen“; löscht alle Daten in einem Schritt und startet das Onboarding (Entscheidungen 21.10.2026) | Ort ohne Pflichtangaben lässt sich nicht speichern · Ort lässt sich nur löschen, solange dort nie trainiert wurde (Entscheidung 20.10.2026) |
+| Einstellungen | Orte und Equipment (Mockup 9, Regeln siehe Orte), Profil, Prioritäten, Dauer, Zirkel-Anteil, Pausen, Einschränkungen, Backup (Export/Import); Karte „Sprache / Language“ mit Deutsch und English (ein Wechsel lädt die App neu, alle Daten bleiben, Entscheidung 27.12.2026); ganz unten Karte „Von vorn beginnen“ mit „App zurücksetzen“: zuerst Backup anbieten (In Drive sichern, Auf dem Handy speichern, Ohne Backup weiter), dann „Wirklich alle Daten löschen?“ mit „Alles löschen“; löscht alle Daten in einem Schritt und startet das Onboarding (Entscheidungen 21.10.2026) | Ort ohne Pflichtangaben lässt sich nicht speichern · Ort lässt sich nur löschen, solange dort nie trainiert wurde (Entscheidung 20.10.2026) |
 
-Texte sind auf Deutsch, Du-Form, kurz. Zahlen mit deutschem Dezimalkomma (2,5 kg).
+Texte gibt es auf Deutsch (Du-Form, Standard) und Englisch, jeweils kurz (Entscheidung 27.12.2026). Die in dieser Spezifikation genannten deutschen Texte sind maßgeblich, die englischen sind ihre Übersetzung. Zahlen in beiden Sprachen mit deutschem Dezimalkomma (2,5 kg), Datum als 20.10.2026. Selbst eingegebene Texte (Orte, Notizen, eigene Übungen und Workouts) werden nicht übersetzt.
 
 ### Einschränkungen
 

@@ -18,6 +18,7 @@ import { abText, datumLang, einheitName, einheitenText, muskelgruppenText, tagTe
 import { kannTeilen, sichereBackup } from '../ui/backupSichern';
 import { UebungsListe } from '../ui/uebungsliste';
 import { einstellungenAus, useZustand } from '../ui/useZustand';
+import { tr } from '../sprache';
 
 export function HeuteSeite() {
   const z = useZustand();
@@ -26,8 +27,8 @@ export function HeuteSeite() {
   return (
     <main className="mx-auto max-w-xl px-seite pt-8 pb-10">
       <p className="pt-4 text-basis text-gedaempft">{datumLang(jetzt)}</p>
-      <h1 className="text-titel font-extrabold">Heute</h1>
-      {!z ? <p className="mt-6 text-gedaempft">Lädt …</p> : z.orte.length === 0 ? <OhneOrt /> : <Inhalt z={z} jetzt={jetzt} />}
+      <h1 className="text-titel font-extrabold">{tr('Heute', 'Today')}</h1>
+      {!z ? <p className="mt-6 text-gedaempft">{tr('Lädt …', 'Loading …')}</p> : z.orte.length === 0 ? <OhneOrt /> : <Inhalt z={z} jetzt={jetzt} />}
     </main>
   );
 }
@@ -35,7 +36,7 @@ export function HeuteSeite() {
 function OhneOrt() {
   return (
     <p className="mt-6 text-basis">
-      Lege zuerst einen Ort mit deinem Equipment an: <Link to="/einstellungen/orte" className="font-semibold text-akzent underline">Orte</Link>
+      {tr('Lege zuerst einen Ort mit deinem Equipment an:', 'First add a location with your equipment:')} <Link to="/einstellungen/orte" className="font-semibold text-akzent underline">{tr('Orte', 'Locations')}</Link>
     </p>
   );
 }
@@ -83,14 +84,14 @@ function Inhalt({ z, jetzt }: { z: AppZustand; jetzt: string }) {
     <div className="mt-6 flex flex-col gap-5">
       {erholungswoche && (
         <p className="rounded-karte bg-akzent-hell px-5 py-3 text-basis font-semibold text-akzent">
-          Erholungswoche: halbes Volumen, Gewichte bleiben gleich.
+          {tr('Erholungswoche: halbes Volumen, Gewichte bleiben gleich.', 'Recovery week: half the volume, weights stay the same.')}
         </p>
       )}
 
       <section className="rounded-karte border border-rand bg-flaeche p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-basis text-gedaempft">
-            {fertig || frei ? 'Dein Training heute' : aktuell?.status === 'laufend' ? 'Unterbrochene Einheit' : aktuell ? 'Erstellte Einheit' : 'Nächste Einheit'}
+            {fertig || frei ? tr('Dein Training heute', 'Your training today') : aktuell?.status === 'laufend' ? tr('Unterbrochene Einheit', 'Paused session') : aktuell ? tr('Erstellte Einheit', 'Created session') : tr('Nächste Einheit', 'Next session')}
           </p>
           {ort && <span className="rounded-full bg-akzent-hell px-3 py-1 text-basis font-semibold text-akzent">{ort.name}</span>}
         </div>
@@ -101,55 +102,55 @@ function Inhalt({ z, jetzt }: { z: AppZustand; jetzt: string }) {
                 <Icon name="haken" groesse={20} />
               </span>
               <div>
-                <h2 className="text-titel font-extrabold">Heute erledigt</h2>
+                <h2 className="text-titel font-extrabold">{tr('Heute erledigt', 'Done for today')}</h2>
                 <p className="mt-1 text-gross text-gedaempft">
-                  {[einheitName(z, fertig.einheit), fertig.dauerMin > 0 ? `${fertig.dauerMin} Min` : '', `${fertig.saetze} Sätze`].filter(Boolean).join(' · ')}
+                  {[einheitName(z, fertig.einheit), fertig.dauerMin > 0 ? tr(`${fertig.dauerMin} Min`, `${fertig.dauerMin} min`) : '', tr(`${fertig.saetze} Sätze`, `${fertig.saetze} sets`)].filter(Boolean).join(' · ')}
                 </p>
-                {naechster && <p className="mt-1 text-basis">Nächstes Training: {tagText(naechster.datum, naechster.tag)}</p>}
+                {naechster && <p className="mt-1 text-basis">{tr('Nächstes Training:', 'Next workout:')} {tagText(naechster.datum, naechster.tag)}</p>}
               </div>
             </div>
-            <Knopf art="schlicht" onClick={() => setNochmal(true)}>Trotzdem trainieren</Knopf>
+            <Knopf art="schlicht" onClick={() => setNochmal(true)}>{tr('Trotzdem trainieren', 'Train anyway')}</Knopf>
           </>
         ) : frei ? (
           <>
-            <Titel titel="Heute frei"
-              text={naechster ? `Nächstes Training: ${tagText(naechster.datum, naechster.tag)}` : 'Diese Woche ist kein Training mehr geplant.'} />
-            <Knopf art="schlicht" onClick={() => setNochmal(true)}>Trotzdem trainieren</Knopf>
+            <Titel titel={tr('Heute frei', 'Rest day')}
+              text={naechster ? tr(`Nächstes Training: ${tagText(naechster.datum, naechster.tag)}`, `Next workout: ${tagText(naechster.datum, naechster.tag)}`) : tr('Diese Woche ist kein Training mehr geplant.', 'No more training planned this week.')} />
+            <Knopf art="schlicht" onClick={() => setNochmal(true)}>{tr('Trotzdem trainieren', 'Train anyway')}</Knopf>
           </>
         ) : aktuell?.status === 'laufend' ? (
           <>
-            <Titel titel={einheitName(z, aktuell)} text={`ca. ${aktuell.geschaetzteDauerMin} Min · ${gruppen(z, aktuell)}`} />
-            <Knopf onClick={() => navigate(`/training/${aktuell.id}`)}>Fortsetzen</Knopf>
+            <Titel titel={einheitName(z, aktuell)} text={tr(`ca. ${aktuell.geschaetzteDauerMin} Min · ${gruppen(z, aktuell)}`, `approx. ${aktuell.geschaetzteDauerMin} min · ${gruppen(z, aktuell)}`)} />
+            <Knopf onClick={() => navigate(`/training/${aktuell.id}`)}>{tr('Fortsetzen', 'Resume')}</Knopf>
           </>
         ) : aktuell ? (
           <>
-            <Titel titel={einheitName(z, aktuell)} text={`ca. ${aktuell.geschaetzteDauerMin} Min · ${gruppen(z, aktuell)}`} />
+            <Titel titel={einheitName(z, aktuell)} text={tr(`ca. ${aktuell.geschaetzteDauerMin} Min · ${gruppen(z, aktuell)}`, `approx. ${aktuell.geschaetzteDauerMin} min · ${gruppen(z, aktuell)}`)} />
             <div className="flex flex-col gap-2">
-              <Knopf onClick={() => navigate(`/vorschau/${aktuell.id}`)}>Vorschau öffnen</Knopf>
-              <Knopf art="schlicht" onClick={() => void neuErstellen()}>Neu erstellen</Knopf>
+              <Knopf onClick={() => navigate(`/vorschau/${aktuell.id}`)}>{tr('Vorschau öffnen', 'Open preview')}</Knopf>
+              <Knopf art="schlicht" onClick={() => void neuErstellen()}>{tr('Neu erstellen', 'Create again')}</Knopf>
             </div>
           </>
         ) : fragen.ruhetagEmpfohlen ? (
           <>
-            <Titel titel="Ruhetag empfohlen" text="Deine Muskeln brauchen noch etwas Erholung." />
+            <Titel titel={tr('Ruhetag empfohlen', 'Rest day recommended')} text={tr('Deine Muskeln brauchen noch etwas Erholung.', 'Your muscles still need some recovery.')} />
             <div className="flex flex-col gap-2">
-              <Knopf onClick={() => navigate('/start')}>Trotzdem trainieren</Knopf>
-              {!erholungswoche && <Knopf art="sekundaer" onClick={() => navigate('/start?zirkel=1')}>Zirkel</Knopf>}
+              <Knopf onClick={() => navigate('/start')}>{tr('Trotzdem trainieren', 'Train anyway')}</Knopf>
+              {!erholungswoche && <Knopf art="sekundaer" onClick={() => navigate('/start?zirkel=1')}>{tr('Zirkel', 'Circuit')}</Knopf>}
               <Knopf art="sekundaer" onClick={() => navigate('/mobility')}>Mobility</Knopf>
             </div>
           </>
         ) : (
           <>
             {vorschau
-              ? <Titel titel={einheitName(z, vorschau)} text={`ca. ${vorschau.geschaetzteDauerMin} Min · ${gruppen(z, vorschau)}`} />
-              : <Titel titel="Zirkel" text="Diese Woche ist ein Zirkel dran." />}
-            <Knopf onClick={() => navigate('/start')}>Training starten</Knopf>
+              ? <Titel titel={einheitName(z, vorschau)} text={tr(`ca. ${vorschau.geschaetzteDauerMin} Min · ${gruppen(z, vorschau)}`, `approx. ${vorschau.geschaetzteDauerMin} min · ${gruppen(z, vorschau)}`)} />
+              : <Titel titel={tr('Zirkel', 'Circuit')} text={tr('Diese Woche ist ein Zirkel dran.', "It's time for a circuit this week.")} />}
+            <Knopf onClick={() => navigate('/start')}>{tr('Training starten', 'Start workout')}</Knopf>
           </>
         )}
         {liste && (
           <div className="mt-5 border-t border-linie pt-4">
             <p className="mb-2 text-hinweis text-gedaempft">
-              {aktuell ? 'Übungen' : 'Voraussichtlich, mit den Standardangaben vor dem Start'}
+              {aktuell ? tr('Übungen', 'Exercises') : tr('Voraussichtlich, mit den Standardangaben vor dem Start', 'Expected, based on your default settings before the start')}
             </p>
             <UebungsListe z={z} einheit={liste} onTauschen={tauschbar ? (block, position) => setTausch({ block, position }) : undefined} />
           </div>
@@ -165,7 +166,7 @@ function Inhalt({ z, jetzt }: { z: AppZustand; jetzt: string }) {
       {maxTest && (
         <p className="flex items-center gap-3 text-basis text-gedaempft">
           <Icon name="fortschritt" groesse={22} />
-          Nächster Max-Test: {uebungVon(z, maxTest.uebungId)?.name}, {abText(maxTest.ab, jetzt)}
+          {tr('Nächster Max-Test:', 'Next max test:')} {uebungVon(z, maxTest.uebungId)?.name}, {abText(maxTest.ab, jetzt)}
         </p>
       )}
 
@@ -190,12 +191,12 @@ function Woche({ z, jetzt, ortId, tage, einheiten, ausblick }: {
   const [aendern, setAendern] = useState(false);
   const heute = wochentag(jetzt);
   const zeigeWahl = aendern || !tage;
-  const tageText = tage && tage.length > 0 ? tage.map((t) => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][t]).join(', ') : 'keine Tage';
+  const tageText = tage && tage.length > 0 ? tage.map((t) => [tr('Mo', 'Mon'), tr('Di', 'Tue'), tr('Mi', 'Wed'), tr('Do', 'Thu'), tr('Fr', 'Fri'), tr('Sa', 'Sat'), tr('So', 'Sun')][t]).join(', ') : tr('keine Tage', 'no days');
   const kommend = ausblick?.filter((t) => t.art === 'erledigt' || t.tag !== heute) ?? [];
   return (
     <section>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-screen font-extrabold">Diese Woche</h2>
+        <h2 className="text-screen font-extrabold">{tr('Diese Woche', 'This week')}</h2>
         {tage && (
           <p className="text-basis text-gedaempft">
             {einheitenText(einheiten, prognoseAusTagen(z, jetzt, tage))}
@@ -206,9 +207,9 @@ function Woche({ z, jetzt, ortId, tage, einheiten, ausblick }: {
         <TageKarte z={z} jetzt={jetzt} ortId={ortId} tage={tage} onFertig={() => setAendern(false)} />
       ) : (
         <p className="text-basis text-gedaempft">
-          Trainingstage: {tageText} ·{' '}
+          {tr('Trainingstage:', 'Training days:')} {tageText} ·{' '}
           <button type="button" className="min-h-touch font-semibold text-akzent underline" onClick={() => setAendern(true)}>
-            ändern
+            {tr('ändern', 'change')}
           </button>
         </p>
       )}
@@ -218,7 +219,7 @@ function Woche({ z, jetzt, ortId, tage, einheiten, ausblick }: {
         </ul>
       )}
       {!zeigeWahl && kommend.some((t) => t.art !== 'erledigt') && (
-        <div className="mt-2"><Hinweis>Schätzung: Jede Einheit wird erst vor dem Start erstellt und passt sich an.</Hinweis></div>
+        <div className="mt-2"><Hinweis>{tr('Schätzung: Jede Einheit wird erst vor dem Start erstellt und passt sich an.', 'Estimate: each session is only created right before you start and adapts to you.')}</Hinweis></div>
       )}
     </section>
   );
@@ -236,12 +237,12 @@ function TageKarte({ z, jetzt, ortId, tage, onFertig }: {
   };
   return (
     <div className="mt-2 rounded-karte border border-rand bg-flaeche p-5">
-      <p className="text-basis font-semibold">An welchen Tagen trainierst du diese Woche?</p>
-      <p className="mb-3 text-hinweis text-gedaempft">Danach siehst du für jeden Tag, was geplant ist.</p>
+      <p className="text-basis font-semibold">{tr('An welchen Tagen trainierst du diese Woche?', 'Which days are you training this week?')}</p>
+      <p className="mb-3 text-hinweis text-gedaempft">{tr('Danach siehst du für jeden Tag, was geplant ist.', "Then you'll see what is planned for each day.")}</p>
       <TageWahl wert={wahl} onChange={setWahl} ab={heute} max={maxOffeneTage(z, jetzt)} />
       <div className="mt-4 flex flex-col gap-2">
-        <Knopf onClick={() => void speichern()}>Übernehmen</Knopf>
-        {tage && <Knopf art="schlicht" onClick={onFertig}>Abbrechen</Knopf>}
+        <Knopf onClick={() => void speichern()}>{tr('Übernehmen', 'Apply')}</Knopf>
+        {tage && <Knopf art="schlicht" onClick={onFertig}>{tr('Abbrechen', 'Cancel')}</Knopf>}
       </div>
     </div>
   );
@@ -250,8 +251,8 @@ function TageKarte({ z, jetzt, ortId, tage, onFertig }: {
 function AusblickZeile({ z, t }: { z: AppZustand; t: AusblickTag }) {
   const tag = tagText(t.datum, t.tag);
   if (t.art !== 'einheit' || !t.einheit) {
-    const text = t.art === 'erledigt' && t.einheit ? `${einheitName(z, t.einheit)} · erledigt`
-      : t.art === 'zirkel' ? 'Zirkel · Auswahl beim Start' : 'Ruhetag empfohlen';
+    const text = t.art === 'erledigt' && t.einheit ? tr(`${einheitName(z, t.einheit)} · erledigt`, `${einheitName(z, t.einheit)} · done`)
+      : t.art === 'zirkel' ? tr('Zirkel · Auswahl beim Start', 'Circuit · choose at the start') : tr('Ruhetag empfohlen', 'Rest day recommended');
     return (
       <li className="flex items-center gap-3 rounded-karte border border-rand bg-flaeche px-5 py-3 text-basis">
         <span className="w-24 shrink-0 font-semibold">{tag}</span>
@@ -267,7 +268,7 @@ function AusblickZeile({ z, t }: { z: AppZustand; t: AusblickTag }) {
           <span className="w-24 shrink-0 font-semibold">{tag}</span>
           <span className="flex-1">
             <span className="block font-semibold">{einheitName(z, e)}</span>
-            <span className="block text-hinweis text-gedaempft">ca. {e.geschaetzteDauerMin} Min · {gruppen(z, e)}</span>
+            <span className="block text-hinweis text-gedaempft">{tr('ca.', 'approx.')} {e.geschaetzteDauerMin} {tr('Min ·', 'min ·')} {gruppen(z, e)}</span>
           </span>
           <span className="text-gedaempft"><Icon name="weiter" groesse={20} /></span>
         </summary>
@@ -293,17 +294,17 @@ function WochenBackup() {
   };
   return (
     <section className="rounded-karte border border-rand bg-flaeche p-5">
-      <p className="text-gross font-semibold">Zeit für dein Wochen-Backup</p>
+      <p className="text-gross font-semibold">{tr('Zeit für dein Wochen-Backup', 'Time for your weekly backup')}</p>
       <p className="mb-4 text-hinweis text-gedaempft">
-        Sichere deine Daten außerhalb der App. Im Teilen-Menü wählst du z. B. Google Drive.
+        {tr('Sichere deine Daten außerhalb der App. Im Teilen-Menü wählst du z. B. Google Drive.', 'Save your data outside the app. In the share menu you can choose Google Drive, for example.')}
       </p>
       <div className="flex flex-col gap-2">
-        {kannTeilen() && <Knopf onClick={() => void sichern('teilen')} deaktiviert={laeuft}>In Drive sichern</Knopf>}
+        {kannTeilen() && <Knopf onClick={() => void sichern('teilen')} deaktiviert={laeuft}>{tr('In Drive sichern', 'Save to Drive')}</Knopf>}
         <Knopf art={kannTeilen() ? 'sekundaer' : 'primaer'} onClick={() => void sichern('speichern')} deaktiviert={laeuft}>
-          Auf dem Handy speichern
+          {tr('Auf dem Handy speichern', 'Save on phone')}
         </Knopf>
       </div>
-      {fehler && <p role="alert" className="mt-3 text-hinweis font-semibold">Das Backup hat nicht geklappt. Bitte versuche es noch einmal.</p>}
+      {fehler && <p role="alert" className="mt-3 text-hinweis font-semibold">{tr('Das Backup hat nicht geklappt. Bitte versuche es noch einmal.', "The backup didn't work. Please try again.")}</p>}
     </section>
   );
 }
