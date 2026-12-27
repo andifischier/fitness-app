@@ -3,13 +3,15 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from './Icon';
+import { aufwaermText } from './texte';
+import { tr } from '../sprache';
 
 export function Seite({ titel, zurueck, children }: { titel: string; zurueck?: string; children: ReactNode }) {
   return (
     <main className="mx-auto max-w-xl px-seite pt-8 pb-10">
       <header className={`flex items-center gap-3 ${zurueck ? 'mb-6' : 'mb-6 pt-4'}`}>
         {zurueck && (
-          <Link to={zurueck} state={{ zurueck: true }} aria-label="Zurück" className="-ml-3 flex size-touch items-center justify-center text-text">
+          <Link to={zurueck} state={{ zurueck: true }} aria-label={tr('Zurück', 'Back')} className="-ml-3 flex size-touch items-center justify-center text-text">
             <Icon name="zurueck" />
           </Link>
         )}
@@ -65,14 +67,14 @@ export function TageWahl({ wert, onChange, ab, max }: {
   wert: readonly number[]; onChange: (tage: number[]) => void; ab: number; max: number;
 }) {
   return (
-    <div className="grid grid-cols-7 gap-1" role="group" aria-label="Trainingstage">
-      {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((name, tag) => {
+    <div className="grid grid-cols-7 gap-1" role="group" aria-label={tr('Trainingstage', 'Training days')}>
+      {[tr('Mo', 'Mon'), tr('Di', 'Tue'), tr('Mi', 'Wed'), tr('Do', 'Thu'), tr('Fr', 'Fri'), tr('Sa', 'Sat'), tr('So', 'Sun')].map((name, tag) => {
         const an = wert.includes(tag);
         const vorbei = tag < ab;
         return (
           <button key={tag} type="button" aria-pressed={an} disabled={vorbei || (!an && wert.length >= max)}
             onClick={() => onChange(an ? wert.filter((t) => t !== tag) : [...wert, tag].sort((a, b) => a - b))}
-            className={`${chip(an)} px-0 disabled:opacity-40`}>
+            className={`${chip(an)} !px-0 disabled:opacity-40`}>
             {name}
           </button>
         );
@@ -158,12 +160,12 @@ export function Stepper({ wert, min, max, schritt = 1, einheit, onChange, label 
   return (
     <div className="flex items-center gap-3" role="group" aria-label={label}>
       <button type="button" className={knopf} disabled={wert - schritt < min} onClick={() => onChange(wert - schritt)}
-        aria-label={`${label} verringern`}>
+        aria-label={tr(`${label} verringern`, `Decrease ${label}`)}>
         <span aria-hidden="true" className="text-screen font-bold">−</span>
       </button>
       <span className="min-w-20 text-center text-gross font-bold">{wert}{einheit ? ` ${einheit}` : ''}</span>
       <button type="button" className={knopf} disabled={wert + schritt > max} onClick={() => onChange(wert + schritt)}
-        aria-label={`${label} erhöhen`}>
+        aria-label={tr(`${label} erhöhen`, `Increase ${label}`)}>
         <Icon name="plus" groesse={20} />
       </button>
     </div>
@@ -225,25 +227,25 @@ export function Zeile({ zu, titel, wert }: { zu: string; titel: string; wert?: s
   );
 }
 
-// Vorgegebene Liste (Aufwärmen, Mobility, Abkühlen); nichts zum Abhaken (Entscheidung 29.10.2026: weniger Tippen).
+// Vorgegebene Liste (Mobility, Abkühlen); nichts zum Abhaken (Entscheidung 29.10.2026: weniger Tippen).
 export function Ablaufliste({ zeilen }: { zeilen: string[] }) {
   return (
     <ul className="rounded-karte border border-rand bg-flaeche px-5">
       {zeilen.map((zeile, i) => (
-        <li key={i} className="flex min-h-[56px] items-center border-b border-linie py-3 text-basis last:border-b-0">{zeile}</li>
+        <li key={i} className="flex min-h-[56px] items-center border-b border-linie py-3 text-basis last:border-b-0">{aufwaermText(zeile)}</li>
       ))}
     </ul>
   );
 }
 
 export function Laedt() {
-  return <main className="mx-auto max-w-xl px-seite pt-12 text-gedaempft">Lädt …</main>;
+  return <main className="mx-auto max-w-xl px-seite pt-12 text-gedaempft">{tr('Lädt …', 'Loading …')}</main>;
 }
 
 // Bewertung in drei Stufen (Entscheidung 03.12.2026, ersetzt 1 bis 5 Sterne): Gern, Selten, Nie. Ein zweiter
 // Tipp auf die gewählte Stufe nimmt die Bewertung zurück (dann normal).
 export const GEFALLEN_STUFEN = [
-  { wert: 'gern', text: 'Gern' }, { wert: 'selten', text: 'Selten' }, { wert: 'nie', text: 'Nie' },
+  { wert: 'gern', text: tr('Gern', 'Often') }, { wert: 'selten', text: tr('Selten', 'Rarely') }, { wert: 'nie', text: tr('Nie', 'Never') },
 ] as const;
 export function Gefallenwahl({ wert, onChange, label }: {
   wert?: 'gern' | 'selten' | 'nie'; onChange: (wert: 'gern' | 'selten' | 'nie' | undefined) => void; label: string;

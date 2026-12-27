@@ -20,8 +20,9 @@ import {
   saetzeZeile, seitStartText, zeitText,
 } from '../../ui/texte';
 import { useZustand } from '../../ui/useZustand';
+import { tr } from '../../sprache';
 
-const LEER = 'Nach deiner ersten Einheit siehst du hier deinen Fortschritt.';
+const LEER = tr('Nach deiner ersten Einheit siehst du hier deinen Fortschritt.', "After your first session you'll see your progress here.");
 
 function Unterreiter({ aktiv }: { aktiv: 'uebersicht' | 'verlauf' }) {
   const reiter = (id: 'uebersicht' | 'verlauf', zu: string, text: string) => (
@@ -32,9 +33,9 @@ function Unterreiter({ aktiv }: { aktiv: 'uebersicht' | 'verlauf' }) {
     </Link>
   );
   return (
-    <nav aria-label="Unterreiter" className="flex gap-1 rounded-karte bg-linie p-1">
-      {reiter('uebersicht', '/fortschritt', 'Übersicht')}
-      {reiter('verlauf', '/fortschritt/verlauf', 'Verlauf')}
+    <nav aria-label={tr('Unterreiter', 'Sub-tabs')} className="flex gap-1 rounded-karte bg-linie p-1">
+      {reiter('uebersicht', '/fortschritt', tr('Übersicht', 'Overview'))}
+      {reiter('verlauf', '/fortschritt/verlauf', tr('Verlauf', 'History'))}
     </nav>
   );
 }
@@ -59,7 +60,7 @@ function SaetzeProMuskel({ z, jetzt, volumen }: { z: AppZustand; jetzt: string; 
   const spalten = { gridTemplateColumns: `repeat(${wochen.length}, minmax(0, 1fr))` };
   const entlastungen = wochen.filter((w) => w.entlastung);
   return (
-    <Karte titel="Sätze pro Muskel" hinweis={verlauf ? 'Diese Woche erledigt von Ziel, darunter die letzten Wochen.' : 'Diese Woche erledigt von Ziel.'}>
+    <Karte titel={tr('Sätze pro Muskel', 'Sets per muscle')} hinweis={verlauf ? tr('Diese Woche erledigt von Ziel, darunter die letzten Wochen.', 'Done this week out of target, with the last few weeks below.') : tr('Diese Woche erledigt von Ziel.', 'Done this week out of target.')}>
       <ul>
         {bereiche.map((b) => {
           const ziel = summe(ziele, b);
@@ -85,7 +86,7 @@ function SaetzeProMuskel({ z, jetzt, volumen }: { z: AppZustand; jetzt: string; 
                             style={{ height: wert <= 0 ? 3 : `${Math.max(8, Math.min(100, (wert / massstab) * 100))}%` }} />
                         </div>
                         <span className={`text-klein ${w.aktuell ? 'font-bold text-text' : 'text-gedaempft'}`}
-                          aria-label={`${kwText(w.woche)}: ${saetzeText(wert)} Sätze`}>
+                          aria-label={tr(`${kwText(w.woche)}: ${saetzeText(wert)} Sätze`, `${kwText(w.woche)}: ${saetzeText(wert)} sets`)}>
                           {saetzeText(wert)}
                         </span>
                       </div>
@@ -121,9 +122,9 @@ export function FortschrittSeite() {
   const z = useZustand();
   const [jetzt] = useState(lokaleZeit);
   return (
-    <Seite titel="Fortschritt">
+    <Seite titel={tr('Fortschritt', 'Progress')}>
       <Unterreiter aktiv="uebersicht" />
-      {!z ? <Hinweis>Lädt …</Hinweis> : <Uebersicht z={z} jetzt={jetzt} />}
+      {!z ? <Hinweis>{tr('Lädt …', 'Loading …')}</Hinweis> : <Uebersicht z={z} jetzt={jetzt} />}
     </Seite>
   );
 }
@@ -141,19 +142,19 @@ function Uebersicht({ z, jetzt }: { z: AppZustand; jetzt: string }) {
       {(z.orte.length > 0 || volumen) && <SaetzeProMuskel z={z} jetzt={jetzt} volumen={volumen} />}
       {reihen.length > 0 && <MaxTests z={z} reihen={reihen} />}
       {zirkel.length > 0 && (
-        <Karte titel="Zirkel-Bestzeiten">
+        <Karte titel={tr('Zirkel-Bestzeiten', 'Best circuit times')}>
           <ul>
             {zirkel.map((b) => (
               <li key={`${b.zirkelId}|${b.ortId}|${b.varianten.join()}`}
                 className="flex items-center justify-between gap-4 border-b border-linie py-3 first:pt-0 last:border-b-0 last:pb-0">
                 <span className="min-w-0">
-                  <span className="block text-basis font-semibold">{zirkelName(z, b.zirkelId) ?? 'Eigener Zirkel'}</span>
+                  <span className="block text-basis font-semibold">{zirkelName(z, b.zirkelId) ?? tr('Eigener Zirkel', 'Custom circuit')}</span>
                   <span className="block text-hinweis text-gedaempft">
-                    {z.orte.find((o) => o.id === b.ortId)?.name ?? 'Gelöschter Ort'} · {datumText(b.datum)}
+                    {z.orte.find((o) => o.id === b.ortId)?.name ?? tr('Gelöschter Ort', 'Deleted location')} · {datumText(b.datum)}
                   </span>
                   {b.abweichend.length > 0 && (
                     <span className="block text-hinweis text-gedaempft">
-                      mit {b.abweichend.map((id) => uebungVon(z, id)?.name ?? id).join(', ')}
+                      {tr('mit', 'with')} {b.abweichend.map((id) => uebungVon(z, id)?.name ?? id).join(', ')}
                     </span>
                   )}
                 </span>
@@ -174,7 +175,7 @@ function MaxTests({ z, reihen }: { z: AppZustand; reihen: MaxTestReihe[] }) {
   return (
     <section className="rounded-karte border border-rand bg-flaeche p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-gross font-bold">Max-Test {name(reihe)}</h2>
+        <h2 className="text-gross font-bold">{tr('Max-Test', 'Max test')} {name(reihe)}</h2>
         {reihe.punkte.length > 1 && (
           <span className={`shrink-0 text-basis font-bold ${reihe.seitStart >= 0 ? 'text-akzent' : 'text-gedaempft'}`}>
             {seitStartText(reihe.seitStart, reihe.einheit)}
@@ -201,7 +202,7 @@ function Verlaufslinie({ reihe }: { reihe: MaxTestReihe }) {
   const n = reihe.punkte.length;
   const x = (i: number) => (n === 1 ? (links + B - rechts) / 2 : links + 14 + (i * (B - rechts - links - 28)) / (n - 1));
   const y = (w: number) => oben + ((max - w) * (H - oben - unten)) / (max - min);
-  const einheit = reihe.einheit === 'Sek.' ? ' Sek.' : ' Wdh.';
+  const einheit = reihe.einheit === 'Sek.' ? tr(' Sek.', ' sec') : tr(' Wdh.', ' reps');
   const beschreibung = reihe.punkte.map((p) => `${datumText(p.datum)}: ${p.wert}${einheit}`).join(', ');
   const letzter = reihe.punkte.at(-1)!;
   return (
@@ -233,16 +234,16 @@ function Verlaufslinie({ reihe }: { reihe: MaxTestReihe }) {
 
 const minutenText = (e: Einheit) => {
   const sek = dauerSek(e);
-  return sek === undefined ? undefined : `${Math.max(1, Math.round(sek / 60))} Min`;
+  return sek === undefined ? undefined : tr(`${Math.max(1, Math.round(sek / 60))} Min`, `${Math.max(1, Math.round(sek / 60))} min`);
 };
 
 export function VerlaufSeite() {
   const z = useZustand();
   const liste = useMemo(() => (z ? verlauf(z) : []), [z]);
   return (
-    <Seite titel="Fortschritt">
+    <Seite titel={tr('Fortschritt', 'Progress')}>
       <Unterreiter aktiv="verlauf" />
-      {!z ? <Hinweis>Lädt …</Hinweis> : liste.length === 0 ? <p className="text-basis text-gedaempft">{LEER}</p> : (
+      {!z ? <Hinweis>{tr('Lädt …', 'Loading …')}</Hinweis> : liste.length === 0 ? <p className="text-basis text-gedaempft">{LEER}</p> : (
         <ul className="rounded-karte border border-rand bg-flaeche px-5">
           {liste.map((e) => (
             <li key={e.id} className="border-b border-linie last:border-b-0">
@@ -250,8 +251,8 @@ export function VerlaufSeite() {
                 <span className="flex-1">
                   <span className="block text-gross font-semibold">{einheitName(z, e)}</span>
                   <span className="block text-hinweis text-gedaempft">
-                    {[datumLang(einheitZeit(e)), minutenText(e), `${saetzeVon(e)} ${saetzeVon(e) === 1 ? 'Satz' : 'Sätze'}`,
-                      e.status === 'abgebrochen' ? 'vorzeitig beendet' : undefined].filter(Boolean).join(' · ')}
+                    {[datumLang(einheitZeit(e)), minutenText(e), `${saetzeVon(e)} ${saetzeVon(e) === 1 ? tr('Satz', 'set') : tr('Sätze', 'sets')}`,
+                      e.status === 'abgebrochen' ? tr('vorzeitig beendet', 'ended early') : undefined].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <span className="text-gedaempft"><Icon name="weiter" groesse={20} /></span>
@@ -284,7 +285,7 @@ export function EinheitSeite() {
   if (!z) return <Laedt />;
   const e = verlauf(z).find((x) => x.id === id);
   if (!e) {
-    return <Seite titel="Einheit" zurueck="/fortschritt/verlauf"><Hinweis>Diese Einheit gibt es nicht.</Hinweis></Seite>;
+    return <Seite titel={tr('Einheit', 'Session')} zurueck="/fortschritt/verlauf"><Hinweis>{tr('Diese Einheit gibt es nicht.', "This session doesn't exist.")}</Hinweis></Seite>;
   }
   const ort = z.orte.find((o) => o.id === e.ortId);
   const dauer = minutenText(e);
@@ -300,14 +301,14 @@ export function EinheitSeite() {
   return (
     <Seite titel={einheitName(z, e)} zurueck="/fortschritt/verlauf">
       <Karte>
-        <Angabe titel="Datum" wert={`${datumLang(einheitZeit(e))} ${einheitZeit(e).slice(0, 4)}`} />
-        <Angabe titel="Ort" wert={ort?.name ?? 'Gelöschter Ort'} />
+        <Angabe titel={tr('Datum', 'Date')} wert={`${datumLang(einheitZeit(e))} ${einheitZeit(e).slice(0, 4)}`} />
+        <Angabe titel={tr('Ort', 'Location')} wert={ort?.name ?? tr('Gelöschter Ort', 'Deleted location')} />
         {e.format === 'zirkel' && dauerSek(e) !== undefined
-          ? <Angabe titel="Zeit" wert={zeitText(dauerSek(e)!)} />
-          : dauer && <Angabe titel="Dauer" wert={dauer} />}
-        <Angabe titel="Sätze" wert={String(saetzeVon(e))} />
-        {e.gesamtbewertung !== undefined && <Angabe titel="Gesamtanstrengung" wert={`${e.gesamtbewertung} von 5`} />}
-        {e.status === 'abgebrochen' && <Angabe titel="Status" wert="vorzeitig beendet" />}
+          ? <Angabe titel={tr('Zeit', 'Time')} wert={zeitText(dauerSek(e)!)} />
+          : dauer && <Angabe titel={tr('Dauer', 'Duration')} wert={dauer} />}
+        <Angabe titel={tr('Sätze', 'Sets')} wert={String(saetzeVon(e))} />
+        {e.gesamtbewertung !== undefined && <Angabe titel={tr('Gesamtanstrengung', 'Overall effort')} wert={tr(`${e.gesamtbewertung} von 5`, `${e.gesamtbewertung} of 5`)} />}
+        {e.status === 'abgebrochen' && <Angabe titel="Status" wert={tr('vorzeitig beendet', 'ended early')} />}
       </Karte>
       {uebungen.length > 0 && (
         <ul className="rounded-karte border border-rand bg-flaeche px-5">
@@ -315,7 +316,7 @@ export function EinheitSeite() {
             const u = uebungVon(z, p.uebungId);
             return (
               <li key={i} className="border-b border-linie py-3 last:border-b-0">
-                <span className="block text-basis font-semibold">{p.istMaxTest ? 'Max-Test: ' : ''}{u?.name ?? p.uebungId}</span>
+                <span className="block text-basis font-semibold">{p.istMaxTest ? tr('Max-Test: ', 'Max test: ') : ''}{u?.name ?? p.uebungId}</span>
                 {u && <span className="block text-basis">{saetzeZeile(u, p)}</span>}
                 {feedback && <span className="block text-hinweis text-gedaempft">Feedback: {FEEDBACK_NAMEN[feedback]}</span>}
               </li>
@@ -323,16 +324,16 @@ export function EinheitSeite() {
           })}
         </ul>
       )}
-      {e.notiz && <Karte titel="Notiz"><p className="whitespace-pre-wrap text-basis">{e.notiz}</p></Karte>}
+      {e.notiz && <Karte titel={tr('Notiz', 'Note')}><p className="whitespace-pre-wrap text-basis">{e.notiz}</p></Karte>}
       {kannLoeschen(e) && (loeschen ? (
-        <Karte titel="Einheit löschen?" hinweis="Sie verschwindet aus Verlauf und Wochenzählung. Ziel und Gewicht der Übungen gehen auf den Stand davor zurück, wenn du sie seitdem nicht wieder trainiert hast.">
-          {fehler && <p role="alert" className="mb-3 font-semibold">Löschen hat nicht geklappt. Bitte versuche es noch einmal.</p>}
+        <Karte titel={tr('Einheit löschen?', 'Delete session?')} hinweis={tr('Sie verschwindet aus Verlauf und Wochenzählung. Ziel und Gewicht der Übungen gehen auf den Stand davor zurück, wenn du sie seitdem nicht wieder trainiert hast.', 'It disappears from your history and weekly count. Target and weight of the exercises go back to where they were before, unless you have trained them again since.')}>
+          {fehler && <p role="alert" className="mb-3 font-semibold">{tr('Löschen hat nicht geklappt. Bitte versuche es noch einmal.', "Deleting didn't work. Please try again.")}</p>}
           <div className="grid grid-cols-2 gap-3">
-            <Knopf art="sekundaer" onClick={() => setLoeschen(false)}>Abbrechen</Knopf>
-            <Knopf onClick={() => void entfernen()}>Löschen</Knopf>
+            <Knopf art="sekundaer" onClick={() => setLoeschen(false)}>{tr('Abbrechen', 'Cancel')}</Knopf>
+            <Knopf onClick={() => void entfernen()}>{tr('Löschen', 'Delete')}</Knopf>
           </div>
         </Karte>
-      ) : <Knopf art="schlicht" onClick={() => setLoeschen(true)}>Einheit löschen</Knopf>)}
+      ) : <Knopf art="schlicht" onClick={() => setLoeschen(true)}>{tr('Einheit löschen', 'Delete session')}</Knopf>)}
     </Seite>
   );
 }

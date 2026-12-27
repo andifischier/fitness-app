@@ -1,0 +1,1367 @@
+{
+ "uebungen": {
+  "knieliegestuetz": {
+   "anleitung": [
+    "Hands slightly wider than shoulder width, knees on the floor, body straight from knees to head.",
+    "Lower your chest with control to just above the floor, elbows about 45 degrees from your body.",
+    "Push up powerfully, keeping abs and glutes tight."
+   ]
+  },
+  "liegestuetz_erhoeht_haende": {
+   "anleitung": [
+    "Hands on a chair, bench or table edge, body straight as a board.",
+    "Lower your chest to the edge, elbows about 45 degrees from your body.",
+    "Push up without letting your hips sag. The higher your hands, the easier it gets."
+   ]
+  },
+  "band_brustpresse": {
+   "anleitung": [
+    "Anchor the band behind you at chest height, handles next to your chest, staggered stance.",
+    "Extend your arms forward until your hands meet in front of your chest.",
+    "Return slowly until your hands are next to your chest again."
+   ]
+  },
+  "liegestuetz": {
+   "anleitung": [
+    "Hands slightly wider than shoulder width, body straight from heels to head.",
+    "Lower your chest to just above the floor, elbows about 45 degrees from your body.",
+    "Push up powerfully, abs and glutes tight, eyes on the floor."
+   ]
+  },
+  "liegestuetz_pause": {
+   "anleitung": [
+    "Pushup position, body straight from head to heels, glutes and abs tight.",
+    "Lower your chest to just above the floor and hold there for 2 seconds.",
+    "Push up powerfully without momentum."
+   ]
+  },
+  "kh_bodendruecken": {
+   "anleitung": [
+    "Lie on your back on the floor, knees bent, dumbbells above your chest.",
+    "Lower the dumbbells until your upper arms touch the floor, rest briefly without bouncing.",
+    "Press the dumbbells back up, keeping your shoulder blades on the floor."
+   ]
+  },
+  "liegestuetz_fuesse_erhoeht": {
+   "anleitung": [
+    "Feet on a chair or bench, hands shoulder-width apart on the floor, body straight.",
+    "Lower your chest to the floor with control.",
+    "Push up without letting your hips sag."
+   ]
+  },
+  "liegestuetz_rucksack": {
+   "anleitung": [
+    "Strap a backpack with books or water bottles firmly to your back, straps tight.",
+    "Hands slightly wider than shoulder width, body straight, lower your chest with control.",
+    "Push up, keeping the backpack still on your upper back."
+   ]
+  },
+  "liegestuetz_griffe": {
+   "anleitung": [
+    "Handles shoulder-width apart on the floor, body straight from heels to head.",
+    "Lower your chest below your hands until you feel a stretch in your chest.",
+    "Push up with control, abs and glutes tight."
+   ]
+  },
+  "liegestuetz_griffe_fuesse_erhoeht": {
+   "anleitung": [
+    "Feet on a chair or bench, handles shoulder-width apart on the floor, body straight.",
+    "Slowly lower your chest deep between the handles.",
+    "Push up without letting your hips sag."
+   ]
+  },
+  "kh_bankdruecken": {
+   "anleitung": [
+    "Lie on the bench, feet firmly on the floor, shoulder blades pulled together and down.",
+    "Lower the dumbbells to the sides of your chest, elbows about 45 to 60 degrees from your body.",
+    "Press up until your arms are almost straight."
+   ]
+  },
+  "kh_schraegbank": {
+   "anleitung": [
+    "Set the bench to about 30 degrees, shoulder blades together, feet planted.",
+    "Lower the dumbbells to your upper chest.",
+    "Press them up at an angle until they are over your shoulders."
+   ]
+  },
+  "liegestuetz_band": {
+   "anleitung": [
+    "Place the band across your upper back and pin the ends under your hands.",
+    "Do a pushup as usual: body straight, chest to the floor.",
+    "Push up against the band and hold briefly at the top."
+   ]
+  },
+  "lh_bankdruecken": {
+   "anleitung": [
+    "Lie on the bench, eyes under the bar, grip slightly wider than shoulder width.",
+    "Lower the bar with control to your lower chest, elbows under the bar.",
+    "Press up, keeping glutes and shoulders on the bench. Best done with safeties or a spotter."
+   ]
+  },
+  "dips": {
+   "anleitung": [
+    "Support yourself on the dip bars, arms straight, shoulders down.",
+    "Lean slightly forward and lower until your upper arms are about horizontal.",
+    "Push up without shrugging your shoulders."
+   ]
+  },
+  "ringe_liegestuetz": {
+   "anleitung": [
+    "Rings just above the floor, hands in the rings, body straight.",
+    "Lower your chest between the rings, keeping them close to your body.",
+    "Push up and keep the rings steady."
+   ]
+  },
+  "archer_liegestuetz": {
+   "anleitung": [
+    "Hands very wide, body straight.",
+    "Lower to one side while the other arm stays almost straight.",
+    "Push up and alternate sides."
+   ]
+  },
+  "wand_liegestuetz": {
+   "anleitung": [
+    "Hands shoulder-width apart on the wall at chest height, take one big step back.",
+    "Keep your body straight and lower your chest to the wall.",
+    "Push away powerfully until your arms are straight."
+   ]
+  },
+  "negative_liegestuetz": {
+   "anleitung": [
+    "Start at the top of a pushup, body straight.",
+    "Lower slowly over 3 to 5 seconds to just above the floor.",
+    "Come back up on your knees, then do the next rep."
+   ]
+  },
+  "weite_liegestuetz": {
+   "anleitung": [
+    "Hands clearly wider than shoulder width, fingers turned slightly out.",
+    "Body straight, lower your chest to just above the floor.",
+    "Don't flare your elbows all the way out; push up powerfully."
+   ]
+  },
+  "kh_bankdruecken_einarmig": {
+   "anleitung": [
+    "Lie on the bench, one dumbbell above your chest, your free hand holding the bench.",
+    "Lower the dumbbell with control next to your chest, core tight, hips level.",
+    "Press up; finish all reps, then switch sides."
+   ]
+  },
+  "ringe_dips": {
+   "anleitung": [
+    "Support yourself on the rings, arms straight, rings close to your body.",
+    "Lower until your shoulders are slightly below your elbows, keeping the rings close.",
+    "Push back up and turn the rings slightly outward at the top."
+   ]
+  },
+  "band_schulterdruecken": {
+   "anleitung": [
+    "Stand on the middle of the band, handles at shoulder height.",
+    "Press the handles straight up until your arms are straight.",
+    "Return slowly, abs tight, no arched back."
+   ]
+  },
+  "pike_liegestuetz": {
+   "anleitung": [
+    "From a pushup position, push your hips up so your body looks like an upside-down V.",
+    "Lower your head between your hands towards the floor.",
+    "Push back up, keeping your hips high."
+   ]
+  },
+  "kh_schulterdruecken_stehend": {
+   "anleitung": [
+    "Stand shoulder-width apart, dumbbells at shoulder height, abs and glutes tight.",
+    "Press the dumbbells overhead until your arms are straight.",
+    "Return to shoulder height with control, no arched back."
+   ]
+  },
+  "kh_schulterdruecken_sitzend": {
+   "anleitung": [
+    "Bench almost upright, back supported, dumbbells at shoulder height.",
+    "Press the dumbbells up until your arms are almost straight.",
+    "Slowly return to shoulder height."
+   ]
+  },
+  "arnold_press": {
+   "anleitung": [
+    "Dumbbells in front of your shoulders, palms facing you.",
+    "Rotate your hands outward as you press; at the top your palms face forward.",
+    "Reverse the rotation as you lower."
+   ]
+  },
+  "kb_schulterdruecken": {
+   "anleitung": [
+    "Kettlebell at shoulder height resting on your forearm, elbow in front of your body.",
+    "Press straight up, arm straight, wrist neutral.",
+    "Return to the starting position with control, abs tight."
+   ]
+  },
+  "pike_erhoeht": {
+   "anleitung": [
+    "Feet on a raised surface, hips high, upper body as vertical as possible.",
+    "Lower your head between your hands towards the floor.",
+    "Push up, keeping your hips above your shoulders."
+   ]
+  },
+  "lh_ueberkopf": {
+   "anleitung": [
+    "Bar on your upper chest, grip slightly wider than shoulder width.",
+    "Move your head back briefly and press the bar straight overhead.",
+    "At the top, bring your head through your arms, then return to your chest with control."
+   ]
+  },
+  "wand_hs_liegestuetz": {
+   "anleitung": [
+    "Handstand with your back to the wall, hands slightly wider than shoulder width.",
+    "Lower your head with control towards the floor.",
+    "Push up until your arms are straight. Only with a secure handstand."
+   ]
+  },
+  "pike_erhoeht_haende": {
+   "anleitung": [
+    "Hands on a raised surface, feet on the floor, hips high in an upside-down V.",
+    "Bring your head down between your hands, elbows pointing slightly back.",
+    "Push back up, keeping your hips high."
+   ]
+  },
+  "wand_handstand": {
+   "anleitung": [
+    "Hands shoulder-width apart about a hand's width from the wall, kick up into a handstand, heels on the wall.",
+    "Arms straight, push your shoulders towards your ears, abs tight.",
+    "Breathe calmly and hold, then come down with control."
+   ]
+  },
+  "kh_schulterdruecken_einarmig": {
+   "anleitung": [
+    "Stand with one dumbbell at shoulder height, abs and glutes tight.",
+    "Press straight up without leaning to the side.",
+    "Slowly return to your shoulder; finish all reps, then switch sides."
+   ]
+  },
+  "band_rudern": {
+   "anleitung": [
+    "Sit with your legs straight, band around the soles of your feet.",
+    "Pull the handles to your belly, shoulder blades together, elbows close to your body.",
+    "Slowly let them go forward, keeping your back straight."
+   ]
+  },
+  "band_face_pull": {
+   "anleitung": [
+    "Anchor the band at head height and hold the handles with an overhand grip.",
+    "Pull towards your face, elbows high and out.",
+    "Hold briefly, shoulder blades together, then return slowly."
+   ]
+  },
+  "tischrudern": {
+   "anleitung": [
+    "Lie under a sturdy table and grip the edge at shoulder width.",
+    "Body straight, pull your chest to the table edge.",
+    "Lower slowly. The flatter your body, the harder it gets."
+   ]
+  },
+  "kh_rudern_einarmig": {
+   "anleitung": [
+    "Hand and knee on the bench, back straight, dumbbell hanging below your shoulder.",
+    "Pull the dumbbell to your hip, elbow close to your body.",
+    "Lower slowly without rotating your upper body."
+   ]
+  },
+  "kh_rudern_vorgebeugt": {
+   "anleitung": [
+    "Knees slightly bent, upper body leaning forward about 45 degrees, back straight.",
+    "Pull the dumbbells to your hips, shoulder blades together.",
+    "Lower slowly, keeping your back straight."
+   ]
+  },
+  "kh_rudern_brustgestuetzt": {
+   "anleitung": [
+    "Lie face down on the incline bench, dumbbells hanging down.",
+    "Pull the dumbbells to your hips, shoulder blades together.",
+    "Lower slowly, keeping your chest on the bench."
+   ]
+  },
+  "kb_rudern": {
+   "anleitung": [
+    "Bend forward, back straight, kettlebell hanging below your shoulder.",
+    "Pull it to your hip, elbow close to your body.",
+    "Lower with control."
+   ]
+  },
+  "ringe_rudern": {
+   "anleitung": [
+    "Rings at hip height, body straight, arms straight.",
+    "Pull your chest to the rings, elbows close to your body.",
+    "Lower slowly. The flatter you are, the harder it gets."
+   ]
+  },
+  "lh_rudern": {
+   "anleitung": [
+    "Bend forward, knees slightly bent, back straight, bar hanging in front of your knees.",
+    "Pull the bar to your belly button.",
+    "Lower with control, without momentum."
+   ]
+  },
+  "renegade_rows": {
+   "anleitung": [
+    "Pushup position with your hands on the dumbbells, feet slightly wider.",
+    "Pull one dumbbell to your hip while your hips stay level.",
+    "Put it down, then do the other side; both sides together count as one rep."
+   ]
+  },
+  "tischrudern_fuesse_erhoeht": {
+   "anleitung": [
+    "Lie under the table, grip the edge, feet on a raised surface.",
+    "Body straight, pull your chest to the table edge.",
+    "Lower slowly until your arms are straight."
+   ]
+  },
+  "scapula_pullups": {
+   "anleitung": [
+    "Hang from the bar with straight arms.",
+    "Pull only your shoulder blades down and together so your body rises a little.",
+    "Slowly return to the hang, keeping your arms straight."
+   ]
+  },
+  "band_latzug": {
+   "anleitung": [
+    "Anchor the band overhead, kneel and grab the handles.",
+    "Pull the handles to your chest, elbows down and back.",
+    "Return slowly until your arms are almost straight."
+   ]
+  },
+  "negative_klimmzuege": {
+   "anleitung": [
+    "Use a chair or a jump to get to the top position, chin above the bar.",
+    "Lower yourself as slowly as possible, about 3 to 5 seconds.",
+    "Step off at the bottom and get back up."
+   ]
+  },
+  "klimmzug_band": {
+   "anleitung": [
+    "Loop the band around the bar and put your knee or foot in it.",
+    "Pull up until your chin is above the bar.",
+    "Lower slowly until your arms are straight. Thinner band = harder."
+   ]
+  },
+  "chinup": {
+   "anleitung": [
+    "Underhand grip, hands shoulder-width apart, hang with straight arms.",
+    "Pull your chest towards the bar until your chin is above it.",
+    "Lower slowly, without momentum."
+   ]
+  },
+  "klimmzug": {
+   "anleitung": [
+    "Overhand grip slightly wider than shoulder width, hang with straight arms.",
+    "Shoulder blades down, pull up until your chin is above the bar.",
+    "Lower with control, without momentum."
+   ]
+  },
+  "klimmzug_gewicht": {
+   "anleitung": [
+    "Hold a dumbbell or kettlebell between your feet or attach it to a belt.",
+    "Do a pullup as usual, chin above the bar.",
+    "Lower with control so the weight doesn't swing."
+   ]
+  },
+  "dead_hang": {
+   "anleitung": [
+    "Grip the bar at shoulder width and hang with straight arms.",
+    "Pull your shoulders down slightly so they don't sink into your ears.",
+    "Breathe calmly and hold."
+   ]
+  },
+  "flexed_arm_hang": {
+   "anleitung": [
+    "Use a stool or a jump to get to the top pullup position, chin above the bar.",
+    "Chest to the bar, elbows in, shoulders down.",
+    "Hold for as long as your form stays clean, then lower slowly."
+   ]
+  },
+  "archer_klimmzug": {
+   "anleitung": [
+    "Grip the bar wide.",
+    "Pull up towards one hand while the other arm stays almost straight.",
+    "Lower slowly, alternating sides."
+   ]
+  },
+  "kh_pullover": {
+   "anleitung": [
+    "Lie on the bench, hold one dumbbell with both hands above your chest, arms slightly bent.",
+    "Lower the dumbbell in an arc behind your head until you feel a good stretch in your sides.",
+    "Use your back to pull it over your chest again, abs tight."
+   ]
+  },
+  "box_squat": {
+   "anleitung": [
+    "Chair or box behind you, feet shoulder-width apart, toes slightly out.",
+    "Hips back and down until your glutes briefly touch the seat, without resting on it.",
+    "Push back up through your heels, knees in line with your toes, back straight."
+   ]
+  },
+  "kniebeuge": {
+   "anleitung": [
+    "Feet shoulder-width apart, toes slightly out.",
+    "Hips back and down, knees in line with your toes, back straight.",
+    "Go down until your thighs are at least horizontal, then push up through your heels."
+   ]
+  },
+  "band_kniebeuge": {
+   "anleitung": [
+    "Stand on the band, handles at shoulder height.",
+    "Squat as usual: hips back, knees out.",
+    "Push up against the band."
+   ]
+  },
+  "pausen_kniebeuge": {
+   "anleitung": [
+    "Squat as usual.",
+    "Hold at the bottom for 2 to 3 seconds and stay tight.",
+    "Push up without momentum."
+   ]
+  },
+  "kniebeuge_rucksack": {
+   "anleitung": [
+    "Strap a weighted backpack firmly to your back or hold it in front of your chest.",
+    "Feet shoulder-width apart, squat as low as you can, knees over your feet.",
+    "Push up through your whole foot, keeping your upper body upright."
+   ]
+  },
+  "goblet_squat": {
+   "anleitung": [
+    "Hold a dumbbell or kettlebell in front of your chest, elbows pointing down.",
+    "Squat deep, elbows between your knees.",
+    "Push up through your heels, upper body upright."
+   ]
+  },
+  "kh_kniebeuge": {
+   "anleitung": [
+    "Let the dumbbells hang at your sides, feet shoulder-width apart.",
+    "Squat, back straight, knees in line with your toes.",
+    "Push up through your heels."
+   ]
+  },
+  "pistol_assistiert": {
+   "anleitung": [
+    "Stand on one leg and hold on to a chair or door frame with one hand.",
+    "Squat as low as you can on the standing leg, the other leg in front of you.",
+    "Push up; the hand helps only as much as needed."
+   ]
+  },
+  "pistol": {
+   "anleitung": [
+    "Stand on one leg, the other leg straight out in front.",
+    "Squat all the way down with control, arms forward as a counterweight.",
+    "Push up without momentum, keeping your heel on the floor."
+   ]
+  },
+  "wall_sit": {
+   "anleitung": [
+    "Back against the wall, feet about two foot lengths in front of it.",
+    "Slide down until your thighs are horizontal, knees over your feet.",
+    "Keep your back on the wall, breathe calmly and hold."
+   ]
+  },
+  "sumo_kniebeuge": {
+   "anleitung": [
+    "Feet wide apart, toes pointing out.",
+    "Lower your hips, knees pointing in the direction of your toes, upper body upright.",
+    "Push up through your heels and squeeze your glutes at the top."
+   ]
+  },
+  "cossack_squat": {
+   "anleitung": [
+    "Very wide stance, toes slightly out.",
+    "Squat deep to one side while the other leg stays straight, toes pointing up.",
+    "Return to the middle; finish all reps, then switch sides."
+   ]
+  },
+  "sissy_squat": {
+   "anleitung": [
+    "Hold on to something with one hand and rise onto the balls of your feet.",
+    "Push your knees forward and lean your upper body back, keeping your hips extended.",
+    "Go as low as you can with clean form, then use your thighs to come back up."
+   ]
+  },
+  "kh_frontkniebeuge": {
+   "anleitung": [
+    "Two dumbbells on the front of your shoulders, elbows pointing forward.",
+    "Squat deep and upright, knees over your feet.",
+    "Push up through your whole foot, keeping your upper body upright."
+   ]
+  },
+  "kh_sumo_squat": {
+   "anleitung": [
+    "Wide stance, toes out, hold one dumbbell with both hands between your legs.",
+    "Lower your hips, knees pointing in the direction of your toes, back straight.",
+    "Push up through your heels and squeeze your glutes at the top."
+   ]
+  },
+  "ausfallschritt_rueck": {
+   "anleitung": [
+    "Stand upright and take a big step back with one leg.",
+    "Lower your back knee towards the floor, front knee over your foot.",
+    "Push back through your front heel, then switch sides."
+   ]
+  },
+  "step_up": {
+   "anleitung": [
+    "Place one whole foot on a stable raised surface.",
+    "Push up with the upper leg, without momentum from the lower leg.",
+    "Step down with control."
+   ]
+  },
+  "bss_kg": {
+   "anleitung": [
+    "Stand with your back to the raised surface and rest the top of your back foot on it.",
+    "Lower your back knee towards the floor, front knee over your foot.",
+    "Push up through your front heel."
+   ]
+  },
+  "kh_step_up": {
+   "anleitung": [
+    "Hold the dumbbells at your sides, one foot on the raised surface.",
+    "Push up with the upper leg.",
+    "Step down with control."
+   ]
+  },
+  "kh_ausfallschritt": {
+   "anleitung": [
+    "Hold the dumbbells at your sides, stand upright.",
+    "Take a big step forward, back knee towards the floor.",
+    "Bring your back leg forward and keep walking."
+   ]
+  },
+  "bss_kh": {
+   "anleitung": [
+    "Hold the dumbbells at your sides, rest your back foot on the raised surface.",
+    "Lower your back knee towards the floor.",
+    "Push up through your front heel."
+   ]
+  },
+  "shrimp_squat": {
+   "anleitung": [
+    "Stand on one leg and hold the other foot behind you with your hand.",
+    "Slowly lower your back knee to the floor.",
+    "Push up with your standing leg."
+   ]
+  },
+  "split_squat": {
+   "anleitung": [
+    "Take a big step, back heel raised, upper body upright.",
+    "Lower straight down until your back knee almost touches the floor.",
+    "Push up with your front leg; finish all reps, then switch sides."
+   ]
+  },
+  "ausfallschritt_vor": {
+   "anleitung": [
+    "Stand upright and take a big step forward.",
+    "Back knee towards the floor, front knee over your foot.",
+    "Push back powerfully through your front heel to standing."
+   ]
+  },
+  "seit_ausfallschritt": {
+   "anleitung": [
+    "Wide stance, toes pointing forward.",
+    "Push your hips back to one side and bend that knee while the other leg stays straight.",
+    "Push back to the middle through your heel."
+   ]
+  },
+  "curtsy_lunge": {
+   "anleitung": [
+    "Stand upright and place one leg diagonally behind the other.",
+    "Bend both knees while your hips keep facing forward.",
+    "Push back to standing with your front leg."
+   ]
+  },
+  "kh_split_squat": {
+   "anleitung": [
+    "Hold the dumbbells at your sides, take a big step, back heel raised.",
+    "Lower straight down until your back knee almost touches the floor.",
+    "Push up with your front leg; finish all reps, then switch sides."
+   ]
+  },
+  "kh_ausfallschritt_rueck": {
+   "anleitung": [
+    "Hold the dumbbells at your sides, stand upright.",
+    "Take a big step back, back knee towards the floor.",
+    "Push back to standing through your front heel."
+   ]
+  },
+  "kh_seit_ausfallschritt": {
+   "anleitung": [
+    "Hold one dumbbell with both hands in front of your chest, wide stance.",
+    "Push your hips back to one side and bend that knee while the other leg stays straight.",
+    "Push back to the middle through your heel."
+   ]
+  },
+  "glute_bridge": {
+   "name": "Glute Bridges (Hip Thrust from the Floor)",
+   "anleitung": [
+    "Lie on your back, knees bent, feet hip-width apart close to your glutes.",
+    "Push your hips up until knees, hips and shoulders form a line.",
+    "Squeeze your glutes hard at the top, then lower slowly."
+   ]
+  },
+  "mini_glute_bridge": {
+   "anleitung": [
+    "Mini band above your knees, lie on your back, knees bent.",
+    "Push your knees out against the band and lift your hips.",
+    "Squeeze your glutes at the top, then lower slowly."
+   ]
+  },
+  "band_pull_through": {
+   "anleitung": [
+    "Anchor the band low behind you, handle between your legs.",
+    "Push your hips back, back straight.",
+    "Drive your hips forward powerfully and squeeze your glutes at the top."
+   ]
+  },
+  "hip_thrust_einbeinig": {
+   "anleitung": [
+    "Shoulder blades on the edge of the bench, one foot on the floor, the other leg raised.",
+    "Push your hips up until your body is straight.",
+    "Squeeze your glutes at the top, then lower slowly."
+   ]
+  },
+  "sliding_leg_curl": {
+   "anleitung": [
+    "Lie on your back, heels on a towel on a smooth floor.",
+    "Lift your hips and pull your heels towards your glutes.",
+    "Slowly extend again, keeping your hips up."
+   ]
+  },
+  "band_beincurl": {
+   "anleitung": [
+    "Anchor the band low, lie on your stomach, loop around your ankles, band already slightly tight.",
+    "Pull your heels towards your glutes, keeping your hips on the floor.",
+    "Extend slowly until your legs are almost straight."
+   ]
+  },
+  "kh_hip_thrust": {
+   "anleitung": [
+    "Shoulder blades on the edge of the bench, dumbbell on your hips.",
+    "Push your hips up until knees, hips and shoulders form a line.",
+    "Squeeze your glutes at the top, then lower with control."
+   ]
+  },
+  "kh_rdl": {
+   "anleitung": [
+    "Dumbbells in front of your thighs, knees slightly bent.",
+    "Push your hips far back and lower the dumbbells close to your legs, back straight.",
+    "When you feel a pull in the back of your thighs, drive your hips forward."
+   ]
+  },
+  "kh_rdl_einbeinig": {
+   "anleitung": [
+    "Stand on one leg, dumbbell in the opposite hand.",
+    "Lean your upper body forward, free leg straight back, hips level.",
+    "Return to standing with your standing leg."
+   ]
+  },
+  "kb_swing": {
+   "anleitung": [
+    "Feet wide, kettlebell in front of you, back straight.",
+    "Swing the kettlebell between your legs, hips back.",
+    "Drive your hips forward explosively; your arms only guide the kettlebell to chest height."
+   ]
+  },
+  "lh_kreuzheben": {
+   "anleitung": [
+    "Feet hip-width apart, bar over the middle of your feet, grip just outside your knees.",
+    "Back straight, chest up, pull the bar up close to your body.",
+    "Stand tall at the top, then put it down with control, keeping your back straight."
+   ]
+  },
+  "superman": {
+   "anleitung": [
+    "Lie on your stomach, arms stretched forward, eyes on the floor.",
+    "Lift your arms, chest and legs slightly at the same time, glutes tight.",
+    "Hold briefly, then lower slowly."
+   ]
+  },
+  "donkey_kicks": {
+   "anleitung": [
+    "On all fours, hands under your shoulders, knees under your hips.",
+    "Push one bent leg up with the sole of your foot towards the ceiling.",
+    "Don't arch your back, return slowly; finish all reps, then switch sides."
+   ]
+  },
+  "hip_thrust": {
+   "anleitung": [
+    "Shoulder blades on the edge of a raised surface, feet hip-width apart on the floor.",
+    "Push your hips up until your body is straight from knees to shoulders.",
+    "Squeeze your glutes at the top, then lower slowly."
+   ]
+  },
+  "rdl_einbeinig": {
+   "anleitung": [
+    "Stand on one leg, knee slightly bent.",
+    "Lean your upper body forward while the free leg goes straight back, back straight.",
+    "Use the back of your standing leg to return to standing."
+   ]
+  },
+  "glute_bridge_einbeinig": {
+   "name": "Single-Leg Glute Bridges (Hip Thrust from the Floor)",
+   "anleitung": [
+    "Lie on your back, one foot close to your glutes, the other leg raised and straight.",
+    "Push your hips up through your heel until your body is straight.",
+    "Squeeze your glutes at the top, lower slowly; then switch sides."
+   ]
+  },
+  "kh_glute_bridge": {
+   "name": "Dumbbell Glute Bridges (Hip Thrust from the Floor)",
+   "anleitung": [
+    "Lie on your back, feet close to your glutes, one dumbbell across your hips.",
+    "Push your hips up until your body is straight from knees to shoulders.",
+    "Squeeze your glutes at the top, then lower slowly."
+   ]
+  },
+  "kh_kreuzheben": {
+   "anleitung": [
+    "Dumbbells in front of your shins, hips back, back straight.",
+    "Push up with your legs, keeping the dumbbells close to your body.",
+    "Squeeze your glutes at the top, then return to the floor with control."
+   ]
+  },
+  "kh_swing": {
+   "anleitung": [
+    "Hold one dumbbell with both hands at the end of the handle, feet shoulder-width apart.",
+    "Push your hips back as the dumbbell swings between your legs.",
+    "Drive your hips forward powerfully so the dumbbell swings to chest height."
+   ]
+  },
+  "lh_rdl": {
+   "anleitung": [
+    "Bar in front of your thighs, hands shoulder-width apart, knees slightly bent.",
+    "Push your hips back as the bar glides down along your legs, back straight.",
+    "When you feel a strong stretch in the back of your thighs, drive your hips forward to stand up."
+   ]
+  },
+  "kb_kreuzheben": {
+   "anleitung": [
+    "Kettlebell between your feet, hips back, back straight.",
+    "Grip it with both hands and push up to standing with your legs.",
+    "Squeeze your glutes at the top, then return to the floor with control."
+   ]
+  },
+  "clamshells": {
+   "anleitung": [
+    "Lie on your side, mini band above your knees, knees and hips bent.",
+    "Keep your heels together and open the upper knee without tilting your pelvis.",
+    "Close slowly; finish all reps, then switch sides."
+   ]
+  },
+  "band_walks": {
+   "anleitung": [
+    "Mini band above your knees or ankles, squat down slightly.",
+    "Step sideways without bringing your feet fully together, so the band stays tight.",
+    "Same number of steps to the right and left, upper body still."
+   ]
+  },
+  "nordic_curl": {
+   "anleitung": [
+    "Kneel and secure your feet under a heavy piece of furniture.",
+    "Body straight, sink forward as slowly as you can.",
+    "Catch yourself with your hands and push off, helping as little as needed."
+   ]
+  },
+  "sliding_leg_curl_einbeinig": {
+   "anleitung": [
+    "Lie on your back, one heel on a towel, the other leg raised.",
+    "Hips up, slowly slide your heel away from you.",
+    "Pull your heel back towards your glutes, keeping your hips up; then switch sides."
+   ]
+  },
+  "dead_bug": {
+   "anleitung": [
+    "Lie on your back, arms straight up, knees bent 90 degrees above your hips.",
+    "Slowly extend the opposite arm and leg while your lower back stays on the floor.",
+    "Return and switch sides."
+   ]
+  },
+  "plank": {
+   "anleitung": [
+    "Forearms under your shoulders, body straight from heels to head.",
+    "Tighten your abs and glutes and don't let your hips sag.",
+    "Breathe calmly and hold."
+   ]
+  },
+  "seitstuetz": {
+   "anleitung": [
+    "Support yourself sideways on one forearm, elbow under your shoulder.",
+    "Lift your hips so your body forms a straight line.",
+    "Hold, then switch sides."
+   ]
+  },
+  "band_pallof": {
+   "anleitung": [
+    "Anchor the band to your side at chest height, handle in front of your chest.",
+    "Extend your arms straight forward without letting your body rotate.",
+    "Hold briefly, then return to your chest. Do both sides."
+   ]
+  },
+  "kh_russian_twist": {
+   "anleitung": [
+    "Sit with your knees bent, lean back slightly, dumbbell in front of your chest.",
+    "Rotate your upper body to the side and bring the dumbbell next to your hip.",
+    "Rotate to the other side, keeping your back straight."
+   ]
+  },
+  "hollow_hold": {
+   "anleitung": [
+    "Lie on your back and press your lower back into the floor.",
+    "Lift your shoulders and straight legs slightly, arms stretched back.",
+    "Hold, keeping your lower back on the floor. Easier: bend your knees."
+   ]
+  },
+  "haengendes_knieheben": {
+   "anleitung": [
+    "Hang from the bar, shoulders active.",
+    "Pull your knees to your chest without swinging.",
+    "Lower slowly."
+   ]
+  },
+  "haengendes_beinheben": {
+   "anleitung": [
+    "Hang from the bar, legs straight.",
+    "Raise your straight legs until they are at least horizontal.",
+    "Lower slowly, without momentum."
+   ]
+  },
+  "crunches": {
+   "anleitung": [
+    "Lie on your back, knees bent, hands at your temples.",
+    "Roll your shoulders off the floor while your lower back stays down.",
+    "Hold briefly and return slowly; don't pull on your head."
+   ]
+  },
+  "bird_dog": {
+   "anleitung": [
+    "On all fours, back straight.",
+    "Stretch out one arm and the opposite leg while your pelvis stays still.",
+    "Hold briefly, return, then do the other side."
+   ]
+  },
+  "heel_touches": {
+   "anleitung": [
+    "Lie on your back, knees bent, shoulders slightly raised.",
+    "Alternate tapping each heel with the hand on the same side.",
+    "Keep your shoulders up the whole time."
+   ]
+  },
+  "situps": {
+   "anleitung": [
+    "Lie on your back, knees bent, feet on the floor.",
+    "Roll your upper body up to sitting, one vertebra at a time.",
+    "Slowly roll back down, without momentum."
+   ]
+  },
+  "reverse_crunches": {
+   "anleitung": [
+    "Lie on your back, legs bent and raised, arms next to your body.",
+    "Curl your pelvis up and pull your knees towards your chest.",
+    "Lower slowly without swinging your legs."
+   ]
+  },
+  "bicycle_crunches": {
+   "anleitung": [
+    "Lie on your back, hands at your temples, legs raised.",
+    "Rotate your elbow to the opposite knee while the other leg extends.",
+    "Switch sides slowly and with control."
+   ]
+  },
+  "russian_twist": {
+   "anleitung": [
+    "Sit leaning back slightly, feet on the floor or raised.",
+    "Rotate your upper body to one side, hands next to your hip.",
+    "Rotate to the other side, keeping your back straight."
+   ]
+  },
+  "beinheben_liegend": {
+   "anleitung": [
+    "Lie on your back, hands under your glutes, legs straight.",
+    "Raise your straight legs until they are vertical.",
+    "Lower slowly, keeping your lower back on the floor."
+   ]
+  },
+  "flutter_kicks": {
+   "anleitung": [
+    "Lie on your back, hands under your glutes, straight legs just above the floor.",
+    "Move your legs up and down alternately in small, quick movements.",
+    "Keep your lower back on the floor."
+   ]
+  },
+  "plank_shoulder_taps": {
+   "anleitung": [
+    "High plank, feet slightly wider, body straight.",
+    "Tap your opposite shoulder with one hand.",
+    "Alternate sides, keeping your hips still and level."
+   ]
+  },
+  "kh_crunches": {
+   "anleitung": [
+    "Lie on your back, knees bent, hold one dumbbell on your chest with both hands.",
+    "Roll your shoulders off the floor while your lower back stays down.",
+    "Hold briefly, then return slowly."
+   ]
+  },
+  "kh_woodchops": {
+   "anleitung": [
+    "Hold one dumbbell with both hands next to your hip, feet shoulder-width apart.",
+    "Bring the dumbbell diagonally up over the opposite shoulder, rotating your torso.",
+    "Return with control; finish all reps, then switch sides."
+   ]
+  },
+  "v_ups": {
+   "anleitung": [
+    "Lie on your back, arms overhead, legs straight.",
+    "Lift your upper body and legs at the same time, hands to your feet.",
+    "Lower slowly without fully resting on the floor."
+   ]
+  },
+  "hollow_rocks": {
+   "anleitung": [
+    "Hollow hold position: lower back on the floor, arms and legs straight and raised.",
+    "Rock your whole body back and forth like a rocking chair.",
+    "Keep your shape fixed; only your body rolls."
+   ]
+  },
+  "turkish_get_up": {
+   "anleitung": [
+    "Lie on your back, kettlebell above your shoulder with a straight arm, eyes on the kettlebell.",
+    "Step by step, stand up via elbow, hand and knee, keeping your arm vertical.",
+    "Slowly return in reverse order; finish all reps, then switch sides."
+   ]
+  },
+  "toes_to_bar": {
+   "anleitung": [
+    "Hang from the bar, arms straight, shoulders active.",
+    "Raise your straight legs until your feet touch the bar.",
+    "Lower slowly without swinging."
+   ]
+  },
+  "band_curls": {
+   "anleitung": [
+    "Stand on the middle of the band, handles in an underhand grip.",
+    "Curl your hands to your shoulders, elbows staying at your sides.",
+    "Lower slowly."
+   ]
+  },
+  "kh_curls": {
+   "anleitung": [
+    "Dumbbells at your sides, palms facing forward.",
+    "Curl the dumbbells to your shoulders, elbows staying at your sides.",
+    "Lower slowly, no momentum from your back."
+   ]
+  },
+  "hammer_curls": {
+   "anleitung": [
+    "Dumbbells at your sides, palms facing each other.",
+    "Curl to your shoulders, elbows at your sides.",
+    "Lower slowly."
+   ]
+  },
+  "konzentrationscurl": {
+   "anleitung": [
+    "Sit and brace your elbow against the inside of your thigh.",
+    "Curl the dumbbell to your shoulder.",
+    "Lower slowly until your arm is almost straight."
+   ]
+  },
+  "schraegbank_curls": {
+   "anleitung": [
+    "Lie back on the incline bench, arms hanging straight down.",
+    "Curl the dumbbells to your shoulders, keeping your upper arms vertical.",
+    "Lower slowly."
+   ]
+  },
+  "lh_curls": {
+   "anleitung": [
+    "Hold the bar with an underhand grip at shoulder width, elbows at your sides.",
+    "Curl to your chest.",
+    "Lower slowly, without momentum."
+   ]
+  },
+  "ringe_curls": {
+   "anleitung": [
+    "Hold the rings, palms up, lean back at an angle, body straight.",
+    "Bend only your elbows and pull your hands to your forehead.",
+    "Extend slowly, keeping your elbows in front."
+   ]
+  },
+  "band_trizeps": {
+   "anleitung": [
+    "Anchor the band overhead, elbows at your sides, forearms horizontal.",
+    "Push your forearms down until your arms are straight.",
+    "Return slowly without moving your elbows."
+   ]
+  },
+  "kh_kickback": {
+   "anleitung": [
+    "Bend forward, back straight, upper arm parallel to your body.",
+    "Extend your forearm back.",
+    "Return slowly, keeping your upper arm still."
+   ]
+  },
+  "bank_dips": {
+   "anleitung": [
+    "Hands on the edge behind you, legs in front.",
+    "Bend your elbows back until your upper arms are about horizontal.",
+    "Push up. Easier with bent knees."
+   ]
+  },
+  "kh_trizeps_ueberkopf": {
+   "anleitung": [
+    "Hold one dumbbell overhead with both hands.",
+    "Lower it behind your head, elbows pointing forward and staying close.",
+    "Extend back up."
+   ]
+  },
+  "kh_trizeps_liegend": {
+   "anleitung": [
+    "Lie on the bench, dumbbells above your chest with straight arms.",
+    "Bend only your forearms and lower the dumbbells next to your head.",
+    "Extend back up, keeping your upper arms still."
+   ]
+  },
+  "diamond_liegestuetz": {
+   "anleitung": [
+    "Hands under your chest, thumbs and index fingers forming a diamond.",
+    "Lower your chest to your hands, elbows close to your body.",
+    "Push up, keeping your body straight."
+   ]
+  },
+  "band_trizeps_ueberkopf": {
+   "anleitung": [
+    "Secure the band under one foot or behind your back, hold the end behind your head with both hands.",
+    "Elbows pointing up, extend your arms upward.",
+    "Return slowly until you feel a good stretch in your triceps."
+   ]
+  },
+  "enge_liegestuetz": {
+   "anleitung": [
+    "Hands shoulder-width apart or closer, fingers pointing forward.",
+    "Lower yourself, keeping your elbows tight to your body.",
+    "Push up powerfully, keeping your body straight."
+   ]
+  },
+  "tisch_trizepsstrecken": {
+   "anleitung": [
+    "Hands on the table edge, step back, body straight at an angle.",
+    "Bend only your elbows and lower your forehead towards the table edge.",
+    "Extend your arms to push back, keeping your elbows close."
+   ]
+  },
+  "ringe_trizeps": {
+   "anleitung": [
+    "Rings in front of your body, lean forward at an angle, body straight.",
+    "Bend only your elbows so your hands move towards your forehead.",
+    "Extend your arms and push back to the angled position."
+   ]
+  },
+  "band_pull_apart": {
+   "anleitung": [
+    "Hold the band in front of you at shoulder height, hands shoulder-width apart.",
+    "Pull the band apart with straight arms until it touches your chest.",
+    "Return slowly, shoulders down."
+   ]
+  },
+  "band_seitheben": {
+   "anleitung": [
+    "Stand on the band, handles at your sides.",
+    "Raise your slightly bent arms out to the sides to shoulder height.",
+    "Lower slowly."
+   ]
+  },
+  "kh_seitheben": {
+   "anleitung": [
+    "Dumbbells at your sides, elbows slightly bent.",
+    "Raise them out to the sides to shoulder height, leading with your elbows.",
+    "Lower slowly, don't swing."
+   ]
+  },
+  "kh_reverse_flys": {
+   "anleitung": [
+    "Bend forward, back straight, dumbbells hanging below your chest.",
+    "Open your slightly bent arms up and out to the sides, shoulder blades together.",
+    "Lower slowly."
+   ]
+  },
+  "prone_ytw": {
+   "anleitung": [
+    "Lie on your stomach, forehead just above the floor, thumbs pointing up.",
+    "Raise your arms as a Y, T and W in turn, pulling your shoulder blades back and down.",
+    "Hold each shape briefly; one round of Y, T, W is one rep."
+   ]
+  },
+  "kh_shrugs": {
+   "anleitung": [
+    "Hold the dumbbells at your sides, stand upright.",
+    "Pull your shoulders straight up towards your ears, don't roll them.",
+    "Hold briefly, then lower slowly."
+   ]
+  },
+  "kh_frontheben": {
+   "anleitung": [
+    "Dumbbells in front of your thighs, arms slightly bent.",
+    "Raise your arms in front to shoulder height, without momentum.",
+    "Lower slowly."
+   ]
+  },
+  "kh_upright_rows": {
+   "anleitung": [
+    "Dumbbells in front of your thighs, stand upright.",
+    "Pull your elbows out and up to about shoulder height, keeping the dumbbells close to your body.",
+    "Lower slowly; only go as high as feels comfortable in your shoulders."
+   ]
+  },
+  "kh_flys": {
+   "anleitung": [
+    "Lie on the bench, dumbbells above your chest, arms slightly bent.",
+    "Lower your arms to the sides in a wide arc until you feel a good stretch in your chest.",
+    "Return up in the same arc, keeping the angle of your elbows the same."
+   ]
+  },
+  "kh_boden_flys": {
+   "anleitung": [
+    "Lie on the floor, knees bent, dumbbells above your chest, arms slightly bent.",
+    "Lower your arms to the sides in an arc until your upper arms touch the floor.",
+    "Return up in the same arc and squeeze your chest."
+   ]
+  },
+  "band_flys": {
+   "anleitung": [
+    "Anchor the band at chest height behind you, one end in each hand, step forward.",
+    "With slightly bent arms, bring your hands together in front of your chest in a wide arc.",
+    "Return slowly until you feel a stretch in your chest."
+   ]
+  },
+  "wadenheben": {
+   "anleitung": [
+    "Balls of your feet on a step, heels free.",
+    "Raise your heels as high as possible and hold briefly at the top.",
+    "Slowly lower your heels below the step."
+   ]
+  },
+  "wadenheben_einbeinig": {
+   "anleitung": [
+    "Ball of one foot on the step, hold on lightly.",
+    "Raise your heel all the way up and hold briefly at the top.",
+    "Slowly lower it all the way down."
+   ]
+  },
+  "kh_wadenheben": {
+   "anleitung": [
+    "Dumbbell in one hand, balls of your feet on the step.",
+    "Raise your heels high and hold briefly at the top.",
+    "Slowly lower them all the way down."
+   ]
+  },
+  "kh_wadenheben_sitzend": {
+   "anleitung": [
+    "Sit on a bench or chair, dumbbells on your knees, balls of your feet on a step.",
+    "Raise your heels as high as possible.",
+    "Slowly lower them until you feel a stretch in your calves."
+   ]
+  },
+  "hampelmann": {
+   "anleitung": [
+    "Stand upright, arms at your sides.",
+    "Jump your legs apart and bring your arms overhead.",
+    "Jump back, relaxed and at a brisk pace."
+   ]
+  },
+  "high_knees": {
+   "anleitung": [
+    "Run on the spot.",
+    "Pull your knees up to hip height and land on the balls of your feet.",
+    "Move your arms with you, upper body upright."
+   ]
+  },
+  "mountain_climbers": {
+   "anleitung": [
+    "Pushup position, hands under your shoulders.",
+    "Pull your knees to your chest alternately and quickly.",
+    "Keep your hips low and your shoulders over your hands."
+   ]
+  },
+  "seilspringen": {
+   "anleitung": [
+    "Elbows at your sides, turn the rope from your wrists.",
+    "Jump low on the balls of your feet.",
+    "Stay relaxed and keep a steady rhythm."
+   ]
+  },
+  "skater": {
+   "anleitung": [
+    "Jump sideways onto one leg while the other leg crosses behind.",
+    "Land softly, knee over your foot.",
+    "Jump to the other side."
+   ]
+  },
+  "sprung_kniebeuge": {
+   "anleitung": [
+    "Squat until your thighs are about horizontal.",
+    "Jump up explosively.",
+    "Land softly and go straight into the next squat."
+   ]
+  },
+  "burpees": {
+   "anleitung": [
+    "From standing, squat down and put your hands on the floor.",
+    "Jump your feet back into a pushup position, optionally do a pushup.",
+    "Bring your feet back to your hands and jump up."
+   ]
+  },
+  "kh_thruster": {
+   "anleitung": [
+    "Dumbbells at shoulder height, squat down.",
+    "Push up out of the squat and press the dumbbells straight overhead.",
+    "Dumbbells back to your shoulders, then the next squat."
+   ]
+  },
+  "butt_kicks": {
+   "anleitung": [
+    "Jog lightly on the spot.",
+    "Pull your heels to your glutes alternately.",
+    "Move your arms with you at a brisk pace."
+   ]
+  },
+  "plank_jacks": {
+   "anleitung": [
+    "High plank, body straight.",
+    "Jump both legs out and back together at the same time.",
+    "Keep your hips still and at shoulder height."
+   ]
+  },
+  "inchworms": {
+   "anleitung": [
+    "From standing, bend forward and place your hands in front of your feet.",
+    "Walk your hands forward into a high plank.",
+    "Walk your hands back and stand up."
+   ]
+  },
+  "squat_thrusts": {
+   "anleitung": [
+    "From standing, squat down, hands in front of your feet.",
+    "Jump your legs back into a pushup position.",
+    "Jump back into the squat and stand up."
+   ]
+  },
+  "kb_clean": {
+   "anleitung": [
+    "Kettlebell between your feet, hips back, back straight.",
+    "Drive your hips to pull it up; the kettlebell rolls around your wrist to rest in front of your shoulder.",
+    "Swing it back between your legs; finish all reps, then switch sides."
+   ]
+  },
+  "jumping_lunges": {
+   "anleitung": [
+    "Go into a lunge, upper body upright.",
+    "Jump up powerfully and switch legs in the air.",
+    "Land softly in a lunge and keep going."
+   ]
+  },
+  "kh_snatch": {
+   "anleitung": [
+    "Dumbbell between your feet, hips back, back straight.",
+    "Drive your hips to pull it up explosively and extend it overhead in one movement.",
+    "Return with control; finish all reps, then switch sides."
+   ]
+  },
+  "kh_clean_press": {
+   "anleitung": [
+    "Dumbbells in front of your thighs, hips slightly back.",
+    "Drive your hips to bring them to your shoulders, catching them with slightly bent knees.",
+    "Press overhead, then return to your thighs with control."
+   ]
+  },
+  "tuck_jumps": {
+   "anleitung": [
+    "Stand shoulder-width apart and swing your arms with you.",
+    "Jump up powerfully and pull your knees to your chest.",
+    "Land softly and jump again right away."
+   ]
+  },
+  "devil_press": {
+   "anleitung": [
+    "Hands on the dumbbells, do a pushup until your chest touches the floor.",
+    "Jump your feet to the dumbbells.",
+    "Swing the dumbbells between your legs and up overhead in one movement."
+   ]
+  }
+ },
+ "aufwaermen": {
+  "Arm Circles": [
+   "Stand upright, arms stretched out to the sides at shoulder height.",
+   "Start with small circles and slowly make them bigger.",
+   "First forwards, then the same number backwards; keep your shoulders down."
+  ],
+  "Backward Shoulder Circles": [
+   "Stand upright, arms hanging loosely at your sides.",
+   "Pull your shoulders to your ears, then circle back and down.",
+   "Make slow, big circles and briefly squeeze your shoulder blades together at the back."
+  ],
+  "Leg Swings": [
+   "Stand sideways to a wall and support yourself with one hand.",
+   "Swing your outer leg loosely back and forth, keeping your upper body still.",
+   "Start small and slowly swing further, then switch sides."
+  ],
+  "Wall Slides": [
+   "Back against the wall, with the back of your head, shoulders and glutes touching it.",
+   "Forearms and backs of your hands on the wall, elbows bent about 90 degrees.",
+   "Slowly slide your arms up the wall and back down without losing contact."
+  ],
+  "Scapula Squeezes": [
+   "Stand or sit upright, arms relaxed, elbows at your sides.",
+   "Pull your shoulder blades back and down as if holding a pencil between them.",
+   "Hold briefly and release; don't shrug your shoulders."
+  ],
+  "Lunges with Twist": [
+   "Take a big step forward into a lunge, back knee just above the floor.",
+   "Rotate your upper body towards your front leg, keeping your hips and knee aligned.",
+   "Rotate back, return to standing and repeat with the other leg."
+  ],
+  "Good Mornings": [
+   "Stand hip-width apart, hands behind your head, knees slightly bent.",
+   "With a straight back, push your hips back and lean your upper body forward.",
+   "When the back of your legs feels tight, use your hips to stand back up."
+  ],
+  "Kneeling Hip Flexor Stretch": [
+   "Kneel on one knee, the other foot in front at a right angle; put a cushion under your knee if needed.",
+   "Tuck your pelvis slightly, squeeze your glutes, upper body upright.",
+   "Slowly push your hips forward until you feel a stretch at the front of the hip of your back leg, and hold."
+  ],
+  "Cat-Cow": [
+   "On all fours: hands under your shoulders, knees under your hips.",
+   "Breathe out and round your back, chin to your chest.",
+   "Breathe in, let your belly sink, lift your chest and look forward; alternate slowly."
+  ]
+ },
+ "utensilien": {
+  "KH": "Dumbbells",
+  "BANK": "Flat bench",
+  "SCHRAEG": "Adjustable bench (incline)",
+  "STANGE": "Pull-up bar",
+  "BAND": "Resistance bands (long)",
+  "ANKER": "Door anchor for bands",
+  "MINI": "Mini bands (loops)",
+  "KB": "Kettlebell",
+  "LH": "Barbell with plates",
+  "DIP": "Dip bars",
+  "RINGE": "Rings / suspension trainer",
+  "SEIL": "Jump rope",
+  "TISCH": "Sturdy table",
+  "ERH": "Raised surface (chair, box, step)",
+  "GRIFFE": "Pushup handles",
+  "RUCKSACK": "Weighted backpack"
+ },
+ "zirkel": {
+  "sprint": "Sprint",
+  "fundament": "Foundation",
+  "leiter": "Ladder",
+  "kraftprobe": "Strength Test",
+  "ausdauer": "Endurance"
+ }
+}

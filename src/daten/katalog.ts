@@ -1,6 +1,8 @@
 // Lädt und prüft den mitgelieferten Katalog (docs/katalog.json, wird beim Build eingebunden).
 import katalogDatei from '../../docs/katalog.json';
+import englisch from '../../docs/katalog_en.json';
 import type { KatalogDatei } from '../logik/typen';
+import { SPRACHE } from '../sprache';
 import { katalogSchema } from './schemas';
 
 export function pruefeKatalog(roh: unknown): KatalogDatei {
@@ -37,4 +39,25 @@ export function pruefeKatalog(roh: unknown): KatalogDatei {
   return katalog;
 }
 
-export const KATALOG: KatalogDatei = pruefeKatalog(katalogDatei);
+// Englische Texte über den deutschen Katalog legen. IDs, Hinweise der Zirkel und Aufwärmzeilen bleiben, weil die
+// Planung damit rechnet; die Aufwärmzeilen übersetzt erst die Anzeige (`aufwaermText`).
+export function aufEnglisch(k: KatalogDatei): KatalogDatei {
+  const uebungen: Record<string, { name?: string; anleitung: string[] }> = englisch.uebungen;
+  const utensilien: Record<string, string> = englisch.utensilien;
+  const zirkel: Record<string, string> = englisch.zirkel;
+  const aufwaermen: Record<string, string[]> = englisch.aufwaermen;
+  return {
+    ...k,
+    uebungen: k.uebungen.map((u) => ({ ...u, ...uebungen[u.id] })),
+    utensilien: k.utensilien.map((u) => ({ ...u, name: utensilien[u.id] ?? u.name })),
+    zirkel: k.zirkel.map((x) => ({ ...x, name: zirkel[x.id] ?? x.name })),
+    aufwaermen: {
+      ...k.aufwaermen,
+      anleitungen: Object.fromEntries(Object.entries(k.aufwaermen.anleitungen ?? {})
+        .map(([name, a]) => [name, aufwaermen[name] ? { ...a, anleitung: aufwaermen[name] } : a])),
+    },
+  };
+}
+
+const deutsch = pruefeKatalog(katalogDatei);
+export const KATALOG: KatalogDatei = SPRACHE === 'en' ? aufEnglisch(deutsch) : deutsch;

@@ -6,6 +6,7 @@ import type { AppZustand, Einheit } from '../logik/typen';
 import { uebungVon } from '../logik/verlauf';
 import { Icon } from './Icon';
 import { detailText, lastText, vorgabeText } from './texte';
+import { tr } from '../sprache';
 
 export function UebungsListe({ z, einheit, onTauschen }: {
   z: AppZustand; einheit: Einheit; onTauschen?: (block: number, position: number) => void;
@@ -15,7 +16,7 @@ export function UebungsListe({ z, einheit, onTauschen }: {
   return (
     <ul className="flex flex-col">
       {einheit.bloecke.map((b, bi) => {
-        const label = b.typ === 'supersatz' ? `Kombi ${String.fromCharCode(65 + kombi++)}` : undefined;
+        const label = b.typ === 'supersatz' ? `${tr('Kombi ', 'Combo ')}${String.fromCharCode(65 + kombi++)}` : undefined;
         return (
           <li key={bi} className="border-b border-linie py-2 first:pt-0 last:border-b-0 last:pb-0">
             {label && <p className="text-hinweis font-bold tracking-wide text-akzent uppercase">{label}</p>}
@@ -30,10 +31,10 @@ export function UebungsListe({ z, einheit, onTauschen }: {
                   <li key={pi} className="flex items-center gap-3 py-1">
                     <span className="flex-1">
                       <span className="block text-basis font-semibold">{u.name}</span>
-                      <span className="block text-hinweis text-gedaempft">{detail}{p.langsam ? ' · 3 Sek. absenken' : ''}{p.abwechslungFuer ? ' · Abwechslung' : ''}</span>
+                      <span className="block text-hinweis text-gedaempft">{detail}{p.langsam ? tr(' · 3 Sek. absenken', ' · lower for 3 sec') : ''}{p.abwechslungFuer ? tr(' · Abwechslung', ' · variety') : ''}</span>
                     </span>
                     {onTauschen && !p.istMaxTest && kannTauschen(einheit, bi, pi) && (
-                      <button type="button" aria-label={`${u.name} tauschen`} onClick={() => onTauschen(bi, pi)}
+                      <button type="button" aria-label={tr(`${u.name} tauschen`, `Swap ${u.name}`)} onClick={() => onTauschen(bi, pi)}
                         className="flex size-touch shrink-0 items-center justify-center text-gedaempft">
                         <Icon name="tauschen" groesse={22} />
                       </button>

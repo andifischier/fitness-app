@@ -5,6 +5,7 @@ import { neueId } from './einstellungen';
 import { alleUebungen, istGesperrt, platzReicht, uebungMoeglich } from './equipment';
 import type { AppZustand, EigenesWorkout, Einstellungen, Uebung } from './typen';
 import { einstellungenVon, uebungVon } from './verlauf';
+import { tr } from '../sprache';
 
 export type WorkoutEintrag = EigenesWorkout['uebungen'][number];
 
@@ -62,12 +63,12 @@ export function waehlbareUebungen(z: AppZustand): Uebung[] {
 export function pruefeWorkout(z: AppZustand, w: EigenesWorkout): string[] {
   const fehler: string[] = [];
   const name = w.name.trim();
-  if (name === '') fehler.push('Gib dem Workout einen Namen.');
+  if (name === '') fehler.push(tr('Gib dem Workout einen Namen.', 'Give the workout a name.'));
   else if (workoutsVon(z).some((x) => x.id !== w.id && x.name.trim().toLowerCase() === name.toLowerCase())) {
-    fehler.push('Ein Workout mit diesem Namen gibt es schon.');
+    fehler.push(tr('Ein Workout mit diesem Namen gibt es schon.', 'A workout with this name already exists.'));
   }
-  if (w.uebungen.length === 0) fehler.push('Füge mindestens eine Übung hinzu.');
-  if (w.uebungen.some((x) => !uebungVon(z, x.uebungId))) fehler.push('Eine Übung gibt es nicht mehr. Entferne sie.');
+  if (w.uebungen.length === 0) fehler.push(tr('Füge mindestens eine Übung hinzu.', 'Add at least one exercise.'));
+  if (w.uebungen.some((x) => !uebungVon(z, x.uebungId))) fehler.push(tr('Eine Übung gibt es nicht mehr. Entferne sie.', 'One of the exercises no longer exists. Remove it.'));
   return fehler;
 }
 

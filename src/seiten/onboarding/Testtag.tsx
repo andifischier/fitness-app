@@ -18,6 +18,7 @@ import { Technik } from '../../ui/technik';
 import { lastTeile } from '../../ui/texte';
 import { Stoppuhr, Zaehler } from '../../ui/zaehler';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
+import { tr } from '../../sprache';
 
 export function TesttagSeite() {
   const z = useZustand();
@@ -73,22 +74,22 @@ function Ablauf({ z, start }: { z: AppZustand; start: Einheit }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-seite pt-4 pb-8">
       <header className="flex items-center gap-3">
-        <Link to="/onboarding/5" aria-label="Testtag abbrechen" className="-ml-3 flex size-touch items-center justify-center"
-          onClick={(ev) => { if (!window.confirm('Testtag abbrechen? Die Ergebnisse gehen verloren.')) ev.preventDefault(); }}>
+        <Link to="/onboarding/5" aria-label={tr('Testtag abbrechen', 'Cancel test day')} className="-ml-3 flex size-touch items-center justify-center"
+          onClick={(ev) => { if (!window.confirm(tr('Testtag abbrechen? Die Ergebnisse gehen verloren.', 'Cancel the test day? Your results will be lost.'))) ev.preventDefault(); }}>
           <Icon name="kreuz" />
         </Link>
         <p className="flex-1 text-center text-basis text-gedaempft">
-          {schritt < 0 ? 'Aufwärmen' : `Test ${schritt + 1} von ${positionen.length}`}
+          {schritt < 0 ? tr('Aufwärmen', 'Warm-up') : tr(`Test ${schritt + 1} von ${positionen.length}`, `Test ${schritt + 1} of ${positionen.length}`)}
         </p>
         <span className="size-touch" />
       </header>
       <div className="mt-3 h-1 rounded-full bg-linie">
         <div className="h-1 rounded-full bg-akzent" style={{ width: `${((schritt + 1) / (positionen.length + 1)) * 100}%` }} />
       </div>
-      {fehler && <p role="alert" className="mt-4 font-semibold">Speichern hat nicht geklappt. Bitte versuche es noch einmal.</p>}
+      {fehler && <p role="alert" className="mt-4 font-semibold">{tr('Speichern hat nicht geklappt. Bitte versuche es noch einmal.', "Saving didn't work. Please try again.")}</p>}
       {schritt < 0 && (
         <AufwaermSchritte key={aufwaermNr} z={z} zeilen={start.aufwaermen} nr={aufwaermNr} onNr={setAufwaermNr}
-          onFertig={() => setSchritt(0)} hinweisEnde="Danach geht es mit den Tests los." />
+          onFertig={() => setSchritt(0)} hinweisEnde={tr('Danach geht es mit den Tests los.', 'After this, the tests begin.')} />
       )}
       {p && u && !p.istLasttest && (
         <Test key={schritt} u={u} e={einstellungenAus(z)}
@@ -115,22 +116,22 @@ function Test({ u, e, inSek, mitHaengen, onErledigt }: {
   };
   return (
     <div className="mt-8 flex flex-1 flex-col">
-      <p className="text-hinweis font-bold tracking-wide text-akzent uppercase">Max-Test</p>
-      <h1 className="mt-1 text-titel font-extrabold">{haengen !== undefined ? 'Hängen an der Stange' : u.name}</h1>
+      <p className="text-hinweis font-bold tracking-wide text-akzent uppercase">{tr('Max-Test', 'Max test')}</p>
+      <h1 className="mt-1 text-titel font-extrabold">{haengen !== undefined ? tr('Hängen an der Stange', 'Hang from the bar') : u.name}</h1>
       {haengen === undefined && <Technik e={e} u={u} />}
       <div className="mt-4 rounded-karte border border-rand bg-flaeche p-5 text-basis">
         {haengen !== undefined
-          ? 'Keinen Pullup geschafft. Häng dich mit gestreckten Armen an die Stange und halte so lange wie möglich.'
+          ? tr('Keinen Pullup geschafft. Häng dich mit gestreckten Armen an die Stange und halte so lange wie möglich.', 'No pullup completed. Hang from the bar with straight arms and hold for as long as possible.')
           : inSek
-            ? 'So lange halten, wie es sauber geht.'
-            : 'So viele saubere Wiederholungen wie möglich, ohne Pause.'}
+            ? tr('So lange halten, wie es sauber geht.', 'Hold for as long as your form stays clean.')
+            : tr('So viele saubere Wiederholungen wie möglich, ohne Pause.', 'As many clean reps as possible, without a break.')}
       </div>
       {zeigeSek
         ? <Stoppuhr key={haengen !== undefined ? 'haengen' : 'halten'} wert={haengen ?? wert}
             onChange={(s) => (haengen !== undefined ? setHaengen(s) : setWert(s))} />
         : <Zaehler wert={wert} onChange={setWert} />}
       <div className="mt-auto pt-8">
-        <Knopf onClick={erledigt}>Test erledigt</Knopf>
+        <Knopf onClick={erledigt}>{tr('Test erledigt', 'Test done')}</Knopf>
       </div>
     </div>
   );
@@ -149,43 +150,42 @@ function Lasttest({ z, ortId, p, u, onErledigt }: {
   const teile = lastTeile(u, { last });
   return (
     <div className="mt-8 flex flex-1 flex-col">
-      <p className="text-hinweis font-bold tracking-wide text-akzent uppercase">Gewichtstest</p>
+      <p className="text-hinweis font-bold tracking-wide text-akzent uppercase">{tr('Gewichtstest', 'Weight test')}</p>
       <h1 className="mt-1 text-titel font-extrabold">{u.name}</h1>
       <Technik e={einstellungenAus(z)} u={u} />
       <div className="mt-4 rounded-karte border border-rand bg-flaeche p-5">
-        <p className="text-basis text-gedaempft">Mit welchem Gewicht?</p>
+        <p className="text-basis text-gedaempft">{tr('Mit welchem Gewicht?', 'Which weight?')}</p>
         <div className="mt-1 flex items-center justify-between gap-3">
           <div>
             <p className="text-titel leading-tight font-extrabold">{teile?.gross}</p>
             {teile?.klein && <p className="text-basis text-gedaempft">{teile.klein}</p>}
           </div>
           <div className="flex gap-2">
-            <button type="button" aria-label="Leichter" disabled={pos <= 0} onClick={() => setLast(raster[pos - 1]!)}
+            <button type="button" aria-label={tr('Leichter', 'Easier')} disabled={pos <= 0} onClick={() => setLast(raster[pos - 1]!)}
               className="flex size-touch items-center justify-center rounded-xl border border-rand text-akzent disabled:text-rand">
               <span aria-hidden="true" className="text-screen font-bold">−</span>
             </button>
-            <button type="button" aria-label="Schwerer" disabled={pos < 0 || pos >= raster.length - 1} onClick={() => setLast(raster[pos + 1]!)}
+            <button type="button" aria-label={tr('Schwerer', 'Heavier')} disabled={pos < 0 || pos >= raster.length - 1} onClick={() => setLast(raster[pos + 1]!)}
               className="flex size-touch items-center justify-center rounded-xl border border-rand text-akzent disabled:text-rand">
               <Icon name="plus" groesse={20} />
             </button>
           </div>
         </div>
         <p className="mt-4 border-t border-linie pt-4 text-basis">
-          Wähle ein Gewicht, mit dem du etwa {von} bis {bis} Wiederholungen schaffst. Dann so viele saubere
-          Wiederholungen wie möglich, aufhören, wenn höchstens noch eine ginge.
+          {tr('Wähle ein Gewicht, mit dem du etwa', 'Choose a weight you can lift for about')} {von} {tr('bis', 'to')} {bis} {tr('Wiederholungen schaffst. Dann so viele saubere Wiederholungen wie möglich, aufhören, wenn höchstens noch eine ginge.', 'reps. Then do as many clean reps as possible and stop when you could do one more at most.')}
         </p>
       </div>
       <Zaehler wert={wert} onChange={setWert} />
       <div className="mt-auto pt-8">
-        <Knopf onClick={() => onErledigt({ wdh: wert, last })}>Test erledigt</Knopf>
+        <Knopf onClick={() => onErledigt({ wdh: wert, last })}>{tr('Test erledigt', 'Test done')}</Knopf>
       </div>
     </div>
   );
 }
 
 function ergebnisText(t: TestErgebnis): string {
-  if (t.haengenSek !== undefined) return `0 Wdh., ${t.haengenSek} Sek. hängen`;
-  return `${t.ergebnis} ${t.inSek ? 'Sek.' : 'Wdh.'}`;
+  if (t.haengenSek !== undefined) return tr(`0 Wdh., ${t.haengenSek} Sek. hängen`, `0 reps, ${t.haengenSek} sec hang`);
+  return `${t.ergebnis} ${t.inSek ? tr('Sek.', 'sec') : tr('Wdh.', 'reps')}`;
 }
 
 // Ergebnis des Testtags: je Test das Ergebnis, darunter Startübung und Startziel.
@@ -194,8 +194,8 @@ function Ergebnis({ z, einheit, onWeiter }: { z: AppZustand; einheit: Einheit; o
   const lasten = lasttestErgebnisse(z, einheit);
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-seite pt-12 pb-8">
-      <p className="text-basis font-semibold text-akzent">Testtag erledigt</p>
-      <h1 className="text-titel font-extrabold">Dein Start steht</h1>
+      <p className="text-basis font-semibold text-akzent">{tr('Testtag erledigt', 'Test day done')}</p>
+      <h1 className="text-titel font-extrabold">{tr('Dein Start steht', 'Your starting point is set')}</h1>
       <ul className="mt-6 flex flex-col gap-3">
         {liste.map((t) => (
           <li key={t.muster} className="rounded-karte border border-rand bg-flaeche p-5">
@@ -205,8 +205,8 @@ function Ergebnis({ z, einheit, onWeiter }: { z: AppZustand; einheit: Einheit; o
             </p>
             {t.start && (
               <p className="mt-2 text-basis text-gedaempft">
-                Start: {t.start.uebung.name} · Ziel {t.start.zielWdh}{t.start.uebung.bereich.einheit === 'Sek.' ? ' Sek.' : ''}
-                {lastAnzeige(z, t.start.uebung) === 'waehlen' ? ' · Gewicht wählst du im 1. Satz' : ''}
+                Start: {t.start.uebung.name} {tr('· Ziel', '· Target')} {t.start.zielWdh}{t.start.uebung.bereich.einheit === 'Sek.' ? tr(' Sek.', ' sec') : ''}
+                {lastAnzeige(z, t.start.uebung) === 'waehlen' ? tr(' · Gewicht wählst du im 1. Satz', ' · you choose the weight in set 1') : ''}
               </p>
             )}
           </li>
@@ -219,17 +219,17 @@ function Ergebnis({ z, einheit, onWeiter }: { z: AppZustand; einheit: Einheit; o
             </p>
             {t.start && (
               <p className="mt-2 text-basis text-gedaempft">
-                Start: {lastTeile(t.uebung, { last: t.start.last })?.gross} · Ziel {t.start.zielWdh}
+                Start: {lastTeile(t.uebung, { last: t.start.last })?.gross} {tr('· Ziel', '· Target')} {t.start.zielWdh}
               </p>
             )}
           </li>
         ))}
       </ul>
       {lasten.length > 0 && (
-        <div className="mt-4"><Hinweis>Für andere Hantelübungen schlägt die App ein Startgewicht aus diesen Tests vor.</Hinweis></div>
+        <div className="mt-4"><Hinweis>{tr('Für andere Hantelübungen schlägt die App ein Startgewicht aus diesen Tests vor.', 'For other dumbbell exercises, the app suggests a starting weight based on these tests.')}</Hinweis></div>
       )}
-      <div className="mt-4"><Hinweis>Erste Einheit ab morgen. Deine Woche planst du auf Heute.</Hinweis></div>
-      <div className="mt-auto pt-8"><Knopf onClick={onWeiter}>Zu Heute</Knopf></div>
+      <div className="mt-4"><Hinweis>{tr('Erste Einheit ab morgen. Deine Woche planst du auf Heute.', 'First session from tomorrow. You plan your week on Today.')}</Hinweis></div>
+      <div className="mt-auto pt-8"><Knopf onClick={onWeiter}>{tr('Zu Heute', 'Go to Today')}</Knopf></div>
     </main>
   );
 }

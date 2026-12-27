@@ -8,6 +8,7 @@ import {
   MUSTER_IDS, type AppZustand, type Einstellungen, type Muskel, type MuskelZustand, type MusterId, type Ort, type OrtEquipment,
   type Prioritaet, type Sterne, type Uebung, type Utensil,
 } from './typen';
+import { tr } from '../sprache';
 
 // ---------- Zahlen mit Dezimalkomma ----------
 
@@ -129,37 +130,37 @@ const positiv = (n: number | undefined) => n !== undefined && Number.isFinite(n)
 // Prüft Name und Pflichtangaben; ohne Fehler lässt sich der Ort speichern.
 export function pruefeOrt(ort: Ort, andereOrte: Ort[]): OrtFehler[] {
   const fehler: OrtFehler[] = [];
-  if (ort.name.trim() === '') fehler.push({ text: 'Gib dem Ort einen Namen.' });
+  if (ort.name.trim() === '') fehler.push({ text: tr('Gib dem Ort einen Namen.', 'Give the location a name.') });
   else if (andereOrte.some((o) => o.id !== ort.id && gleicherName(o.name, ort.name))) {
-    fehler.push({ text: 'Einen Ort mit diesem Namen gibt es schon.' });
+    fehler.push({ text: tr('Einen Ort mit diesem Namen gibt es schon.', 'A location with this name already exists.') });
   }
   for (const e of ort.equipment) {
     const id = e.utensilId;
     if (id === 'KH') {
       const k = e.kurzhanteln;
-      if (!k) fehler.push({ utensilId: id, text: 'Gib die Gewichte der Kurzhanteln an.' });
+      if (!k) fehler.push({ utensilId: id, text: tr('Gib die Gewichte der Kurzhanteln an.', 'Enter the weights of your dumbbells.') });
       else if (k.modus === 'verstellbar') {
         if (!positiv(k.minKg) || !positiv(k.maxKg) || !positiv(k.schrittKg)) {
-          fehler.push({ utensilId: id, text: 'Gib Min., Max. und Schritt der Kurzhanteln an.' });
+          fehler.push({ utensilId: id, text: tr('Gib Min., Max. und Schritt der Kurzhanteln an.', 'Enter min., max. and step for your dumbbells.') });
         } else if (k.minKg > k.maxKg) {
-          fehler.push({ utensilId: id, text: 'Bei den Kurzhanteln ist Min. größer als Max.' });
+          fehler.push({ utensilId: id, text: tr('Bei den Kurzhanteln ist Min. größer als Max.', 'For the dumbbells, min. is larger than max.') });
         }
       } else if (k.gewichteKg.length === 0 || !k.gewichteKg.every(positiv)) {
-        fehler.push({ utensilId: id, text: 'Gib die Gewichte der Kurzhantel-Paare an.' });
+        fehler.push({ utensilId: id, text: tr('Gib die Gewichte der Kurzhantel-Paare an.', 'Enter the weights of your dumbbell pairs.') });
       }
     }
     if ((id === 'BAND' || id === 'MINI') && !(e.bandStufen && e.bandStufen.length > 0)) {
-      fehler.push({ utensilId: id, text: id === 'BAND' ? 'Wähle die Stufen der Widerstandsbänder.' : 'Wähle die Stufen der Mini-Bänder.' });
+      fehler.push({ utensilId: id, text: id === 'BAND' ? tr('Wähle die Stufen der Widerstandsbänder.', 'Choose the levels of your resistance bands.') : tr('Wähle die Stufen der Mini-Bänder.', 'Choose the levels of your mini bands.') });
     }
     if (id === 'KB' && !(e.gewichteKg && e.gewichteKg.length > 0 && e.gewichteKg.every(positiv))) {
-      fehler.push({ utensilId: id, text: 'Gib die Gewichte der Kettlebells an.' });
+      fehler.push({ utensilId: id, text: tr('Gib die Gewichte der Kettlebells an.', 'Enter the weights of your kettlebells.') });
     }
     if (id === 'LH') {
       const l = e.langhantel;
       const stangeOk = l !== undefined && Number.isFinite(l.stangeKg) && l.stangeKg >= 0;
       const scheibenOk = l !== undefined && l.scheiben.length > 0
         && l.scheiben.every((s) => positiv(s.kg) && Number.isInteger(s.paare) && s.paare > 0);
-      if (!stangeOk || !scheibenOk) fehler.push({ utensilId: id, text: 'Gib Stange und Scheiben der Langhantel an.' });
+      if (!stangeOk || !scheibenOk) fehler.push({ utensilId: id, text: tr('Gib Stange und Scheiben der Langhantel an.', 'Enter the bar and plates of your barbell.') });
     }
   }
   return fehler;
@@ -212,15 +213,15 @@ export function neuesUtensil(z: AppZustand, name: string): Utensil {
 }
 
 export function pruefeUtensilName(z: AppZustand, name: string): string | undefined {
-  if (name.trim() === '') return 'Gib dem Utensil einen Namen.';
-  if (alleUtensilien(z).some((u) => gleicherName(u.name, name))) return 'Ein Utensil mit diesem Namen gibt es schon.';
+  if (name.trim() === '') return tr('Gib dem Utensil einen Namen.', 'Give the item a name.');
+  if (alleUtensilien(z).some((u) => gleicherName(u.name, name))) return tr('Ein Utensil mit diesem Namen gibt es schon.', 'An item with this name already exists.');
   return undefined;
 }
 
 // ---------- Eigene Übungen ----------
 
 export function youtubeSuche(name: string): string {
-  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name.trim()} richtige Ausführung`).replace(/%20/g, '+')}`;
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name.trim()} ${tr('richtige Ausführung', 'proper form')}`).replace(/%20/g, '+')}`;
 }
 
 // Entwurf aus einer Vorlage: alle Angaben übernommen, Name leer (Entscheidung 20.10.2026).
@@ -258,18 +259,18 @@ const ganz = (n: number) => Number.isInteger(n);
 export function pruefeEigeneUebung(z: AppZustand, entwurf: Uebung): string[] {
   const u = normalisiereUebung(entwurf);
   const fehler: string[] = [];
-  if (u.name === '') fehler.push('Gib der Übung einen Namen.');
+  if (u.name === '') fehler.push(tr('Gib der Übung einen Namen.', 'Give the exercise a name.'));
   else if (alleUebungen(z).some((x) => x.id !== u.id && gleicherName(x.name, u.name))) {
-    fehler.push('Eine Übung mit diesem Namen gibt es schon.');
+    fehler.push(tr('Eine Übung mit diesem Namen gibt es schon.', 'An exercise with this name already exists.'));
   }
-  if (u.muster !== 'Kondition' && u.primaer.length === 0) fehler.push('Wähle mindestens einen Hauptmuskel.');
-  if (!ganz(u.stufe) || u.stufe < 1 || u.stufe > 10) fehler.push('Die Schwierigkeit muss zwischen 1 und 10 liegen.');
+  if (u.muster !== 'Kondition' && u.primaer.length === 0) fehler.push(tr('Wähle mindestens einen Hauptmuskel.', 'Choose at least one main muscle.'));
+  if (!ganz(u.stufe) || u.stufe < 1 || u.stufe > 10) fehler.push(tr('Die Schwierigkeit muss zwischen 1 und 10 liegen.', 'The difficulty must be between 1 and 10.'));
   const { von, bis } = u.bereich;
-  if (!ganz(von) || !ganz(bis) || von < 1 || bis < 1) fehler.push('Gib den Bereich als ganze Zahlen an.');
-  else if (von > bis) fehler.push('Beim Bereich ist „von“ größer als „bis“.');
+  if (!ganz(von) || !ganz(bis) || von < 1 || bis < 1) fehler.push(tr('Gib den Bereich als ganze Zahlen an.', 'Enter the range as whole numbers.'));
+  else if (von > bis) fehler.push(tr('Beim Bereich ist „von“ größer als „bis“.', 'In the range, “from” is larger than “to”.'));
   const bekannt = new Set(alleUtensilien(z).map((x) => x.id));
-  if (u.equipment.flat().some((id) => !bekannt.has(id))) fehler.push('Ein Utensil gibt es nicht mehr.');
-  if (u.eigenerVideoLink !== undefined && !istVideoLink(u.eigenerVideoLink)) fehler.push('Der Video-Link muss mit https:// beginnen.');
+  if (u.equipment.flat().some((id) => !bekannt.has(id))) fehler.push(tr('Ein Utensil gibt es nicht mehr.', 'One of the items no longer exists.'));
+  if (u.eigenerVideoLink !== undefined && !istVideoLink(u.eigenerVideoLink)) fehler.push(tr('Der Video-Link muss mit https:// beginnen.', 'The video link must start with https://.'));
   return fehler;
 }
 

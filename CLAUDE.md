@@ -48,7 +48,9 @@ GitHub Pages über `.github/workflows/deploy.yml`, `base: '/fitness-app/'`.
 - Alle Zahlenwerte nur in `src/konfiguration.ts`.
 - Neue oder geänderte Logik immer mit Tests.
 - Datenbankschema nur mit neuer Dexie-Version plus Migration ändern. Nie Nutzerdaten löschen.
-- Texte in der App: Deutsch, Du-Form, kurz, Dezimalkomma.
+- Texte in der App: Deutsch (Du-Form) und Englisch, kurz, Dezimalkomma in beiden Sprachen. Jeden sichtbaren Text
+  als Paar schreiben: `tr('Deutsch', 'English')` aus `src/sprache.ts`. Neue oder geänderte Übungen, Utensilien und
+  Zirkel im Katalog auch in `docs/katalog_en.json` eintragen. Gespeicherte Daten bleiben sprachunabhängig.
 - Keine Funktionen, die weder Spezifikation noch Auftrag verlangen.
 
 ## Vor dem Abschluss jeder Aufgabe

@@ -15,14 +15,15 @@ import { Auswahl, Fehler, Hinweis, Karte, Knopf, Laedt, Seite, Stepper, Textfeld
 import { UebungWahl } from '../../ui/blaetter';
 import { Icon } from '../../ui/Icon';
 import { useZustand } from '../../ui/useZustand';
+import { tr } from '../../sprache';
 
-const ARTEN = [{ wert: 'liste', text: 'Übungsliste' }, { wert: 'zirkel', text: 'Zirkel' }] as const;
+const ARTEN = [{ wert: 'liste', text: tr('Übungsliste', 'Exercise list') }, { wert: 'zirkel', text: tr('Zirkel', 'Circuit') }] as const;
 
 export function workoutText(w: EigenesWorkout): string {
   const n = w.uebungen.length;
   return w.art === 'zirkel'
-    ? `Zirkel · ${w.runden} ${w.runden === 1 ? 'Runde' : 'Runden'} · ${n} ${n === 1 ? 'Station' : 'Stationen'}`
-    : `Übungsliste · ${n} ${n === 1 ? 'Übung' : 'Übungen'}`;
+    ? tr(`Zirkel · ${w.runden} ${w.runden === 1 ? 'Runde' : 'Runden'} · ${n} ${n === 1 ? 'Station' : 'Stationen'}`, `Circuit · ${w.runden} ${w.runden === 1 ? 'round' : 'rounds'} · ${n} ${n === 1 ? 'station' : 'stations'}`)
+    : tr(`Übungsliste · ${n} ${n === 1 ? 'Übung' : 'Übungen'}`, `Exercise list · ${n} ${n === 1 ? 'exercise' : 'exercises'}`);
 }
 
 export function WorkoutsSeite() {
@@ -30,9 +31,9 @@ export function WorkoutsSeite() {
   if (!z) return <Laedt />;
   const workouts = workoutsVon(z);
   return (
-    <Seite titel="Meine Workouts" zurueck="/uebungen">
-      <Hinweis>Starten kannst du ein Workout unter Heute, „Training starten“, „Eigenes Workout“.</Hinweis>
-      {workouts.length === 0 && <p className="text-basis">Noch kein eigenes Workout.</p>}
+    <Seite titel={tr('Meine Workouts', 'My workouts')} zurueck="/uebungen">
+      <Hinweis>{tr('Starten kannst du ein Workout unter Heute, „Training starten“, „Eigenes Workout“.', 'You can start a workout under Today, “Start workout”, “Custom workout”.')}</Hinweis>
+      {workouts.length === 0 && <p className="text-basis">{tr('Noch kein eigenes Workout.', 'No custom workout yet.')}</p>}
       {workouts.length > 0 && (
         <ul className="rounded-karte border border-rand bg-flaeche px-5">
           {workouts.map((w) => (
@@ -49,7 +50,7 @@ export function WorkoutsSeite() {
         </ul>
       )}
       <Link to="/uebungen/workouts/neu" className="flex min-h-primaer items-center justify-center rounded-karte bg-akzent px-5 text-gross font-bold text-flaeche">
-        Neues Workout
+        {tr('Neues Workout', 'New workout')}
       </Link>
     </Seite>
   );
@@ -98,23 +99,23 @@ function Editor({ z, start }: { z: AppZustand; start: EigenesWorkout }) {
   const ersetzt = wahl?.art === 'ersetzen' ? w.uebungen[wahl.index] : undefined;
 
   return (
-    <Seite titel={neu ? 'Neues Workout' : 'Workout bearbeiten'} zurueck={ziel}>
+    <Seite titel={neu ? tr('Neues Workout', 'New workout') : tr('Workout bearbeiten', 'Edit workout')} zurueck={ziel}>
       <Fehler meldungen={fehler} />
-      <Textfeld label="Name" wert={w.name} platzhalter="z. B. Oberkörper kurz"
+      <Textfeld label="Name" wert={w.name} platzhalter={tr('z. B. Oberkörper kurz', 'e.g. Short upper body')}
         onChange={(name) => setW({ ...w, name: name.slice(0, WORKOUT.nameMaxZeichen) })} />
-      <Karte titel="Art"
+      <Karte titel={tr('Art', 'Type')}
         hinweis={zirkel
-          ? 'Zirkel: alle Stationen nacheinander, Runde für Runde, mit Stoppuhr und Bestzeit.'
-          : 'Übungsliste: Sätze je Übung; Ziel und Gewicht rechnet die App wie gewohnt.'}>
+          ? tr('Zirkel: alle Stationen nacheinander, Runde für Runde, mit Stoppuhr und Bestzeit.', 'Circuit: all stations one after another, round by round, with stopwatch and best time.')
+          : tr('Übungsliste: Sätze je Übung; Ziel und Gewicht rechnet die App wie gewohnt.', 'Exercise list: sets per exercise; the app works out target and weight as usual.')}>
         <Auswahl optionen={ARTEN} wert={w.art} spalten={2} onChange={(art) => setW({ ...w, art })} />
       </Karte>
       {zirkel && (
-        <Karte titel="Runden">
-          <Stepper label="Runden" wert={w.runden} min={WORKOUT.runden.min} max={WORKOUT.runden.max} onChange={(runden) => setW({ ...w, runden })} />
+        <Karte titel={tr('Runden', 'Rounds')}>
+          <Stepper label={tr('Runden', 'Rounds')} wert={w.runden} min={WORKOUT.runden.min} max={WORKOUT.runden.max} onChange={(runden) => setW({ ...w, runden })} />
         </Karte>
       )}
-      <Karte titel={zirkel ? 'Stationen' : 'Übungen'}>
-        {w.uebungen.length === 0 && <Hinweis>Noch keine Übung.</Hinweis>}
+      <Karte titel={zirkel ? tr('Stationen', 'Stations') : tr('Übungen', 'Exercises')}>
+        {w.uebungen.length === 0 && <Hinweis>{tr('Noch keine Übung.', 'No exercises yet.')}</Hinweis>}
         <ul>
           {w.uebungen.map((x, i) => {
             const u = uebungVon(z, x.uebungId);
@@ -122,20 +123,20 @@ function Editor({ z, start }: { z: AppZustand; start: EigenesWorkout }) {
             return (
               <li key={`${x.uebungId}-${i}`} className="border-b border-linie py-3 first:pt-0 last:border-b-0">
                 <div className="flex items-center gap-1">
-                  <span className="flex-1 text-basis font-semibold">{u?.name ?? 'Unbekannte Übung'}</span>
-                  <button type="button" aria-label="Nach oben" disabled={i === 0} onClick={() => setW(verschiebe(w, i, -1))}
+                  <span className="flex-1 text-basis font-semibold">{u?.name ?? tr('Unbekannte Übung', 'Unknown exercise')}</span>
+                  <button type="button" aria-label={tr('Nach oben', 'Move up')} disabled={i === 0} onClick={() => setW(verschiebe(w, i, -1))}
                     className="flex size-touch items-center justify-center text-gedaempft disabled:text-rand">
                     <Icon name="hoch" groesse={22} />
                   </button>
-                  <button type="button" aria-label="Nach unten" disabled={i === w.uebungen.length - 1} onClick={() => setW(verschiebe(w, i, 1))}
+                  <button type="button" aria-label={tr('Nach unten', 'Move down')} disabled={i === w.uebungen.length - 1} onClick={() => setW(verschiebe(w, i, 1))}
                     className="flex size-touch items-center justify-center text-gedaempft disabled:text-rand">
                     <Icon name="runter" groesse={22} />
                   </button>
-                  <button type="button" aria-label={`${u?.name ?? 'Übung'} ersetzen`} onClick={() => setWahl({ art: 'ersetzen', index: i })}
+                  <button type="button" aria-label={tr(`${u?.name ?? 'Übung'} ersetzen`, `Replace ${u?.name ?? 'exercise'}`)} onClick={() => setWahl({ art: 'ersetzen', index: i })}
                     className="flex size-touch items-center justify-center text-gedaempft">
                     <Icon name="tauschen" groesse={22} />
                   </button>
-                  <button type="button" aria-label={`${u?.name ?? 'Übung'} entfernen`}
+                  <button type="button" aria-label={tr(`${u?.name ?? 'Übung'} entfernen`, `Remove ${u?.name ?? 'exercise'}`)}
                     onClick={() => setW({ ...w, uebungen: w.uebungen.filter((_, j) => j !== i) })}
                     className="flex size-touch items-center justify-center text-gedaempft">
                     <Icon name="kreuz" groesse={22} />
@@ -143,12 +144,12 @@ function Editor({ z, start }: { z: AppZustand; start: EigenesWorkout }) {
                 </div>
                 <div className="mt-2">
                   {zirkel ? (
-                    <Stepper label={`Vorgabe ${u?.name ?? ''}`} wert={x.vorgabe} min={WORKOUT.vorgabe.min} max={WORKOUT.vorgabe.max}
-                      schritt={inSek ? WORKOUT.vorgabe.schrittSek : 1} einheit={inSek ? 'Sek.' : 'Wdh.'}
+                    <Stepper label={tr(`Vorgabe ${u?.name ?? ''}`, `Target ${u?.name ?? ''}`)} wert={x.vorgabe} min={WORKOUT.vorgabe.min} max={WORKOUT.vorgabe.max}
+                      schritt={inSek ? WORKOUT.vorgabe.schrittSek : 1} einheit={inSek ? tr('Sek.', 'sec') : tr('Wdh.', 'reps')}
                       onChange={(vorgabe) => setzeEintrag(i, { vorgabe })} />
                   ) : (
-                    <Stepper label={`Sätze ${u?.name ?? ''}`} wert={x.saetze} min={WORKOUT.saetze.min} max={WORKOUT.saetze.max}
-                      einheit={x.saetze === 1 ? 'Satz' : 'Sätze'} onChange={(saetze) => setzeEintrag(i, { saetze })} />
+                    <Stepper label={tr(`Sätze ${u?.name ?? ''}`, `Sets ${u?.name ?? ''}`)} wert={x.saetze} min={WORKOUT.saetze.min} max={WORKOUT.saetze.max}
+                      einheit={x.saetze === 1 ? tr('Satz', 'set') : tr('Sätze', 'sets')} onChange={(saetze) => setzeEintrag(i, { saetze })} />
                   )}
                 </div>
               </li>
@@ -156,21 +157,21 @@ function Editor({ z, start }: { z: AppZustand; start: EigenesWorkout }) {
           })}
         </ul>
         {w.uebungen.length < WORKOUT.maxUebungen && (
-          <div className="mt-3"><Knopf art="sekundaer" onClick={() => setWahl({ art: 'neu' })}>+ Übung hinzufügen</Knopf></div>
+          <div className="mt-3"><Knopf art="sekundaer" onClick={() => setWahl({ art: 'neu' })}>{tr('+ Übung hinzufügen', '+ Add exercise')}</Knopf></div>
         )}
       </Karte>
-      <Knopf onClick={() => void speichern()}>Speichern</Knopf>
+      <Knopf onClick={() => void speichern()}>{tr('Speichern', 'Save')}</Knopf>
       {!neu && (loeschen ? (
-        <Karte titel="Workout löschen?" hinweis="Dein Verlauf bleibt erhalten.">
+        <Karte titel={tr('Workout löschen?', 'Delete workout?')} hinweis={tr('Dein Verlauf bleibt erhalten.', 'Your history is kept.')}>
           <div className="grid grid-cols-2 gap-3">
-            <Knopf art="sekundaer" onClick={() => setLoeschen(false)}>Abbrechen</Knopf>
-            <Knopf onClick={() => void entfernen()}>Löschen</Knopf>
+            <Knopf art="sekundaer" onClick={() => setLoeschen(false)}>{tr('Abbrechen', 'Cancel')}</Knopf>
+            <Knopf onClick={() => void entfernen()}>{tr('Löschen', 'Delete')}</Knopf>
           </div>
         </Karte>
-      ) : <Knopf art="schlicht" onClick={() => setLoeschen(true)}>Workout löschen</Knopf>)}
+      ) : <Knopf art="schlicht" onClick={() => setLoeschen(true)}>{tr('Workout löschen', 'Delete workout')}</Knopf>)}
 
       {wahl?.art === 'neu' && (
-        <UebungWahl titel="Übung hinzufügen" uebungen={waehlbar} onSchliessen={() => setWahl(undefined)}
+        <UebungWahl titel={tr('Übung hinzufügen', 'Add exercise')} uebungen={waehlbar} onSchliessen={() => setWahl(undefined)}
           onWahl={(uebungId) => {
             const u = uebungVon(z, uebungId);
             if (u) setW({ ...w, uebungen: [...w.uebungen, neuerEintrag(u)] });
@@ -178,7 +179,7 @@ function Editor({ z, start }: { z: AppZustand; start: EigenesWorkout }) {
           }} />
       )}
       {wahl?.art === 'ersetzen' && ersetzt && (
-        <UebungWahl titel="Ersetzen" hinweis={`Statt ${uebungVon(z, ersetzt.uebungId)?.name ?? ''}. Oben Übungen derselben Art, ähnlich schwer.`}
+        <UebungWahl titel={tr('Ersetzen', 'Replace')} hinweis={tr(`Statt ${uebungVon(z, ersetzt.uebungId)?.name ?? ''}. Oben Übungen derselben Art, ähnlich schwer.`, `Instead of ${uebungVon(z, ersetzt.uebungId)?.name ?? ''}. Exercises of the same type and similar difficulty are at the top.`)}
           uebungen={waehlbar} vorschlaege={workoutAlternativen(z, ersetzt.uebungId).filter((u) => !drin.has(u.id)).slice(0, WORKOUT.vorschlaege)}
           onSchliessen={() => setWahl(undefined)}
           onWahl={(uebungId) => { setW(ersetzeEintrag(z, w, wahl.index, uebungId)); setWahl(undefined); }} />

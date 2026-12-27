@@ -11,10 +11,12 @@ import { testtagAusfaelle, testtagLasttests, testtagTests } from '../../logik/te
 import { MUSKELN, type AppZustand, type Einstellungen } from '../../logik/typen';
 import { Auswahl, Hinweis, Karte, Knopf, Laedt, Mehrfachauswahl, Seite, Stepper } from '../../ui/bausteine';
 import { LEVEL_NAMEN, MUSTER_NAMEN, ZIEL_NAMEN, equipmentText } from '../../ui/texte';
+import { SprachKarte } from '../../ui/sprachwahl';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
 import { EinschraenkungenInhalt } from '../einstellungen/Einschraenkungen';
 import { OrteBearbeiten } from '../einstellungen/Orte';
 import { PlatzKarte, PrioritaetenListe } from '../einstellungen/Profil';
+import { tr } from '../../sprache';
 
 export const SCHRITTE = 5;
 
@@ -31,7 +33,7 @@ function Schritt({ nr, hinweis }: { nr: number; hinweis?: string }) {
           <span key={i} className={`h-1 flex-1 rounded-full ${i < nr ? 'bg-akzent' : 'bg-linie'}`} />
         ))}
       </div>
-      <Hinweis>Schritt {nr} von {SCHRITTE}{hinweis ? ` · ${hinweis}` : ''}</Hinweis>
+      <Hinweis>{tr('Schritt', 'Step')} {nr} {tr('von', 'of')} {SCHRITTE}{hinweis ? ` · ${hinweis}` : ''}</Hinweis>
     </div>
   );
 }
@@ -55,19 +57,20 @@ function Inhalt({ z, nr }: { z: AppZustand; nr: number }) {
 
   if (nr === 1) {
     return (
-      <Seite titel="Willkommen">
-        <Schritt nr={1} hinweis="Alles lässt sich später in den Einstellungen ändern." />
-        <Karte titel="Deine Ziele" hinweis="Mehrfachauswahl.">
+      <Seite titel={tr('Willkommen', 'Welcome')}>
+        <Schritt nr={1} hinweis={tr('Alles lässt sich später in den Einstellungen ändern.', 'You can change everything later in the settings.')} />
+        <SprachKarte />
+        <Karte titel={tr('Deine Ziele', 'Your goals')} hinweis={tr('Mehrfachauswahl.', 'Choose one or more.')}>
           <Mehrfachauswahl
             optionen={optionen(ZIEL_NAMEN)} werte={e.ziele}
             onChange={(ziele) => { if (ziele.length > 0) void setze({ ziele, zirkelAnteil: zirkelAnteilFuerZiele(ziele) }); }}
           />
         </Karte>
-        <Karte titel="Trainingslevel">
+        <Karte titel={tr('Trainingslevel', 'Training level')}>
           <Auswahl optionen={optionen(LEVEL_NAMEN)} wert={e.level} onChange={(level) => void setze({ level })} />
         </Karte>
         <PlatzKarte e={e} />
-        <Knopf onClick={weiter}>Weiter</Knopf>
+        <Knopf onClick={weiter}>{tr('Weiter', 'Next')}</Knopf>
       </Seite>
     );
   }
@@ -76,18 +79,18 @@ function Inhalt({ z, nr }: { z: AppZustand; nr: number }) {
 
   if (nr === 3) {
     return (
-      <OrteBearbeiten z={z} titel="Dein Ort" zurueck={zurueck} weiter={weiter}
-        vorspann={<Schritt nr={3} hinweis="Hake ab, was du hast. Weitere Orte legst du später an." />} />
+      <OrteBearbeiten z={z} titel={tr('Dein Ort', 'Your location')} zurueck={zurueck} weiter={weiter}
+        vorspann={<Schritt nr={3} hinweis={tr('Hake ab, was du hast. Weitere Orte legst du später an.', 'Tick what you have. You can add more locations later.')} />} />
     );
   }
 
   if (nr === 4) {
     return (
-      <Seite titel="Einschränkungen" zurueck={zurueck}>
+      <Seite titel={tr('Einschränkungen', 'Restrictions')} zurueck={zurueck}>
         <Schritt nr={4} hinweis="Optional." />
         <EinschraenkungenInhalt e={e} />
-        <Hinweis>Lieblingsübungen und Ausschlüsse setzt du jederzeit im Tab Übungen.</Hinweis>
-        <Knopf onClick={weiter}>Weiter</Knopf>
+        <Hinweis>{tr('Lieblingsübungen und Ausschlüsse setzt du jederzeit im Tab Übungen.', 'You can set favourites and exclusions any time in the Exercises tab.')}</Hinweis>
+        <Knopf onClick={weiter}>{tr('Weiter', 'Next')}</Knopf>
       </Seite>
     );
   }
@@ -101,24 +104,24 @@ function WocheUndDauer({ e, zurueck, weiter }: { e: Einstellungen; zurueck: stri
   const dauer = PROFIL.dauerMin;
   const standard = MUSKELN.every((m) => e.prioritaeten[m] === STANDARD_PRIORITAETEN[m]);
   return (
-    <Seite titel="Deine Woche" zurueck={zurueck}>
+    <Seite titel={tr('Deine Woche', 'Your week')} zurueck={zurueck}>
       <Schritt nr={2} />
-      <Karte titel="Übliche Einheiten pro Woche" hinweis="Jede Woche wählst du neu, an welchen Tagen du trainierst.">
+      <Karte titel={tr('Übliche Einheiten pro Woche', 'Usual sessions per week')} hinweis={tr('Jede Woche wählst du neu, an welchen Tagen du trainierst.', 'Every week you choose again which days you train.')}>
         <Auswahl
           spalten={6} wert={e.ueblicheEinheiten} onChange={(n) => void setze({ ueblicheEinheiten: n })}
           optionen={Array.from({ length: max - min + 1 }, (_, i) => ({ wert: min + i, text: String(min + i) }))}
         />
       </Karte>
-      <Karte titel="Standard-Trainingsdauer" hinweis="Bauch und Waden kommen zusätzlich dazu.">
-        <Stepper label="Dauer" wert={e.standardDauerMin} min={dauer.min} max={dauer.max} schritt={dauer.schritt}
-          einheit="Min" onChange={(standardDauerMin) => void setze({ standardDauerMin })} />
+      <Karte titel={tr('Standard-Trainingsdauer', 'Default workout duration')} hinweis={tr('Bauch und Waden kommen zusätzlich dazu.', 'Abs and calves are added on top.')}>
+        <Stepper label={tr('Dauer', 'Duration')} wert={e.standardDauerMin} min={dauer.min} max={dauer.max} schritt={dauer.schritt}
+          einheit={tr('Min', 'min')} onChange={(standardDauerMin) => void setze({ standardDauerMin })} />
       </Karte>
-      <Karte titel="Muskelprioritäten"
-        hinweis={standard ? 'Alle Muskelgruppen normal. Passe sie an, wenn dir etwas wichtiger ist.' : 'Angepasst.'}>
-        {!prioritaeten && <Knopf art="schlicht" onClick={() => setPrioritaeten(true)}>Anpassen</Knopf>}
+      <Karte titel={tr('Muskelprioritäten', 'Muscle priorities')}
+        hinweis={standard ? tr('Alle Muskelgruppen normal. Passe sie an, wenn dir etwas wichtiger ist.', 'All muscle groups normal. Adjust them if something matters more to you.') : tr('Angepasst.', 'Customised.')}>
+        {!prioritaeten && <Knopf art="schlicht" onClick={() => setPrioritaeten(true)}>{tr('Anpassen', 'Adjust')}</Knopf>}
       </Karte>
       {prioritaeten && <PrioritaetenListe e={e} />}
-      <Knopf onClick={weiter}>Weiter</Knopf>
+      <Knopf onClick={weiter}>{tr('Weiter', 'Next')}</Knopf>
     </Seite>
   );
 }
@@ -136,10 +139,10 @@ function TesttagStart({ z, zurueck }: { z: AppZustand; zurueck: string }) {
     navigate('/', { replace: true });
   };
   return (
-    <Seite titel="Testtag" zurueck={zurueck}>
+    <Seite titel={tr('Testtag', 'Test day')} zurueck={zurueck}>
       <Schritt nr={5} />
-      <Karte titel="So findet die App deinen Start"
-        hinweis="Nach kurzem Aufwärmen machst du jeden Test einmal, so viel wie sauber möglich. Danach steht dein erster Plan.">
+      <Karte titel={tr('So findet die App deinen Start', 'How the app finds your starting point')}
+        hinweis={tr('Nach kurzem Aufwärmen machst du jeden Test einmal, so viel wie sauber möglich. Danach steht dein erster Plan.', 'After a short warm-up you do each test once, as much as you can with clean form. Then your first plan is ready.')}>
         {tests.length + lasttests.length > 0 ? (
           <ul className="flex flex-col gap-2">
             {tests.map((t) => (
@@ -151,17 +154,17 @@ function TesttagStart({ z, zurueck }: { z: AppZustand; zurueck: string }) {
             {lasttests.map((u) => (
               <li key={u.id} className="text-basis">
                 <span className="font-semibold">{u.name}</span>
-                <span className="text-gedaempft"> · Gewichtstest</span>
+                <span className="text-gedaempft"> {tr('· Gewichtstest', '· Weight test')}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <Hinweis>{ort ? 'An diesem Ort ist kein Test möglich.' : 'Lege zuerst in Schritt 3 deinen Ort an.'}</Hinweis>
+          <Hinweis>{ort ? tr('An diesem Ort ist kein Test möglich.', 'No test is possible at this location.') : tr('Lege zuerst in Schritt 3 deinen Ort an.', 'First add your location in step 3.')}</Hinweis>
         )}
       </Karte>
       {ort && ausfaelle.length > 0 && (
-        <Karte titel={ausfaelle.length === 1 ? 'Ein Test entfällt' : `${ausfaelle.length} Tests entfallen`}
-          hinweis="Fehlende Tests holt die App später nach, sobald sie an deinem Ort möglich sind.">
+        <Karte titel={ausfaelle.length === 1 ? tr('Ein Test entfällt', 'One test is left out') : tr(`${ausfaelle.length} Tests entfallen`, `${ausfaelle.length} tests are left out`)}
+          hinweis={tr('Fehlende Tests holt die App später nach, sobald sie an deinem Ort möglich sind.', 'The app catches up on missing tests later, as soon as they are possible at your location.')}>
           <ul className="flex flex-col gap-2">
             {ausfaelle.map((a) => (
               <li key={a.muster} className="text-basis">
@@ -169,20 +172,20 @@ function TesttagStart({ z, zurueck }: { z: AppZustand; zurueck: string }) {
                 <span className="text-gedaempft">
                   {' · '}
                   {a.grund === 'gesperrt'
-                    ? 'durch eine Einschränkung gesperrt'
-                    : `fehlt: ${equipmentText(a.uebung.equipment.filter((g) => !g.some((id) => hatUtensil(ort, id))), utensilien)}`}
+                    ? tr('durch eine Einschränkung gesperrt', 'blocked by a restriction')
+                    : `${tr('fehlt: ', 'missing: ')}${equipmentText(a.uebung.equipment.filter((g) => !g.some((id) => hatUtensil(ort, id))), utensilien)}`}
                 </span>
               </li>
             ))}
           </ul>
           {ausfaelle.some((a) => a.grund === 'ausstattung') && (
-            <Knopf art="schlicht" onClick={() => navigate('/onboarding/3')}>Ausstattung ändern</Knopf>
+            <Knopf art="schlicht" onClick={() => navigate('/onboarding/3')}>{tr('Ausstattung ändern', 'Change equipment')}</Knopf>
           )}
         </Karte>
       )}
-      {tests.length + lasttests.length > 0 && <Knopf onClick={() => navigate('/testtag')}>Testtag starten</Knopf>}
-      <Knopf art="sekundaer" onClick={() => void ueberspringen()}>Überspringen</Knopf>
-      <Hinweis>Ohne Testtag schätzt die App deinen Start aus dem Level und passt ihn in den ersten zwei Wochen an.</Hinweis>
+      {tests.length + lasttests.length > 0 && <Knopf onClick={() => navigate('/testtag')}>{tr('Testtag starten', 'Start test day')}</Knopf>}
+      <Knopf art="sekundaer" onClick={() => void ueberspringen()}>{tr('Überspringen', 'Skip')}</Knopf>
+      <Hinweis>{tr('Ohne Testtag schätzt die App deinen Start aus dem Level und passt ihn in den ersten zwei Wochen an.', 'Without a test day the app estimates your starting point from your level and adjusts it over the first two weeks.')}</Hinweis>
     </Seite>
   );
 }

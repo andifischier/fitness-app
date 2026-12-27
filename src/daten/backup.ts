@@ -5,6 +5,7 @@ import type { Tabellen } from '../logik/typen';
 import { db, EINSTELLUNGEN_SCHLUESSEL, ersetzeTabellen, leseTabellen, TABELLEN, type FitnessDb } from './db';
 import { tabellenSchemas } from './schemas';
 import { lokaleZeit } from './zeit';
+import { tr } from '../sprache';
 
 export interface BackupDatei {
   format: typeof BACKUP.format;
@@ -25,18 +26,18 @@ export type PruefErgebnis =
   | { ok: false; fehler: string };
 
 const TABELLEN_NAMEN: Record<keyof Tabellen, string> = {
-  einstellungen: 'Einstellungen',
-  orte: 'Orte',
-  eigeneUebungen: 'Eigene Übungen',
-  eigeneUtensilien: 'Eigene Utensilien',
-  varianten: 'Varianten',
-  muster: 'Muster',
-  muskeln: 'Muskeln',
-  wochen: 'Wochen',
-  zyklen: 'Zyklen',
-  einheiten: 'Einheiten',
-  zirkelErgebnisse: 'Zirkel-Ergebnisse',
-  maxTests: 'Max-Tests',
+  einstellungen: tr('Einstellungen', 'Settings'),
+  orte: tr('Orte', 'Locations'),
+  eigeneUebungen: tr('Eigene Übungen', 'Custom exercises'),
+  eigeneUtensilien: tr('Eigene Utensilien', 'Custom items'),
+  varianten: tr('Varianten', 'Variations'),
+  muster: tr('Muster', 'Movement pattern'),
+  muskeln: tr('Muskeln', 'Muscles'),
+  wochen: tr('Wochen', 'Weeks'),
+  zyklen: tr('Zyklen', 'Cycles'),
+  einheiten: tr('Einheiten', 'Sessions'),
+  zirkelErgebnisse: tr('Zirkel-Ergebnisse', 'Circuit results'),
+  maxTests: tr('Max-Tests', 'Max tests'),
 };
 
 // Primärschlüssel je Tabelle, um doppelte Einträge vor dem Import zu erkennen.
@@ -56,12 +57,12 @@ const SCHLUESSEL: { [T in keyof Tabellen]: (e: Tabellen[T][number]) => string } 
 };
 
 export const MELDUNG = {
-  unlesbar: 'Die Datei lässt sich nicht lesen. Wähle eine Backup-Datei der Fitness-App.',
-  falschesFormat: 'Das ist keine Backup-Datei der Fitness-App.',
-  neuereVersion: 'Dieses Backup stammt aus einer neueren App-Version. Aktualisiere zuerst die App.',
+  unlesbar: tr('Die Datei lässt sich nicht lesen. Wähle eine Backup-Datei der Fitness-App.', "The file can't be read. Choose a backup file from the fitness app."),
+  falschesFormat: tr('Das ist keine Backup-Datei der Fitness-App.', 'This is not a backup file from the fitness app.'),
+  neuereVersion: tr('Dieses Backup stammt aus einer neueren App-Version. Aktualisiere zuerst die App.', 'This backup comes from a newer version of the app. Update the app first.'),
   beschaedigt: (fundstelle: string) =>
-    `Die Backup-Datei ist beschädigt (${fundstelle}). Deine Daten bleiben unverändert.`,
-  speichern: 'Das Backup ließ sich nicht speichern. Deine Daten bleiben unverändert.',
+    tr(`Die Backup-Datei ist beschädigt (${fundstelle}). Deine Daten bleiben unverändert.`, `The backup file is damaged (${fundstelle}). Your data is unchanged.`),
+  speichern: tr('Das Backup ließ sich nicht speichern. Deine Daten bleiben unverändert.', "The backup couldn't be saved. Your data is unchanged."),
 } as const;
 
 export function backupDateiname(jetzt: string): string {
@@ -90,7 +91,7 @@ export async function merkeBackup(jetzt: string, d: FitnessDb = db): Promise<voi
 }
 
 function fundstelle(tabelle: keyof Tabellen, index?: number): string {
-  return index === undefined ? `${TABELLEN_NAMEN[tabelle]} fehlt` : `${TABELLEN_NAMEN[tabelle]}, Eintrag ${index + 1}`;
+  return index === undefined ? tr(`${TABELLEN_NAMEN[tabelle]} fehlt`, `${TABELLEN_NAMEN[tabelle]} missing`) : tr(`${TABELLEN_NAMEN[tabelle]}, Eintrag ${index + 1}`, `${TABELLEN_NAMEN[tabelle]}, entry ${index + 1}`);
 }
 
 export function pruefeBackupInhalt(roh: unknown): PruefErgebnis {
@@ -102,10 +103,10 @@ export function pruefeBackupInhalt(roh: unknown): PruefErgebnis {
   if (typeof version === 'number' && Number.isInteger(version) && version > BACKUP.schemaVersion) {
     return { ok: false, fehler: MELDUNG.neuereVersion };
   }
-  if (version !== BACKUP.schemaVersion) return { ok: false, fehler: MELDUNG.beschaedigt('Versionsangabe') };
-  if (typeof datei.exportiertAm !== 'string') return { ok: false, fehler: MELDUNG.beschaedigt('Exportdatum') };
+  if (version !== BACKUP.schemaVersion) return { ok: false, fehler: MELDUNG.beschaedigt(tr('Versionsangabe', 'version')) };
+  if (typeof datei.exportiertAm !== 'string') return { ok: false, fehler: MELDUNG.beschaedigt(tr('Exportdatum', 'export date')) };
   const rohDaten = datei.daten;
-  if (typeof rohDaten !== 'object' || rohDaten === null) return { ok: false, fehler: MELDUNG.beschaedigt('Daten fehlen') };
+  if (typeof rohDaten !== 'object' || rohDaten === null) return { ok: false, fehler: MELDUNG.beschaedigt(tr('Daten fehlen', 'data missing')) };
 
   const daten: Partial<Record<keyof Tabellen, unknown[]>> = {};
   for (const t of TABELLEN) {

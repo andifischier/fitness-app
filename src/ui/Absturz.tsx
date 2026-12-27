@@ -4,6 +4,7 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react';
 import { absturzReaktion, type AbsturzReaktion, type LetzteReaktion } from '../logik/absturz';
 import { Hinweis, Karte, Knopf, Seite } from './bausteine';
+import { tr } from '../sprache';
 
 const LETZTE = 'fitness.absturz';
 
@@ -51,11 +52,11 @@ export class Absturz extends Component<{ children: ReactNode }, Zustand> {
     if (!fehler) return <Fragment key={runde}>{this.props.children}</Fragment>;
     if (reaktion !== 'hinweis') return null;
     return (
-      <Seite titel="Da ging etwas schief">
-        <Karte titel="Bitte lade neu" hinweis="Deine Daten sind sicher gespeichert.">
-          <Knopf onClick={() => window.location.reload()}>Neu laden</Knopf>
+      <Seite titel={tr('Da ging etwas schief', 'Something went wrong')}>
+        <Karte titel={tr('Bitte lade neu', 'Please reload')} hinweis={tr('Deine Daten sind sicher gespeichert.', 'Your data is saved safely.')}>
+          <Knopf onClick={() => window.location.reload()}>{tr('Neu laden', 'Reload')}</Knopf>
         </Karte>
-        <Hinweis>Fehler: {text(fehler)}</Hinweis>
+        <Hinweis>{tr('Fehler:', 'Error:')} {text(fehler)}</Hinweis>
       </Seite>
     );
   }

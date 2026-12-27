@@ -3,6 +3,7 @@
 import type { TechnikInhalt } from './einstellungen';
 import type { AppZustand, Einheit } from './typen';
 import { uebungVon } from './verlauf';
+import { tr } from '../sprache';
 
 export interface AufwaermSchritt {
   name: string;
@@ -35,7 +36,7 @@ export function aufwaermTechnik(z: AppZustand, zeile: Einheit['aufwaermen'][numb
   if (katalog) return katalog;
   return {
     id: `aufwaermen:${name}`, name, herkunft: 'katalog',
-    youtubeUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} richtige Ausführung`)}`,
+    youtubeUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ${tr('richtige Ausführung', 'proper form')}`)}`,
     ...(a?.anleitung ? { anleitung: a.anleitung } : {}), ...(a?.videoId ? { videoId: a.videoId } : {}),
   };
 }

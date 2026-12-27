@@ -21,6 +21,7 @@ import { Icon } from '../../ui/Icon';
 import { ANZEIGE_BEREICHE, zeitText } from '../../ui/texte';
 import { workoutText } from '../workouts/Workouts';
 import { useZustand } from '../../ui/useZustand';
+import { tr } from '../../sprache';
 
 export function StartSeite() {
   const z = useZustand();
@@ -30,13 +31,13 @@ export function StartSeite() {
 }
 
 const GRUND_TEXT: Record<ErholungswocheGrund, string> = {
-  leistung: 'Deine Leistung ist zuletzt bei mehreren Übungen gesunken.',
-  zehnWochen: 'Du trainierst seit 10 Wochen ohne leichtere Woche.',
+  leistung: tr('Deine Leistung ist zuletzt bei mehreren Übungen gesunken.', 'Your performance has recently dropped in several exercises.'),
+  zehnWochen: tr('Du trainierst seit 10 Wochen ohne leichtere Woche.', 'You have been training for 10 weeks without a lighter week.'),
 };
 
-const JA_NEIN = [{ wert: 'ja', text: 'Ja' }, { wert: 'nein', text: 'Nein' }] as const;
+const JA_NEIN = [{ wert: 'ja', text: tr('Ja', 'Yes') }, { wert: 'nein', text: tr('Nein', 'No') }] as const;
 const jaNein = (an: boolean) => (an ? 'ja' : 'nein');
-const ARTEN = [{ wert: 'kombi', text: 'Kombi' }, { wert: 'klassisch', text: 'Klassisch' }] as const;
+const ARTEN = [{ wert: 'kombi', text: tr('Kombi', 'Combo') }, { wert: 'klassisch', text: tr('Klassisch', 'Classic') }] as const;
 
 function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
   const navigate = useNavigate();
@@ -129,18 +130,18 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-seite pt-8 pb-8">
       <header className="mb-6 flex items-center gap-3">
-        <Link to="/" aria-label="Zurück" className="-ml-3 flex size-touch items-center justify-center text-text">
+        <Link to="/" aria-label={tr('Zurück', 'Back')} className="-ml-3 flex size-touch items-center justify-center text-text">
           <Icon name="zurueck" />
         </Link>
-        <h1 className="text-screen font-extrabold">Vor dem Start</h1>
+        <h1 className="text-screen font-extrabold">{tr('Vor dem Start', 'Before you start')}</h1>
       </header>
       <div className="flex flex-col gap-5">
-        {fehler && <Fehler meldungen={['Speichern hat nicht geklappt. Bitte versuche es noch einmal.']} />}
+        {fehler && <Fehler meldungen={[tr('Speichern hat nicht geklappt. Bitte versuche es noch einmal.', "Saving didn't work. Please try again.")]} />}
         {fragen.prognoseAbfragen && (
-          <Karte titel="An welchen Tagen trainierst du diese Woche?"
+          <Karte titel={tr('An welchen Tagen trainierst du diese Woche?', 'Which days are you training this week?')}
             hinweis={nachPause
-              ? 'Du hast länger pausiert. Wähle die restlichen Tage neu; heute ist dabei.'
-              : 'Nur bei der ersten Einheit der Woche; heute ist dabei. Auf Heute siehst du dann, was an jedem Tag geplant ist.'}>
+              ? tr('Du hast länger pausiert. Wähle die restlichen Tage neu; heute ist dabei.', 'You took a longer break. Choose the remaining days again; today is included.')
+              : tr('Nur bei der ersten Einheit der Woche; heute ist dabei. Auf Heute siehst du dann, was an jedem Tag geplant ist.', "Only for the first session of the week; today is included. On Today you'll then see what is planned for each day.")}>
             <TageWahl wert={tage} ab={heute} max={maxOffeneTage(z, jetzt)}
               onChange={(neu) => {
                 const mitHeute = [...new Set([heute, ...neu])].sort((a, b) => a - b);
@@ -150,28 +151,28 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
           </Karte>
         )}
         {angebot !== null && (
-          <Karte titel="Diese Woche als Erholungswoche?"
-            hinweis={`${GRUND_TEXT[angebot]} Halbes Volumen hilft dir, dich zu erholen; die Gewichte bleiben gleich.`}>
+          <Karte titel={tr('Diese Woche als Erholungswoche?', 'Make this a recovery week?')}
+            hinweis={tr(`${GRUND_TEXT[angebot]} Halbes Volumen hilft dir, dich zu erholen; die Gewichte bleiben gleich.`, `${GRUND_TEXT[angebot]} Half the volume helps you recover; the weights stay the same.`)}>
             <Auswahl optionen={JA_NEIN} wert={jaNein(erholung)} spalten={2}
               onChange={(w) => { setErholung(w === 'ja'); if (w === 'ja' && zirkelModus) setZirkelModus(false); }} />
           </Karte>
         )}
         {(modus !== 'kraft' || details) && (
-          <Karte titel="Wo trainierst du?">
+          <Karte titel={tr('Wo trainierst du?', 'Where are you training?')}>
             <Auswahl optionen={z.orte.map((o) => ({ wert: o.id, text: o.name }))} wert={ortId} onChange={setOrtId} />
           </Karte>
         )}
         {modus === 'workout' ? (
           <>
-            <Karte titel="Welches Workout?">
-              {workouts.length === 0 && <Hinweis>Du hast noch kein eigenes Workout.</Hinweis>}
+            <Karte titel={tr('Welches Workout?', 'Which workout?')}>
+              {workouts.length === 0 && <Hinweis>{tr('Du hast noch kein eigenes Workout.', "You don't have a custom workout yet.")}</Hinweis>}
               <ul>
                 {workouts.map((w) => {
                   const fehlen = workoutAmOrt(z, w, ortId, jetzt).fehlen.length;
                   const best = workoutBestzeit(z, w, ortId, jetzt);
                   const zusatz = [
-                    fehlen > 0 && `${fehlen} ${fehlen === 1 ? 'Übung geht' : 'Übungen gehen'} hier nicht`,
-                    w.art === 'zirkel' && (best !== undefined ? `Bestzeit ${zeitText(best)}` : 'noch keine Bestzeit'),
+                    fehlen > 0 && tr(`${fehlen} ${fehlen === 1 ? 'Übung geht' : 'Übungen gehen'} hier nicht`, `${fehlen} ${fehlen === 1 ? "exercise isn't possible" : "exercises aren't possible"} here`),
+                    w.art === 'zirkel' && (best !== undefined ? tr(`Bestzeit ${zeitText(best)}`, `Best time ${zeitText(best)}`) : tr('noch keine Bestzeit', 'no best time yet')),
                   ].filter(Boolean).join(' · ');
                   const leer = fehlen === w.uebungen.length;
                   return (
@@ -189,23 +190,23 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
                 })}
               </ul>
               <div className="mt-3 flex flex-wrap gap-x-4">
-                <Link to="/uebungen/workouts/neu?zurueck=start" className="flex min-h-touch items-center text-basis font-semibold text-akzent">+ Neues Workout</Link>
+                <Link to="/uebungen/workouts/neu?zurueck=start" className="flex min-h-touch items-center text-basis font-semibold text-akzent">{tr('+ Neues Workout', '+ New workout')}</Link>
                 {workouts.length > 0 && (
-                  <Link to="/uebungen/workouts" className="flex min-h-touch items-center text-basis font-semibold text-akzent">Workouts bearbeiten</Link>
+                  <Link to="/uebungen/workouts" className="flex min-h-touch items-center text-basis font-semibold text-akzent">{tr('Workouts bearbeiten', 'Edit workouts')}</Link>
                 )}
               </div>
             </Karte>
             {workouts.some((w) => w.art === 'liste') && (
-              <Karte titel="Wie trainierst du heute?"
+              <Karte titel={tr('Wie trainierst du heute?', 'How are you training today?')}
                 hinweis={art === 'kombi'
-                  ? 'Kombi: je ein Satz jeder Übung der Runde, dann Pause. Gilt für Übungslisten.'
-                  : 'Klassisch: alle Sätze einer Übung, dann die nächste. Gilt für Übungslisten.'}>
+                  ? tr('Kombi: je ein Satz jeder Übung der Runde, dann Pause. Gilt für Übungslisten.', 'Combo: one set of each exercise in the round, then rest. Applies to exercise lists.')
+                  : tr('Klassisch: alle Sätze einer Übung, dann die nächste. Gilt für Übungslisten.', 'Classic: all sets of one exercise, then the next. Applies to exercise lists.')}>
                 <Auswahl optionen={ARTEN} wert={art} spalten={2} onChange={setArt} />
               </Karte>
             )}
           </>
         ) : zirkelModus ? (
-          <Karte titel="Welcher Zirkel?" hinweis={fragen.zirkelVorschlag ? 'Diese Woche ist ein Zirkel dran.' : undefined}>
+          <Karte titel={tr('Welcher Zirkel?', 'Which circuit?')} hinweis={fragen.zirkelVorschlag ? tr('Diese Woche ist ein Zirkel dran.', "It's time for a circuit this week.") : undefined}>
             <ul>
               {z.katalog.zirkel.map((x) => {
                 const best = bestzeiten.get(x.id);
@@ -216,7 +217,7 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
                       <span className="flex-1">
                         <span className="block text-gross font-semibold">{x.name}</span>
                         <span className="block text-hinweis text-gedaempft">
-                          ca. {zirkelDauer.get(x.id)} Min · {best !== undefined ? `Bestzeit ${zeitText(best)}` : 'noch keine Bestzeit'}
+                          {tr('ca.', 'approx.')} {zirkelDauer.get(x.id)} {tr('Min ·', 'min ·')} {best !== undefined ? tr(`Bestzeit ${zeitText(best)}`, `Best time ${zeitText(best)}`) : tr('noch keine Bestzeit', 'no best time yet')}
                         </span>
                       </span>
                       <span className="text-gedaempft"><Icon name="weiter" groesse={20} /></span>
@@ -233,43 +234,43 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
               <p className="flex-1 text-gross font-semibold">
                 {[
                   z.orte.find((o) => o.id === ortId)?.name,
-                  art === 'kombi' ? 'Kombi' : 'Klassisch',
-                  morgenWieder ? 'morgen wieder' : 'morgen frei',
+                  art === 'kombi' ? tr('Kombi', 'Combo') : tr('Klassisch', 'Classic'),
+                  morgenWieder ? tr('morgen wieder', 'training tomorrow') : tr('morgen frei', 'tomorrow off'),
                 ].filter(Boolean).join(' · ')}
                 <span className="block text-hinweis font-normal text-gedaempft">{muskelText(gewaehlt)}</span>
               </p>
               <button type="button" onClick={() => setDetails(true)}
-                className="flex min-h-touch items-center text-basis font-semibold text-akzent">Ändern</button>
+                className="flex min-h-touch items-center text-basis font-semibold text-akzent">{tr('Ändern', 'Change')}</button>
             </section>
-            <Karte titel="Wie lange trainierst du?"
+            <Karte titel={tr('Wie lange trainierst du?', 'How long are you training?')}
               hinweis={dauer === null
                 ? fragen.laengerAnbieten
-                  ? 'Diese Woche hast du wenige Einheiten. Mit mehr Zeit schaffst du mehr Sätze.'
-                  : 'Vorschlag der App. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.'
+                  ? tr('Diese Woche hast du wenige Einheiten. Mit mehr Zeit schaffst du mehr Sätze.', 'You have few sessions this week. With more time you get more sets done.')
+                  : tr('Vorschlag der App. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.', "Suggested by the app. Extra sets don't shorten later sessions this week.")
                 : geplantDauer < dauer - 2
-                  ? `Mehr passt heute nicht: ca. ${geplantDauer} Min.`
-                  : `Geplant: ca. ${geplantDauer} Min. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.`}>
-              <Stepper wert={dauerWert} min={dauerMin} max={dauerMax} schritt={dauerSchritt} einheit="Min"
-                label="Dauer" onChange={setDauer} />
+                  ? tr(`Mehr passt heute nicht: ca. ${geplantDauer} Min.`, `No more fits in today: approx. ${geplantDauer} min.`)
+                  : tr(`Geplant: ca. ${geplantDauer} Min. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.`, `Planned: approx. ${geplantDauer} min. Extra sets don't shorten later sessions this week.`)}>
+              <Stepper wert={dauerWert} min={dauerMin} max={dauerMax} schritt={dauerSchritt} einheit={tr('Min', 'min')}
+                label={tr('Dauer', 'Duration')} onChange={setDauer} />
             </Karte>
           </>
         ) : (
           <>
-            <Karte titel="Wie trainierst du heute?"
+            <Karte titel={tr('Wie trainierst du heute?', 'How are you training today?')}
               hinweis={art === 'kombi'
-                ? 'Kombi: je ein Satz jeder Übung der Runde, dann Pause. Spart Zeit.'
-                : 'Klassisch: alle Sätze einer Übung, dann die nächste.'}>
+                ? tr('Kombi: je ein Satz jeder Übung der Runde, dann Pause. Spart Zeit.', 'Combo: one set of each exercise in the round, then rest. Saves time.')
+                : tr('Klassisch: alle Sätze einer Übung, dann die nächste.', 'Classic: all sets of one exercise, then the next.')}>
               <Auswahl optionen={ARTEN} wert={art} spalten={2} onChange={setArt} />
             </Karte>
-            <Karte titel="Morgen wieder trainieren?"
-              hinweis="Bei Ja trainierst du heute nur Ober- oder Unterkörper, damit morgen die andere Hälfte frisch ist.">
+            <Karte titel={tr('Morgen wieder trainieren?', 'Training again tomorrow?')}
+              hinweis={tr('Bei Ja trainierst du heute nur Ober- oder Unterkörper, damit morgen die andere Hälfte frisch ist.', 'If yes, you only train upper or lower body today, so the other half is fresh tomorrow.')}>
               <Auswahl optionen={JA_NEIN} wert={jaNein(morgenWieder)} spalten={2}
                 onChange={(w) => { setMorgenWieder(w === 'ja'); setMuskeln(null); }} />
             </Karte>
-            <Karte titel="Welche Muskeln heute?"
+            <Karte titel={tr('Welche Muskeln heute?', 'Which muscles today?')}
               hinweis={vorschlag.nichtErholt.length > 0
-                ? 'Vorausgewählt ist der Vorschlag. Nicht erholte Muskeln kannst du trotzdem wählen; dann steigt das Risiko einer Überlastung.'
-                : 'Vorausgewählt ist der Vorschlag. Tippe, um Muskeln dazuzunehmen oder wegzulassen, z. B. bei Muskelkater.'}>
+                ? tr('Vorausgewählt ist der Vorschlag. Nicht erholte Muskeln kannst du trotzdem wählen; dann steigt das Risiko einer Überlastung.', "The suggestion is preselected. You can still choose muscles that haven't recovered, but the risk of overloading them goes up.")
+                : tr('Vorausgewählt ist der Vorschlag. Tippe, um Muskeln dazuzunehmen oder wegzulassen, z. B. bei Muskelkater.', "The suggestion is preselected. Tap to add or leave out muscles, e.g. if you're sore.")}>
               <div className="flex flex-wrap gap-2">
                 {ANZEIGE_BEREICHE.map((b) => {
                   // „Beine“ steht für alle Beinmuskeln (Entscheidung 23.11.2026)
@@ -281,22 +282,22 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
                         : MUSKELN.filter((x) => gewaehlt.includes(x)
                           || (b.muskeln.includes(x) && (nichtErholt || !vorschlag.nichtErholt.includes(x)))))}>
                       {b.name}
-                      {nichtErholt && <span className="block text-hinweis font-normal text-gedaempft">nicht erholt</span>}
+                      {nichtErholt && <span className="block text-hinweis font-normal text-gedaempft">{tr('nicht erholt', 'not recovered')}</span>}
                     </Chip>
                   );
                 })}
               </div>
             </Karte>
-            <Karte titel="Wie lange trainierst du?"
+            <Karte titel={tr('Wie lange trainierst du?', 'How long are you training?')}
               hinweis={dauer === null
                 ? fragen.laengerAnbieten
-                  ? 'Diese Woche hast du wenige Einheiten. Mit mehr Zeit schaffst du mehr Sätze.'
-                  : 'Vorschlag der App. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.'
+                  ? tr('Diese Woche hast du wenige Einheiten. Mit mehr Zeit schaffst du mehr Sätze.', 'You have few sessions this week. With more time you get more sets done.')
+                  : tr('Vorschlag der App. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.', "Suggested by the app. Extra sets don't shorten later sessions this week.")
                 : geplantDauer < dauer - 2
-                  ? `Mehr passt heute nicht: ca. ${geplantDauer} Min.`
-                  : `Geplant: ca. ${geplantDauer} Min. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.`}>
-              <Stepper wert={dauerWert} min={dauerMin} max={dauerMax} schritt={dauerSchritt} einheit="Min"
-                label="Dauer" onChange={setDauer} />
+                  ? tr(`Mehr passt heute nicht: ca. ${geplantDauer} Min.`, `No more fits in today: approx. ${geplantDauer} min.`)
+                  : tr(`Geplant: ca. ${geplantDauer} Min. Zusätzliche Sätze kürzen spätere Einheiten der Woche nicht.`, `Planned: approx. ${geplantDauer} min. Extra sets don't shorten later sessions this week.`)}>
+              <Stepper wert={dauerWert} min={dauerMin} max={dauerMax} schritt={dauerSchritt} einheit={tr('Min', 'min')}
+                label={tr('Dauer', 'Duration')} onChange={setDauer} />
             </Karte>
           </>
         )}
@@ -304,20 +305,20 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
       <div className="mt-auto flex flex-col gap-2 pt-8">
         {modus === 'workout' ? (
           <>
-            <Hinweis>Tippe auf ein Workout, um es zu erstellen.</Hinweis>
-            <Knopf art="schlicht" onClick={() => setModus('kraft')}>Doch Einheit der App</Knopf>
+            <Hinweis>{tr('Tippe auf ein Workout, um es zu erstellen.', 'Tap a workout to create it.')}</Hinweis>
+            <Knopf art="schlicht" onClick={() => setModus('kraft')}>{tr('Doch Einheit der App', "Use the app's session instead")}</Knopf>
           </>
         ) : zirkelModus ? (
           <>
-            <Hinweis>Tippe auf einen Zirkel, um ihn zu erstellen.</Hinweis>
-            <Knopf art="schlicht" onClick={() => setZirkelModus(false)}>Doch Krafteinheit</Knopf>
+            <Hinweis>{tr('Tippe auf einen Zirkel, um ihn zu erstellen.', 'Tap a circuit to create it.')}</Hinweis>
+            <Knopf art="schlicht" onClick={() => setZirkelModus(false)}>{tr('Doch Krafteinheit', 'Strength session instead')}</Knopf>
           </>
         ) : (
           <>
-            {gewaehlt.length === 0 && <Hinweis>Wähle unter „Ändern“ mindestens einen Muskel.</Hinweis>}
-            <Knopf onClick={() => void erstelle()} deaktiviert={laeuft || gewaehlt.length === 0}>Einheit erstellen</Knopf>
-            {mitZirkel && <Knopf art="schlicht" onClick={() => setZirkelModus(true)}>Stattdessen Zirkel</Knopf>}
-            <Knopf art="schlicht" onClick={() => setModus('workout')}>Eigenes Workout</Knopf>
+            {gewaehlt.length === 0 && <Hinweis>{tr('Wähle unter „Ändern“ mindestens einen Muskel.', 'Choose at least one muscle under “Change”.')}</Hinweis>}
+            <Knopf onClick={() => void erstelle()} deaktiviert={laeuft || gewaehlt.length === 0}>{tr('Einheit erstellen', 'Create session')}</Knopf>
+            {mitZirkel && <Knopf art="schlicht" onClick={() => setZirkelModus(true)}>{tr('Stattdessen Zirkel', 'Circuit instead')}</Knopf>}
+            <Knopf art="schlicht" onClick={() => setModus('workout')}>{tr('Eigenes Workout', 'Custom workout')}</Knopf>
           </>
         )}
       </div>
@@ -327,7 +328,7 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
 
 // Kurzfassung der Muskeln für die Zeile oben: alle zehn heißen „Ganzkörper“.
 function muskelText(muskeln: readonly Muskel[]): string {
-  if (muskeln.length === MUSKELN.length) return 'Ganzkörper';
-  if (muskeln.length === 0) return 'Keine Muskeln gewählt';
+  if (muskeln.length === MUSKELN.length) return tr('Ganzkörper', 'Full body');
+  if (muskeln.length === 0) return tr('Keine Muskeln gewählt', 'No muscles selected');
   return ANZEIGE_BEREICHE.filter((b) => b.muskeln.some((m) => muskeln.includes(m))).map((b) => b.name).join(', ');
 }
