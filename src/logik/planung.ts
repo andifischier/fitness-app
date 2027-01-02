@@ -13,7 +13,7 @@ import {
   type Einstellungen, type Muskel, type MusterId, type MusterZustand, type Ort, type Position, type Uebung, type Woche, type Zirkel,
 } from './typen';
 import {
-  BAND_NAMEN, einheitZeit, einstellungenVon, faelligerMaxTest, fertigeEinheiten, istErholt, kapazitaetswert, letzteEinheitZeit, seitRueckkehrTrainiert,
+  BAND_NAMEN, einheitZeit, einstellungenVon, faelligerMaxTest, fertigeEinheiten, istErgaenzung, istErholt, kapazitaetswert, letzteEinheitZeit, seitRueckkehrTrainiert,
   gefallenVon, leichtereVariante, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei, wdhStufe, zielReserve, type Pause,
 } from './verlauf';
 import { workoutAmOrt } from './workouts';
@@ -47,8 +47,8 @@ export interface MuskelVorschlag { gewaehlt: Muskel[]; nichtErholt: Muskel[] }
 const leer = (): ProMuskel => Object.fromEntries(MUSKELN.map((m) => [m, 0])) as ProMuskel;
 const begrenze = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 
-const hauptmuskel = (u: Uebung): Muskel | undefined => u.primaer[0];
-const istGrund = (u: Uebung) => MUSTER_ART[u.muster] === 'grund';
+export const hauptmuskel = (u: Uebung): Muskel | undefined => u.primaer[0];
+export const istGrund = (u: Uebung) => MUSTER_ART[u.muster] === 'grund';
 
 export function gewicht(e: Einstellungen, m: Muskel): number {
   return WOCHENZIEL.prioritaet[e.prioritaeten[m]].gewicht;
@@ -114,6 +114,7 @@ export function persoenlicheGrenze(z: AppZustand, e: Einstellungen, m: Muskel): 
 }
 
 export function istErholungswoche(z: AppZustand, jetzt: string, angenommen = false): boolean {
+  if (istErgaenzung(z)) return false;   // keine Erholungswochen in der gezielten Ergänzung
   return z.wochen.find((w) => w.id === isoWoche(jetzt))?.erholungswoche ?? angenommen;
 }
 
@@ -377,7 +378,7 @@ export function ohneEinStern(z: AppZustand, e: Einstellungen, liste: Uebung[], e
 // zählen nicht). Ohne Verlauf die mit mehr Sternen, bei Gleichstand A, bei zwei Varianten ohne Gewicht die
 // leichtere (Entscheidung 30.10.2026).
 // Ziel „Kraft“ (Entscheidung 01.11.2026): Bei Grundbewegungen kommt A zweimal, bevor B einmal dran ist.
-function faellige(z: AppZustand, kandidaten: Kandidat[]): Kandidat | undefined {
+export function faellige(z: AppZustand, kandidaten: Kandidat[]): Kandidat | undefined {
   const e = einstellungenVon(z);
   if (kandidaten[0] && istRotation(kandidaten[0].uebung.muster, e) && !kandidaten[0].istErsatz) return amLaengstenNicht(z, e, kandidaten);
   const [a, b] = kandidaten;
@@ -614,7 +615,7 @@ function waehleFokus(z: AppZustand, e: Einstellungen, erholt: Record<Muskel, boo
   return fokus;
 }
 
-function leereEinheit(eing: EinheitEingabe, format: Format = 'klassisch'): Einheit {
+export function leereEinheit(eing: EinheitEingabe, format: Format = 'klassisch'): Einheit {
   return {
     id: `einheit-${eing.jetzt}`, woche: isoWoche(eing.jetzt), erstelltAm: eing.jetzt, status: 'geplant',
     ortId: eing.ortId, fokus: 'ganz', format, geschaetzteDauerMin: 0, aufwaermen: [], bloecke: [],
@@ -637,6 +638,27 @@ export function kgAbwechslung(z: AppZustand, e: Einstellungen, ort: Ort, u: Uebu
   const seither = sitzungen(z, u.id, jetzt).filter((x) => x.einheit.format !== 'test' && x.zeit > letzte).length;
   if (seither < EINHEIT.kgAbwechslungJedesMal - 1) return undefined;
   return kgVariante(z, e, ort, u.muster, hauptmuskel(u)!, jetzt);
+}
+
+// Höchstens 4 Sätze je Übung, beim ersten Mal 3 (Entscheidungen 30.10. und 03.12.2026).
+export function maxSaetzeVon(z: AppZustand, u: Uebung): number {
+  const { max } = EINHEIT.saetzeProUebung;
+  return nieTrainiert(z, u.id) ? Math.min(max, EINHEIT.maxSaetzeErstesMal) : max;
+}
+
+// Ersetzt fällige Hantelübungen der Auswahl durch ihre Körpergewichtsvariante, höchstens einmal je Muster.
+export function setzeKgAbwechslung(c: Kontext, auswahl: Auswahl[], erlaubt: (u: Uebung) => boolean = () => true): void {
+  const ersetzt = new Set<MusterId>();
+  for (const a of auswahl) {
+    const u = a.k.uebung;
+    if (ersetzt.has(u.muster) || a.k.istErsatz || !erlaubt(u)) continue;
+    const kg = kgAbwechslung(c.z, c.e, c.ort, u, c.jetzt);
+    if (!kg || auswahl.some((x) => x.k.uebung.id === kg.id)) continue;
+    ersetzt.add(u.muster);
+    a.abwechslungFuer = u.id;
+    a.k = { uebung: kg, istErsatz: false };
+    a.saetze = Math.min(a.saetze, Math.max(EINHEIT.saetzeProUebung.min, maxSaetzeVon(c.z, kg)));
+  }
 }
 
 // Gespeicherte Körpergewichtsvariante für die Hantelübungen mit diesem Hauptmuskel; ältere Daten hatten eine
@@ -909,7 +931,7 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
   };
   const offen = () => kandidaten.filter((k) => moeglich(k) && vielfalt(k));
   const { min, max: maxUeblich } = EINHEIT.saetzeProUebung;
-  const maxSaetze = (u: Uebung) => (nieTrainiert(z, u.id) ? Math.min(maxUeblich, EINHEIT.maxSaetzeErstesMal) : maxUeblich);
+  const maxSaetze = (u: Uebung) => maxSaetzeVon(z, u);
   const fuelle = (maxUebungen: number) => { while (gesamt < budget && gewaehlt.length < maxUebungen) {
     const liste = offen();
     if (liste.length === 0) break;
@@ -1025,18 +1047,8 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
   // ersten Einheit des Musters nach einer Pause.
   const pause = trainingspause(z, jetzt);
   if (!erholungswoche) {
-    const ersetzt = new Set<MusterId>();
-    for (const a of gewaehlt) {
-      const u = a.k.uebung;
-      if (ersetzt.has(u.muster) || testUebung?.muster === u.muster || a.k.istErsatz) continue;
-      if (pause && !seitRueckkehrTrainiert(z, u.muster, pause.rueckkehr, jetzt)) continue;
-      const kg = kgAbwechslung(z, e, ort, u, jetzt);
-      if (!kg || gewaehlt.some((x) => x.k.uebung.id === kg.id)) continue;
-      ersetzt.add(u.muster);
-      a.abwechslungFuer = u.id;
-      a.k = { uebung: kg, istErsatz: false };
-      a.saetze = Math.min(a.saetze, Math.max(min, maxSaetze(kg)));
-    }
+    setzeKgAbwechslung({ z, e, ort, jetzt }, gewaehlt, (u) => testUebung?.muster !== u.muster
+      && (!pause || seitRueckkehrTrainiert(z, u.muster, pause.rueckkehr, jetzt)));
   }
 
   // Schritt 8: Reihenfolge und Supersatz-Paare
@@ -1067,7 +1079,7 @@ function plane(z: AppZustand, eing: EinheitEingabe, budgetVorgabe?: number): Pla
 // Zwei Varianten desselben Musters in einer Einheit: die schwerere (höhere Stufe) zuerst, solange man
 // frisch ist (Entscheidung 02.11.2026). Die Übungen tauschen nur ihre Plätze; bei gleicher Stufe bleibt
 // die Reihenfolge.
-function schwerereZuerst(liste: Auswahl[]): Auswahl[] {
+export function schwerereZuerst(liste: Auswahl[]): Auswahl[] {
   const neu = [...liste];
   for (const muster of new Set(liste.map((a) => a.k.uebung.muster))) {
     const plaetze = liste.flatMap((a, i) => (a.k.uebung.muster === muster ? [i] : []));

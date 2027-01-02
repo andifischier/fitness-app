@@ -98,6 +98,7 @@ export const einstellungenSchema = z.object({
     id: z.string().min(1), typ: z.enum(['region', 'muster']), wert: z.string().min(1), bis: z.string().optional(),
   })),
   onboardingAbgeschlossen: z.boolean(),
+  modus: z.enum(['plan', 'ergaenzung']).optional(),
   platzZumGehen: z.boolean().optional(),
   letztesBackup: z.string().optional(),
   videoLinks: z.record(z.string(), z.string()).optional(),
@@ -167,6 +168,7 @@ export const einheitSchema = z.object({
   gesamtbewertung: sterne.optional(),
   notiz: z.string().optional(),
   name: z.string().optional(),
+  ergaenzung: z.array(muskel).optional(),
   basisDosis: muskelWerte(zahl).optional(),
   vorher: z.object({
     varianten: z.array(z.object({ uebungId: z.string().min(1), zustand: varianteSchema.optional() })),

@@ -128,6 +128,15 @@ export async function speichereNeueEinheit(einheit: Einheit, prognose: number, j
   });
 }
 
+// Gezielte Ergänzung: nur die Einheit, ohne Woche und Prognose (Entscheidung 02.01.2027); die Woche entsteht
+// beim Abschluss, damit der Trainingsplan nach einem Wechsel weiß, was schon trainiert wurde.
+export async function speichereErgaenzung(einheit: Einheit, d: FitnessDb = db): Promise<void> {
+  await d.transaction('rw', d.einheiten, async () => {
+    await d.einheiten.where('status').equals('geplant').delete();
+    await d.einheiten.put(einheit);
+  });
+}
+
 // Speichert einen Tausch oder eine Anpassung der Einheit (Vorschau, Heute oder im Training); nur,
 // solange die Einheit geplant ist bzw. läuft und sich ihr Status nicht geändert hat.
 export async function speichereTausch(einheit: Einheit, d: FitnessDb = db): Promise<boolean> {

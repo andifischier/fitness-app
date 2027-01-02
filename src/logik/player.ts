@@ -140,6 +140,8 @@ export interface SatzVorgabe {
   // Letzter Satz einer Übung (Entscheidung 03.12.2026, ersetzt den Messsatz): danach „Leichter“, „Passt“ oder
   // „Steigern“ antippen
   frageNachher?: boolean;
+  // Gezielte Ergänzung (Entscheidung 02.01.2027): letzter Satz mit so vielen sauberen Wiederholungen wie möglich
+  limit?: boolean;
 }
 
 // Was ein Satz anzeigt: Ziel, Last und Hinweis zur Reserve. Seit 30.10.2026 (Entscheidung) lässt sich in
@@ -161,17 +163,24 @@ export function satzVorgabe(z: AppZustand, einheit: Einheit, s: Schritt): SatzVo
   const kalibrierung = istKalibrierung(z, einheit, s);
   const erholung = istErholungswoche(z, einheit.erstelltAm);
   const frage = !kalibrierung && s.satz === p.saetze;
+  const limit = frage && einheit.ergaenzung !== undefined;
   const reserve = kalibrierung
     ? `${u && lastAnzeige(z, u) === 'vorschlag'
       ? tr(`Vorschlag aus deinem Testtag für etwa ${bereich!.von} Wiederholungen; passt es nicht, ändere es.`, `Suggested from your test day for about ${bereich!.von} reps; change it if it doesn't fit.`)
       : tr(`Wähle ein Gewicht für etwa ${bereich!.von} Wiederholungen.`, `Choose a weight for about ${bereich!.von} reps.`)}${tr(' Aufhören, wenn noch ', ' Stop when you could still do ')}${PROGRESSION.neueVarianteReserve}${tr(' gingen.', ' more.')}`
-    : `${reserveText(e.zielReserve, inSek)}${p.abwechslungFuer ? tr(` Abwechslung: Körpergewicht statt ${uebungVon(z, p.abwechslungFuer)?.name ?? 'Hanteln'}.`, ` Variety: bodyweight instead of ${uebungVon(z, p.abwechslungFuer)?.name ?? 'dumbbells'}.`) : ''}${erholung ? tr(' Erholungswoche: Ziel mit 1 Wiederholung mehr Reserve.', ' Recovery week: target with 1 more rep in reserve.') : ''}${p.vorbelastet ? tr(` Der Muskel hat heute schon gearbeitet, darum ist das Ziel ${p.vorbelastet}${inSek ? ' Sek.' : ''} niedriger.`, ` This muscle has already worked today, so the target is ${p.vorbelastet}${inSek ? ' sec' : ''} lower.`) : ''}`;
+    : `${limit ? limitText(inSek) : reserveText(e.zielReserve, inSek)}${p.abwechslungFuer ? tr(` Abwechslung: Körpergewicht statt ${uebungVon(z, p.abwechslungFuer)?.name ?? 'Hanteln'}.`, ` Variety: bodyweight instead of ${uebungVon(z, p.abwechslungFuer)?.name ?? 'dumbbells'}.`) : ''}${erholung ? tr(' Erholungswoche: Ziel mit 1 Wiederholung mehr Reserve.', ' Recovery week: target with 1 more rep in reserve.') : ''}${p.vorbelastet ? tr(` Der Muskel hat heute schon gearbeitet, darum ist das Ziel ${p.vorbelastet}${inSek ? ' Sek.' : ''} niedriger.`, ` This muscle has already worked today, so the target is ${p.vorbelastet}${inSek ? ' sec' : ''} lower.`) : ''}`;
   const gesenkt = !kalibrierung && s.satz > 1 && p.zielFolgesaetze !== undefined && p.zielFolgesaetze < p.zielWdh;
   const wert = kalibrierung ? bereich!.von : gesenkt ? p.zielFolgesaetze! : p.zielWdh;
   // Nach dem Kalibrierungssatz gilt das neu berechnete Ziel, nicht das Geschaffte.
   const vorher = s.satz > 1 && !nachKalibrierung(z, einheit, s) ? p.ergebnisse[s.satz - 2] : undefined;
   const vorbelegung = (inSek ? vorher?.sek : vorher?.wdh) ?? wert;
-  return { ...basis, art: 'ziel', wert, vorbelegung, bereich, reserve, kalibrierung, zaehlen: true, gesenkt, ...(frage ? { frageNachher: true } : {}) };
+  return { ...basis, art: 'ziel', wert, vorbelegung, bereich, reserve, kalibrierung, zaehlen: true, gesenkt, ...(frage ? { frageNachher: true } : {}), ...(limit ? { limit: true } : {}) };
+}
+
+function limitText(inSek: boolean): string {
+  return inSek
+    ? tr('Letzter Satz: So lange, wie die Haltung sauber bleibt.', 'Last set: for as long as your form stays clean.')
+    : tr('Letzter Satz: So viele saubere Wiederholungen wie möglich. Hör auf, sobald die Technik nachlässt.', 'Last set: as many clean reps as possible. Stop as soon as your form slips.');
 }
 
 function reserveText(zielReserve: '1-3' | '2-3', inSek: boolean): string {
@@ -263,6 +272,8 @@ export function trageSatzEin(z: AppZustand, einheit: Einheit, s: Schritt, wert: 
     p.feedback = wunsch;
     p.wunsch = true;
   }
+  // Ans Limit heißt: keine Wiederholung mehr in Reserve; so bleibt die Kraftschätzung ehrlich.
+  if (vorgabe.limit) p.reserve = 0;
   return neu;
 }
 

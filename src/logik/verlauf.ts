@@ -34,6 +34,11 @@ export function sterneVon(e: Einstellungen, uebungId: string): Sterne {
   return g ? BEWERTUNG.stufen[g] : BEWERTUNG.neutral;
 }
 
+// Modus „Gezielte Ergänzung“ (Entscheidung 02.01.2027)
+export function istErgaenzung(z: AppZustand): boolean {
+  return einstellungenVon(z).modus === 'ergaenzung';
+}
+
 export function uebungVon(z: AppZustand, id: string): Uebung | undefined {
   return alleUebungen(z).find((u) => u.id === id);
 }
@@ -227,6 +232,8 @@ export interface Pause { tage: number; rueckkehr: string }
 
 // Letzte Pause von mehr als 7 Tagen vor einer Einheit; gilt höchstens 2 Wochen nach der Rückkehr.
 export function trainingspause(z: AppZustand, jetzt: string): Pause | undefined {
+  // Gezielte Ergänzung: Der Nutzer bleibt mit anderem Training in Form (Entscheidung 02.01.2027).
+  if (istErgaenzung(z)) return undefined;
   const zeiten = [...fertigeEinheiten(z).map(einheitZeit).filter((t) => t < jetzt), jetzt];
   const gueltigStunden = TRAININGSPAUSE.wochenNachLangerPause * 7 * 24;
   for (let i = zeiten.length - 1; i > 0; i--) {

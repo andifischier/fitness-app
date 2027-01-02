@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { STANDARD_PRIORITAETEN } from '../../konfiguration';
-import { setzeZurueck } from '../../daten/speichern';
+import { aendereEinstellungen, setzeZurueck } from '../../daten/speichern';
 import { sperreAktiv } from '../../logik/einstellungen';
-import { MUSKELN } from '../../logik/typen';
+import { MUSKELN, type Einstellungen } from '../../logik/typen';
 import { lokaleZeit } from '../../daten/zeit';
 import { kannTeilen, sichereBackup } from '../../ui/backupSichern';
-import { Hinweis, Karte, Knopf, Laedt, Seite, Zeile } from '../../ui/bausteine';
+import { Auswahl, Hinweis, Karte, Knopf, Laedt, Seite, Zeile } from '../../ui/bausteine';
 import { datumText, kleinerAnfang, LEVEL_NAMEN, ZIEL_NAMEN, ZIRKEL_ANTEIL_NAMEN } from '../../ui/texte';
 import { SprachKarte } from '../../ui/sprachwahl';
 import { einstellungenAus, useZustand } from '../../ui/useZustand';
@@ -20,19 +20,21 @@ export function EinstellungenSeite() {
   const orte = z.orte.length === 0
     ? tr('Noch kein Ort', 'No location yet')
     : [...z.orte].sort((a, b) => Number(b.standard) - Number(a.standard)).map((o) => o.name).join(', ');
+  const gezielt = e.modus === 'ergaenzung';
   const standardPrio = MUSKELN.every((m) => e.prioritaeten[m] === STANDARD_PRIORITAETEN[m]);
   const aktiv = e.einschraenkungen.filter((s) => sperreAktiv(s, jetzt)).length;
 
   return (
     <Seite titel={tr('Einstellungen', 'Settings')}>
+      <ModusKarte e={e} />
       <Karte>
         <Zeile zu="/einstellungen/orte" titel={tr('Orte und Equipment', 'Locations and equipment')} wert={orte} />
         <Zeile zu="/einstellungen/profil" titel={tr('Profil', 'Profile')}
           wert={`${LEVEL_NAMEN[e.level]} · ${e.ziele.map((x) => ZIEL_NAMEN[x]).join(', ')}`} />
         <Zeile zu="/einstellungen/prioritaeten" titel={tr('Muskelprioritäten', 'Muscle priorities')}
-          wert={standardPrio ? tr('Alle normal', 'All normal') : tr('Angepasst', 'Customised')} />
-        <Zeile zu="/einstellungen/training" titel={tr('Dauer, Zirkel und Pausen', 'Duration, circuits and rest')}
-          wert={tr(`${e.standardDauerMin} Min · Zirkel ${kleinerAnfang(ZIRKEL_ANTEIL_NAMEN[e.zirkelAnteil])}`, `${e.standardDauerMin} min · circuits ${kleinerAnfang(ZIRKEL_ANTEIL_NAMEN[e.zirkelAnteil])}`)} />
+          wert={gezielt ? tr('Nur im Trainingsplan', 'Training plan only') : standardPrio ? tr('Alle normal', 'All normal') : tr('Angepasst', 'Customised')} />
+        <Zeile zu="/einstellungen/training" titel={gezielt ? tr('Dauer und Pausen', 'Duration and rest') : tr('Dauer, Zirkel und Pausen', 'Duration, circuits and rest')}
+          wert={gezielt ? tr(`${e.standardDauerMin} Min`, `${e.standardDauerMin} min`) : tr(`${e.standardDauerMin} Min · Zirkel ${kleinerAnfang(ZIRKEL_ANTEIL_NAMEN[e.zirkelAnteil])}`, `${e.standardDauerMin} min · circuits ${kleinerAnfang(ZIRKEL_ANTEIL_NAMEN[e.zirkelAnteil])}`)} />
         <Zeile zu="/einstellungen/einschraenkungen" titel={tr('Einschränkungen', 'Restrictions')}
           wert={aktiv === 0 ? tr('Keine aktiv', 'None active') : aktiv === 1 ? tr('1 aktiv', '1 active') : tr(`${aktiv} aktiv`, `${aktiv} active`)} />
         <Zeile zu="/einstellungen/backup" titel="Backup"
@@ -41,6 +43,20 @@ export function EinstellungenSeite() {
       <SprachKarte />
       <Zuruecksetzen />
     </Seite>
+  );
+}
+
+// Trainingsmodus (Entscheidung 02.01.2027); beide Modi nutzen dieselben Daten.
+function ModusKarte({ e }: { e: Einstellungen }) {
+  const modus = e.modus ?? 'plan';
+  return (
+    <Karte titel={tr('Trainingsmodus', 'Training mode')}
+      hinweis={modus === 'plan'
+        ? tr('Die App plant deine ganze Woche mit Trainingstagen, Wochenziel und Erholung.', 'The app plans your whole week with training days, weekly targets and recovery.')
+        : tr('Muskelaufbau neben einem anderen Training, z. B. Freeletics: Du wählst die Muskelgruppen, die App baut das Training dafür.', 'Muscle building alongside other training, e.g. Freeletics: you choose the muscle groups, the app builds the workout.')}>
+      <Auswahl spalten={2} wert={modus} onChange={(m) => void aendereEinstellungen((x) => ({ ...x, modus: m }))}
+        optionen={[{ wert: 'plan', text: tr('Trainingsplan', 'Training plan') }, { wert: 'ergaenzung', text: tr('Gezielte Ergänzung', 'Targeted add-on') }]} />
+    </Karte>
   );
 }
 

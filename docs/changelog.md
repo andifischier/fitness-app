@@ -647,3 +647,11 @@
 - **Nebenbei behoben:** Nach einer Halteübung im Aufwärmen stand „So geht's“ doppelt auf dem Bildschirm. Die
   Chips der Trainingstage sind jetzt mittig beschriftet (die englischen Kürzel waren abgeschnitten).
 - **Warum:** Wunsch des Nutzers.
+
+## 02.01.2027: Modus „Gezielte Ergänzung“
+- **Was:** In den Einstellungen lässt sich zwischen „Trainingsplan“ (wie bisher, Standard) und „Gezielte Ergänzung“
+  wählen. Im neuen Modus wählt man auf Heute Muskelgruppen und Dauer; ein ausgewogener Vorschlag ist schon
+  markiert und rechnet Freeletics geschätzt mit. Jede Gruppe bekommt 3 bis 12 Sätze (Beine bis 24), der letzte
+  Satz jeder Übung geht ans Limit. Ohne Wochenplan, Erholungsregeln, Max-Tests und Pausenreduktion. Fortschritt
+  zeigt dort die Sätze ohne Ziel. Neue Logik in `src/logik/ergaenzung.ts` mit Tests; keine neue Datenbank-Version.
+- **Warum:** Wunsch des Nutzers: Freeletics als Haupttraining, diese App 1 bis 2 Mal pro Woche für den Muskelaufbau.

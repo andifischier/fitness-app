@@ -267,6 +267,27 @@ export const FOKUS_GRUPPEN: Record<'oben' | 'unten', readonly Muskel[]> = {
   unten: ['Quadrizeps', 'Gesaess', 'HintereOS', 'Waden'],
 };
 
+// Modus „Gezielte Ergänzung“ (Entscheidungen 02.01.2027): Der Nutzer wählt Muskelgruppen und Dauer; die
+// Muskeln gelten als fit. Die Sätze verteilen sich nach `gewicht` auf die gewählten Bereiche.
+export const GEZIELT = {
+  bereiche: [
+    { muskeln: ['Brust'], gewicht: 1 }, { muskeln: ['Ruecken'], gewicht: 1 }, { muskeln: ['Schultern'], gewicht: 1 },
+    { muskeln: ['Bizeps'], gewicht: 1 }, { muskeln: ['Trizeps'], gewicht: 1 },
+    { muskeln: ['Quadrizeps', 'Gesaess', 'HintereOS', 'Waden'], gewicht: 2 }, { muskeln: ['Bauch'], gewicht: 1 },
+  ] as readonly { muskeln: readonly Muskel[]; gewicht: number }[],
+  minSaetzeJeBereich: 3,            // immer, auch wenn die Wunschdauer dafür zu kurz ist
+  maxUebungenJeGewicht: 3,          // mit höchstens 4 Sätzen je Übung also 12 Sätze je Muskel, Beine 24
+  saetzeBreite: 3,                  // Beine: erst je 3 Sätze für die vier Beinmuskeln, dann bis 4
+  genugSaetzeJeGewicht: 6,          // darunter der Hinweis, dass die Zeit knapp ist
+  // Vorschlag für die Ausgewogenheit: Sätze je Muskel der letzten Tage in dieser App, dazu eine Schätzung, was das
+  // Haupttraining (Freeletics, etwa 2-mal pro Woche) in dieser Zeit schon abdeckt
+  ausgleichTage: 14,
+  haupttrainingSaetze: { Quadrizeps: 6, Gesaess: 6, HintereOS: 6, Waden: 6, Bauch: 6, Brust: 6 } as Partial<Record<Muskel, number>>,
+  budgetReserve: 1.25,              // Suche startet mit so viel mehr Sätzen und kürzt, bis die Dauer passt
+  // Muskel, dem eine Ersatzübung zugute kommt (z. B. Chinups, wenn am Ort kein Bizeps-Curl geht)
+  ersatzFuer: { vZug: 'Ruecken', Bizeps: 'Bizeps', Schulter: 'Schultern' } as Partial<Record<MusterId, Muskel>>,
+} as const;
+
 // Rangfolge der Lasttypen bei der Wahl der Hauptvarianten (kleiner = bevorzugt)
 export const LASTTYP_RANG = { Last: 0, Band: 1, KG: 2, Zeit: 3 } as const;
 

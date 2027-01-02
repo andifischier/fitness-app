@@ -104,27 +104,28 @@ export function TrainingSeite() {
   const z = useZustand();
   if (!z) return <Laedt />;
   const e = einstellungenAus(z);
+  const gezielt = e.modus === 'ergaenzung';
   const dauer = PROFIL.dauerMin;
   const pause = PROFIL.pausenSek;
   const setzePause = (art: keyof Einstellungen['pausenSek'], sek: number) =>
     void setze({ pausenSek: { ...e.pausenSek, [art]: sek } });
   return (
-    <Seite titel={tr('Dauer, Zirkel und Pausen', 'Duration, circuits and rest')} zurueck="/einstellungen">
-      <Karte titel={tr('Standard-Trainingsdauer', 'Default workout duration')} hinweis={tr('Bauch und Waden kommen zusätzlich dazu.', 'Abs and calves are added on top.')}>
+    <Seite titel={gezielt ? tr('Dauer und Pausen', 'Duration and rest') : tr('Dauer, Zirkel und Pausen', 'Duration, circuits and rest')} zurueck="/einstellungen">
+      <Karte titel={tr('Standard-Trainingsdauer', 'Default workout duration')} hinweis={gezielt ? undefined : tr('Bauch und Waden kommen zusätzlich dazu.', 'Abs and calves are added on top.')}>
         <Stepper label={tr('Dauer', 'Duration')} wert={e.standardDauerMin} min={dauer.min} max={dauer.max} schritt={dauer.schritt}
           einheit={tr('Min', 'min')} onChange={(standardDauerMin) => void setze({ standardDauerMin })} />
-        <div className="mt-4">
+        {!gezielt && <div className="mt-4">
           <Schalter
             titel={tr('Längere Einheiten anbieten', 'Offer longer sessions')} an={e.laengerAnbieten}
             hinweis={tr(`In Wochen mit 1 bis ${ZEITBUDGET.laengerBisPrognose} Einheiten weist die App vor dem Start darauf hin, dass mehr Zeit mehr Sätze bringt.`, `In weeks with 1 to ${ZEITBUDGET.laengerBisPrognose} sessions, the app points out before you start that more time means more sets.`)}
             onChange={(laengerAnbieten) => void setze({ laengerAnbieten })}
           />
-        </div>
+        </div>}
       </Karte>
-      <Karte titel={tr('Anteil Zirkel-Workouts', 'Share of circuit workouts')}>
+      {!gezielt && <Karte titel={tr('Anteil Zirkel-Workouts', 'Share of circuit workouts')}>
         <Auswahl spalten={2} optionen={optionen(ZIRKEL_ANTEIL_NAMEN)} wert={e.zirkelAnteil}
           onChange={(zirkelAnteil) => void setze({ zirkelAnteil })} />
-      </Karte>
+      </Karte>}
       <Karte titel={tr('Pausen', 'Rest')} hinweis={tr(`Zwischen den Sätzen, ${pause.min} bis ${pause.max} Sek.`, `Between sets, ${pause.min} to ${pause.max} sec.`)}>
         <div className="flex flex-col gap-4">
           {([['grund', tr('Grundübung', 'Compound exercise')], ['isolation', 'Isolation'], ['supersatz', tr('Kombi (nach jeder Runde)', 'Combo (after each round)')]] as const)

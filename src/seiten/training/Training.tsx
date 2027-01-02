@@ -383,10 +383,12 @@ function Satz({ z, einheit, schritt, u, farbe, onTauschen, onErledigt }: {
       {/* Geschafftes in jedem Satz, vorbelegt mit dem Ziel (Entscheidung 30.10.2026); Halteübungen mit
           Countdown bis zum Ziel, der Max-Test mit Stoppuhr. */}
       {v.art === 'maxTest' && v.inSek && <Stoppuhr wert={wert} onChange={setWert} />}
-      {v.art !== 'maxTest' && v.inSek && <Countdown ziel={v.wert} onStopp={setWert} />}
-      {!(v.art === 'maxTest' && v.inSek) && (
+      {v.limit && v.inSek && <Stoppuhr wert={wert} onChange={setWert} />}
+      {v.art !== 'maxTest' && !v.limit && v.inSek && <Countdown ziel={v.wert} onStopp={setWert} />}
+      {!((v.art === 'maxTest' || v.limit) && v.inSek) && (
         <Zaehler wert={wert} onChange={setWert} einheit={v.inSek ? tr('Sekunden', 'Seconds') : tr('Wiederholungen', 'Reps')}
-          hinweis={frage ? tr('Mehr oder weniger geschafft? Mit + oder − anpassen.', 'Did more or fewer? Adjust with + or −.')
+          hinweis={v.limit ? tr('Trag ein, wie viele du sauber geschafft hast.', 'Enter how many clean reps you did.')
+            : frage ? tr('Mehr oder weniger geschafft? Mit + oder − anpassen.', 'Did more or fewer? Adjust with + or −.')
             : v.art === 'ziel' && !v.kalibrierung ? tr('Weniger geschafft? Mit − anpassen.', 'Did fewer? Adjust with −.') : undefined} />
       )}
       {frage && <Wunschwahl inSek={v.inSek} wunsch={wunsch} onWunsch={setWunsch} />}
@@ -452,6 +454,7 @@ function Vorgabekarte({ u, v, farbe, last, raster, onLast, band, baender, onBand
   const waehle = (i: number) => (mitBand ? onBand(baender[i]!) : onLast(raster[i]!));
   const links = v.art === 'maxTest'
     ? { titel: tr('Max-Test', 'Max test'), gross: v.inSek ? tr('So lange', 'As long') : tr('So viele', 'As many'), klein: tr('wie möglich', 'as possible') }
+    : v.limit ? { titel: tr('Ans Limit', 'To the limit'), gross: `${v.wert}+`, klein: v.inSek ? tr('Sek., so lange wie möglich', 'sec, as long as possible') : tr('so viele wie möglich', 'as many as possible') }
     : { titel: tr('Ziel', 'Target'), gross: String(v.wert), klein: v.bereich ? tr(`Bereich ${v.bereich.von} bis ${v.bereich.bis}${v.inSek ? ' Sek.' : ''}`, `Range ${v.bereich.von} to ${v.bereich.bis}${v.inSek ? ' sec' : ''}`) : einheit };
   const pos = wahl === undefined ? -1 : stufen.indexOf(wahl);
   return (

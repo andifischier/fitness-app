@@ -279,6 +279,10 @@ export function einheitenText(erledigt: number, geplant: number): string {
 // Name einer Einheit: eigenes Workout, Zirkelname, „Testtag“ oder Fokus („Ganzkörper“)
 export function einheitName(z: AppZustand, e: Einheit): string {
   if (e.name) return e.name;
+  if (e.ergaenzung) {
+    const namen = ANZEIGE_BEREICHE.filter((b) => b.muskeln.some((m) => e.ergaenzung!.includes(m))).map((b) => b.name);
+    return namen.length <= 3 ? namen.join(', ') : tr('Gezielte Ergänzung', 'Targeted add-on');
+  }
   if (e.format === 'test') return tr('Testtag', 'Test day');
   if (e.format === 'zirkel') return zirkelName(z, e.bloecke[0]?.zirkelId) ?? tr('Zirkel', 'Circuit');
   return FOKUS_NAMEN[fokusNachInhalt(z, e)];
