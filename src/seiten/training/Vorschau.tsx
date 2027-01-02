@@ -82,9 +82,12 @@ function Ansicht({ z, einheit }: { z: AppZustand; einheit: Einheit }) {
           )}
         </section>
 
+        {einheit.ergaenzung && einheit.bloecke.length > 0 && (
+          <Hinweis>{tr('Im letzten Satz jeder Übung machst du so viele saubere Wiederholungen wie möglich.', 'In the last set of each exercise you do as many clean reps as possible.')}</Hinweis>
+        )}
         {einheit.bloecke.length === 0 && (
           <Hinweis>
-            {keinMuskelErholt(z, einheit.erstelltAm)
+            {!einheit.ergaenzung && keinMuskelErholt(z, einheit.erstelltAm)
               ? tr('Heute ist noch kein Muskel erholt. Mach einen Zirkel oder Mobility, oder trainiere morgen.', 'No muscle has recovered yet today. Do a circuit or mobility, or train tomorrow.')
               : tr('Für heute passt keine Übung. Ändere den Ort oder deine Einschränkungen.', 'No exercise fits today. Change the location or your restrictions.')}
           </Hinweis>

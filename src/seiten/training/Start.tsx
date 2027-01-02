@@ -5,8 +5,8 @@
 // ersetzt „15 Min länger?“), und „Einheit erstellen“; darunter „Stattdessen Zirkel“ mit der Liste der Zirkel und „Eigenes Workout“
 // mit der Liste der eigenen Workouts (Entscheidung 21.10.2026). Alles ist vorausgefüllt.
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { speichereNeueEinheit } from '../../daten/speichern';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { speichereErgaenzung, speichereNeueEinheit } from '../../daten/speichern';
 import { lokaleZeit } from '../../daten/zeit';
 import { maxOffeneTage, vorschlagTage } from '../../logik/ausblick';
 import { isoWoche, wochentag } from '../../logik/datum';
@@ -19,14 +19,17 @@ import { workoutAmOrt, workoutBestzeit, workoutsVon } from '../../logik/workouts
 import { Auswahl, Chip, Fehler, Hinweis, Karte, Knopf, Laedt, Stepper, TageWahl } from '../../ui/bausteine';
 import { Icon } from '../../ui/Icon';
 import { ANZEIGE_BEREICHE, zeitText } from '../../ui/texte';
+import { istErgaenzung } from '../../logik/verlauf';
 import { workoutText } from '../workouts/Workouts';
 import { useZustand } from '../../ui/useZustand';
 import { tr } from '../../sprache';
 
 export function StartSeite() {
+  const [params] = useSearchParams();
   const z = useZustand();
   const [jetzt] = useState(lokaleZeit);
   if (!z) return <Laedt />;
+  if (istErgaenzung(z) && params.get('workout') !== '1') return <Navigate to="/" replace />;
   return <Formular z={z} jetzt={jetzt} />;
 }
 
@@ -43,7 +46,13 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   // Startwerte einmal beim Öffnen; spätere Änderungen der Daten setzen die Auswahl nicht zurück.
-  const [start] = useState(() => ({ fragen: startfragen(z, jetzt), angebot: erholungswocheAngebot(z, jetzt) }));
+  // In der gezielten Ergänzung gibt es hier nur die eigenen Workouts, ohne Wochenfragen (Entscheidung 02.01.2027).
+  const gezielt = istErgaenzung(z);
+  const [start] = useState(() => {
+    const fragen = startfragen(z, jetzt);
+    return gezielt ? { fragen: { ...fragen, prognoseAbfragen: false }, angebot: null }
+      : { fragen, angebot: erholungswocheAngebot(z, jetzt) };
+  });
   const { fragen, angebot } = start;
   const heute = wochentag(jetzt);
   const erledigt = z.wochen.find((w) => w.id === isoWoche(jetzt))?.einheiten ?? 0;
@@ -118,7 +127,7 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
     };
     const einheit = workout ? workoutEinheit(z, workout, eingabe) : erstelleEinheit(z, eingabe);
     try {
-      await speichereNeueEinheit(einheit, prognose, zeit, extra);
+      await (gezielt ? speichereErgaenzung(einheit) : speichereNeueEinheit(einheit, prognose, zeit, extra));
       navigate(`/vorschau/${einheit.id}`, { replace: true });
     } catch {
       setFehler(true);
@@ -306,7 +315,7 @@ function Formular({ z, jetzt }: { z: AppZustand; jetzt: string }) {
         {modus === 'workout' ? (
           <>
             <Hinweis>{tr('Tippe auf ein Workout, um es zu erstellen.', 'Tap a workout to create it.')}</Hinweis>
-            <Knopf art="schlicht" onClick={() => setModus('kraft')}>{tr('Doch Einheit der App', "Use the app's session instead")}</Knopf>
+            <Knopf art="schlicht" onClick={() => (gezielt ? navigate('/') : setModus('kraft'))}>{gezielt ? tr('Doch Muskelgruppen wählen', 'Choose muscle groups instead') : tr('Doch Einheit der App', "Use the app's session instead")}</Knopf>
           </>
         ) : zirkelModus ? (
           <>

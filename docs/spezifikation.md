@@ -190,6 +190,7 @@ interface Ort { id: string; name: string; standard: boolean; equipment: OrtEquip
 
 // Einstellungen (genau ein Datensatz)
 interface Einstellungen {
+  modus?: 'plan' | 'ergaenzung';          // fehlt: Trainingsplan (Entscheidung 02.01.2027)
   ziele: ('muskelaufbau'|'fitness'|'kraft'|'ausdauer')[];
   level: 'einsteiger'|'fortgeschritten'|'erfahren';
   ueblicheEinheiten: number;        // 1 bis 6, Startwert der Prognose
@@ -431,6 +432,19 @@ Zirkel zählen für das Erholungsfenster mit demselben Volumen wie für das Woch
 | Halteübungen | 20 bis 60 Sek. | 5 bis 10 Sek. |
 
 Die Bereiche stehen pro Übung im Katalog (`bereich.von` = Untergrenze U, `bereich.bis` = Obergrenze O) und sind dort überschreibbar; die Tabelle zeigt typische Werte. Die Ziel-Reserve (1 bis 3 Wdh.) gilt für alle Übungen gleich. **Messsatz (Entscheidungen 01.11.2026, „sauberes Limit“; entfällt seit 03.12.2026, der letzte Satz fragt stattdessen nach dem Wunsch, siehe Feedback erfassen):** Der letzte Satz jeder Übung mit Wiederholungen (nicht Halteübungen, Max-Tests, Zirkel) ist ein Messsatz: so viele saubere Wiederholungen wie möglich, bei Grundübungen Schluss, wenn noch 2 gingen, bei Isolation, Bauch und Waden bis zur letzten sauberen Wiederholung (Ziel-Reserve „2 bis 3“: je eine mehr). Unsaubere Wiederholungen zählen nicht. Danach tippt der Nutzer grob an, wie viel noch gegangen wäre (drei Stufen, Entscheidung 09.11.2026, siehe Feedback erfassen). Die Sätze davor enden wie bisher beim Ziel. Die Ziel-Reserve bleibt 1 bis 3 (Vorschlag „1 bis 2“ aus dem Gutachten abgelehnt: Technik geht vor).
+
+## Modus „Gezielte Ergänzung“ (Entscheidungen 02.01.2027)
+
+Die App hat zwei Modi, wählbar in den Einstellungen (Karte „Trainingsmodus“): **Trainingsplan** (alles wie in den übrigen Abschnitten, Standard) und **Gezielte Ergänzung** für Nutzer mit einem anderen Haupttraining (z. B. 2 Freeletics-Workouts pro Woche), die hier 1 bis 2 Mal pro Woche Muskeln aufbauen. Beide Modi nutzen dieselben Daten; ein Wechsel ist jederzeit ohne Verlust möglich. Im Modus „Gezielte Ergänzung“ gilt:
+
+- **Auswahl auf Heute:** „Was willst du trainieren?“ mit Brust, Rücken, Schultern, Bizeps, Trizeps, Beine, Bauch; dazu Dauer (Standarddauer vorausgefüllt), Ort (bei mehreren) und Kombi oder Klassisch. „Einheit erstellen“ führt zur Vorschau. Gewählte Muskeln gelten als fit; es gibt keine Anzeige, wann ein Muskel zuletzt dran war.
+- **Vorschlag für die Ausgewogenheit:** Beim Öffnen sind die Muskelgruppen mit den wenigsten Sätzen der letzten 14 Tage schon ausgewählt, so viele, wie in der Dauer genug Sätze bekommen. Das Haupttraining wird nicht eingetragen, sondern geschätzt: je 6 Sätze in 14 Tagen für jeden Beinmuskel, Bauch und Brust. Rücken, Schultern und Arme bekommen hier dadurch mehr Sätze. Der Vorschlag folgt Dauer und Ort, bis der Nutzer selbst wählt; „Zurück zum Vorschlag“ stellt ihn wieder her.
+- **Umfang:** Die Dauer verteilt sich gleichmäßig auf die gewählten Gruppen, Beine zählen doppelt. Je Gruppe mindestens 3 Sätze (nie nur ein Satz), auch wenn es dadurch etwas länger dauert; höchstens 3 Übungen mit je 4 Sätzen, also 12 Sätze (Beine 6 Übungen, 24 Sätze). Jede Übung hat 2 bis 4 Sätze, neue Übungen höchstens 3. Bauch und Waden zählen wie andere Muskeln zur Dauer; Muskelprioritäten gelten nicht.
+- **Hinweise vor dem Start:** Bekommt eine Gruppe weniger als 6 Sätze (Beine 12), obwohl mehr möglich wären: „Für so viele Muskeln sind 30 Min knapp. Wähle weniger oder nimm dir 55 Min.“ Starten bleibt möglich. Ist die Obergrenze vor der Wunschdauer erreicht, wird das Training kürzer: „Nach ca. 26 Min sind diese Muskeln ausgepowert.“ Gruppen ohne mögliche Übung am Ort werden genannt.
+- **Übungswahl:** nur Übungen, deren Hauptmuskel gewählt ist (oder der festgelegte Ersatz am Ort). Zuerst die Bewegung, die in der Einheit noch fehlt, Grundübung vor Isolation, dann was am längsten nicht dran war; Varianten wechseln wie im Trainingsplan, Gern / Selten / Nie, Orte und Einschränkungen gelten.
+- **Auspowern:** Im letzten Satz jeder Übung macht der Nutzer so viele saubere Wiederholungen wie möglich (Anzeige „Ans Limit · 10+“, Halteübungen mit Stoppuhr), davor bleiben wie üblich 1 bis 3 in Reserve. Der Satz wird mit Reserve 0 gespeichert. Danach gilt wie gewohnt Leichter / Passt / Steigern.
+- **Entfällt:** Trainingstage und Wochenausblick, Wochenziel, Erholungsfenster, Erholungswochen, Ruhetag, Max-Tests, Reduktion nach Pausen, Zirkel-Vorschläge. Wochen mit gezielter Ergänzung verändern weder die persönliche Volumengrenze noch lösen sie nach einem Wechsel eine Erholungswoche nach 10 Wochen aus.
+- **Fortschritt:** „Sätze pro Muskel“ zeigt die erledigten Sätze ohne Ziel. Eigene Workouts sind über „Eigenes Workout“ startbar und laufen wie bisher.
 
 ## Simulation der Use Cases
 
@@ -717,6 +731,11 @@ kannTauschen(einheit: Einheit, block: number, position: number): boolean;  // ge
 tausche(z: AppZustand, einheit: Einheit, block: number, position: number, uebungId: string): Einheit;
 workoutEinheit(z: AppZustand, w: EigenesWorkout, e: <wie erstelleEinheit>): Einheit;   // eigenes Workout
 
+// src/logik/ergaenzung.ts (Modus „Gezielte Ergänzung“)
+planeErgaenzung(z, e: { jetzt; ortId; muskeln; dauerMin; klassisch? }):
+  { einheit: Einheit; knapp: boolean; voll: boolean; empfohlenMin?: number; ohneUebung: Muskel[] };
+ergaenzungVorschlag(z, e: <wie planeErgaenzung ohne muskeln>): Muskel[];
+
 // src/logik/anpassen.ts (erstellte Einheit vor dem Start, nicht im Zirkel)
 setzeSaetze(z, einheit, block, position, saetze): Einheit;
 entferneUebung(z, einheit, block, position): Einheit;
@@ -754,6 +773,7 @@ importiere(datei: Blob): Promise<{ ok: true } | { ok: false; fehler: string }>;
 - [ ] Eigene Workouts (Übungsliste und Zirkel) lassen sich anlegen, bearbeiten, löschen und starten; die erstellte Einheit lässt sich vor dem Start anpassen.
 - [ ] Geschafftes je Satz und der Wunsch je Übung (Leichter / Passt / Steigern) verändern die nächste Einheit gemäß den Regeln im Abschnitt Progression; keine Übung hat mehr als 4 Sätze.
 - [ ] Kein Muskel wird vor Ablauf seines Erholungsfensters erneut belastet; Tage am Stück liefern dank Fokus-Einheiten trotzdem volle Einheiten.
+- [ ] Modus „Gezielte Ergänzung“: Muskelgruppen wählen, jede bekommt mindestens 3 Sätze, der letzte Satz jeder Übung geht ans Limit; der Trainingsplan bleibt unverändert und der Wechsel verliert keine Daten.
 - [ ] Max-Tests erscheinen nur am Anfang einer Einheit und nach dem festgelegten Rhythmus.
 - [ ] Erholungswochen werden nur bei den definierten Auslösern vorgeschlagen; schwache Wochen verändern die persönliche Volumengrenze nicht.
 - [ ] Zirkel-Workouts erscheinen gemäß Einstellung und speichern Bestzeiten pro Ort.

@@ -69,6 +69,8 @@ export interface OrtEquipment {
 }
 export interface Ort { id: string; name: string; standard: boolean; equipment: OrtEquipment[] }
 
+export type Modus = 'plan' | 'ergaenzung';
+
 // Einstellungen (genau ein Datensatz)
 export interface Einstellungen {
   ziele: ('muskelaufbau' | 'fitness' | 'kraft' | 'ausdauer')[];
@@ -83,6 +85,7 @@ export interface Einstellungen {
   favoriten: string[]; ausgeschlossen: string[];
   einschraenkungen: { id: string; typ: 'region' | 'muster'; wert: string; bis?: string }[];
   onboardingAbgeschlossen: boolean;
+  modus?: Modus;                    // fehlt: Trainingsplan (Entscheidung 02.01.2027)
   platzZumGehen?: boolean;          // fehlt: kein Platz (Entscheidung 29.10.2026)
   letztesBackup?: string;
   videoLinks?: Record<string, string>; // eigene Video-Links für Katalogübungen (eigene Übungen: eigenerVideoLink)
@@ -160,6 +163,7 @@ export interface Einheit {
   bloecke: Block[]; gesamtbewertung?: 1 | 2 | 3 | 4 | 5; notiz?: string;
   name?: string;                    // Name des eigenen Workouts, aus dem die Einheit erstellt wurde
   vorher?: Vorstand;                // Stand vor dem Abschluss, damit Löschen ihn zurückholt (Entscheidung 29.10.2026)
+  ergaenzung?: Muskel[];            // gewählte Muskeln einer gezielten Ergänzung; letzter Satz je Übung ans Limit (Entscheidung 02.01.2027)
   // Nur in älteren Daten (Sätze obendrauf, Entscheidung 31.10.2026); seit 09.11.2026 ohne Wirkung.
   basisDosis?: Record<Muskel, number>;
 }

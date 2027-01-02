@@ -16,8 +16,8 @@ import {
   type VarianteZustand, type Vorstand, type Woche, type Zyklus,
 } from './typen';
 import {
-  ausgeruht, bandVon, e1rm, leichtereVariante, einstellungenVon, ersterSatz, faelligerMaxTest, feedbackVon, kapazitaetswert,
-  leistungswert, letzterWirksam, reserveVon, seitRueckkehrTrainiert, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei,
+  ausgeruht, bandVon, e1rm, leichtereVariante, einstellungenVon, ersterSatz, faelligerMaxTest, feedbackVon, istErgaenzung, kapazitaetswert,
+  leistungswert, letzterSatz, letzterWirksam, reserveVon, seitRueckkehrTrainiert, sitzungen, sterneVon, trainingspause, uebungVon, wdhBei,
   wdhStufe, zielReserve, type Pause, type Sitzung,
 } from './verlauf';
 
@@ -134,8 +134,11 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
   }
   const erster = ersterSatz(p);
   // Mit Messsatz zählt, was der letzte Satz mit Ziel-Reserve geschafft hätte (Entscheidung 01.11.2026).
-  const letzter = letzterWirksam(e, p);
-  if (erster === undefined || letzter === undefined) return { variante: alt ?? v, muster };
+  const wirksam = letzterWirksam(e, p);
+  // Gezielte Ergänzung (Entscheidung 02.01.2027): Am Limit zählt für „Ziel geschafft“ das wirklich Geschaffte;
+  // nur der Sprung zur schwereren Variante rechnet die Ziel-Reserve ab (`wirksam`).
+  const letzter = p.wunsch && p.reserve !== undefined ? letzterSatz(p) : wirksam;
+  if (erster === undefined || letzter === undefined || wirksam === undefined) return { variante: alt ?? v, muster };
   const { von: U, bis: O } = bereichFuer(e, u, z);
   // Bei A und B wird beim Wechsel die jeweils andere übersprungen; bei wechselnder Auswahl (Entscheidung
   // 03.12.2026) ist die nächste Variante auch dann richtig, wenn sie schon in der Auswahl ist.
@@ -291,7 +294,7 @@ export function werteUebungAus(z: AppZustand, position: Position, jetzt: string,
       const neu = ziel + plus;
       const mitte = U + (O - U) * PROGRESSION.steigernVarianteAbAnteil;
       const staerker = u.lasttyp === 'Band' && band ? naechsteBandStufe(ort, u, band, 1) : null;
-      if (letzter >= mitte || neu > O) {
+      if (wirksam >= mitte || neu > O) {
         if (staerker) {
           v.bandStufe = staerker;
           v.zielWdh = U;
@@ -704,11 +707,18 @@ export function offeneWochenabschluesse(z: AppZustand, jetzt: string): string[] 
 }
 
 // Wochenabschluss: Leistung je Muskel, Anpassung der persönlichen Volumengrenze, Zyklusende.
+// Woche mit mindestens einer gezielten Ergänzung (Entscheidung 02.01.2027): zählt nicht für Volumengrenze und
+// Erholungswochen des Trainingsplans.
+function mitErgaenzung(z: AppZustand, wocheId: string): boolean {
+  return z.einheiten.some((x) => x.woche === wocheId && x.ergaenzung !== undefined && x.status !== 'geplant');
+}
+
 export function wochenabschluss(z: AppZustand, wocheId: string): AppZustand {
   const woche = z.wochen.find((w) => w.id === wocheId);
   if (!woche || woche.ausgewertet) return z;
   const e = einstellungenVon(z);
   const g = VOLUMENGRENZE;
+  const gezielt = istErgaenzung(z) || mitErgaenzung(z, wocheId);
 
   const muskeln: MuskelZustand[] = MUSKELN.map((m) => {
     const alt = z.muskeln.find((x) => x.muskel === m) ?? {
@@ -719,7 +729,8 @@ export function wochenabschluss(z: AppZustand, wocheId: string): AppZustand {
     if (trend) mz.leistung = ersetze(mz.leistung, { woche: wocheId, wert: trend.aenderung, schwelle: trend.schwelle }, (x) => x.woche === wocheId);
     // Bewertet werden nur Muskeln mit mindestens 80 % ihres Ziels; Erholungswochen verändern nichts.
     const ziel = woche.ziele[m];
-    if (woche.erholungswoche || ziel <= 0 || woche.erledigt[m] < g.bewertenAbAnteilZiel * ziel) return mz;
+    // Wochen mit gezielter Ergänzung sagen nichts über die Grenze des Trainingsplans (Annahme 02.01.2027).
+    if (gezielt || woche.erholungswoche || ziel <= 0 || woche.erledigt[m] < g.bewertenAbAnteilZiel * ziel) return mz;
     const p = WOCHENZIEL.prioritaet[e.prioritaeten[m]];
     // Entscheidung 01.11.2026 („nur bei Stillstand“): `gleichWochen` zählt die bewerteten Wochen seit der
     // letzten Änderung. −2 bei gefallenem Verlauf der letzten 4 Wochen; +2 nur, wenn der Verlauf stagniert
@@ -794,7 +805,7 @@ export function erholungswocheAngebot(z: AppZustand, jetzt: string): Erholungswo
   const erste = z.wochen.map((w) => w.id).sort()[0];
   const anzahl = ERHOLUNGSWOCHE.wochenOhneEntlastung;
   if (!erste || erste > wocheVerschoben(wocheId, -anzahl)) return null;
-  const ohneEntlastung = Array.from({ length: anzahl }, (_, i) => wocheVerschoben(wocheId, -1 - i)).every((id) => !istEntlastung(z, id));
+  const ohneEntlastung = Array.from({ length: anzahl }, (_, i) => wocheVerschoben(wocheId, -1 - i)).every((id) => !istEntlastung(z, id) && !mitErgaenzung(z, id));
   return ohneEntlastung ? 'zehnWochen' : null;
 }
 

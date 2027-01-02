@@ -11,7 +11,7 @@ import {
 } from '../../logik/fortschritt';
 import { kannLoeschen } from '../../logik/loeschen';
 import { MUSKELN, type AppZustand, type Einheit, type Muskel } from '../../logik/typen';
-import { einheitZeit, uebungVon } from '../../logik/verlauf';
+import { einheitZeit, istErgaenzung, uebungVon } from '../../logik/verlauf';
 import { zirkelName } from '../../logik/workouts';
 import { Chip, Hinweis, Karte, Knopf, Laedt, Seite } from '../../ui/bausteine';
 import { Icon } from '../../ui/Icon';
@@ -48,7 +48,9 @@ function SaetzeProMuskel({ z, jetzt, volumen }: { z: AppZustand; jetzt: string; 
   const ziele = useMemo(() => volumen?.ziele ?? zieleDieseWoche(z, jetzt), [z, jetzt, volumen]);
   const wochen = volumen?.wochen ?? [];
   const dieseWoche = wochen.find((w) => w.aktuell);
-  const muskeln = volumen?.muskeln ?? MUSKELN.filter((m) => ziele[m] > 0);
+  // Gezielte Ergänzung (Entscheidung 02.01.2027): alle Muskeln ohne Ziel, gemessen am höchsten Wert der Wochen.
+  const gezielt = istErgaenzung(z);
+  const muskeln = gezielt ? MUSKELN : volumen?.muskeln ?? MUSKELN.filter((m) => ziele[m] > 0);
   // Beinmuskeln zusammen als „Beine“ (Entscheidung 23.11.2026)
   const bereiche = ANZEIGE_BEREICHE.filter((b) => b.muskeln.some((m) => muskeln.includes(m)));
   // Mehrere Muskeln: Schnitt je Muskel, damit die Zahl zu den übrigen Zeilen passt (Annahme 23.11.2026).
@@ -58,14 +60,15 @@ function SaetzeProMuskel({ z, jetzt, volumen }: { z: AppZustand; jetzt: string; 
   };
   const verlauf = wochen.length > 1;               // eine Woche allein zeigt schon der obere Balken
   const spalten = { gridTemplateColumns: `repeat(${wochen.length}, minmax(0, 1fr))` };
-  const entlastungen = wochen.filter((w) => w.entlastung);
+  const entlastungen = gezielt ? [] : wochen.filter((w) => w.entlastung);
+  const hoechster = Math.max(1, ...wochen.flatMap((w) => bereiche.map((b) => summe(w.erledigt, b))));
   return (
-    <Karte titel={tr('Sätze pro Muskel', 'Sets per muscle')} hinweis={verlauf ? tr('Diese Woche erledigt von Ziel, darunter die letzten Wochen.', 'Done this week out of target, with the last few weeks below.') : tr('Diese Woche erledigt von Ziel.', 'Done this week out of target.')}>
+    <Karte titel={tr('Sätze pro Muskel', 'Sets per muscle')} hinweis={gezielt ? tr('Diese Woche in dieser App, darunter die letzten Wochen. Anderes Training ist nicht enthalten.', 'This week in this app, with the last few weeks below. Other training is not included.') : verlauf ? tr('Diese Woche erledigt von Ziel, darunter die letzten Wochen.', 'Done this week out of target, with the last few weeks below.') : tr('Diese Woche erledigt von Ziel.', 'Done this week out of target.')}>
       <ul>
         {bereiche.map((b) => {
           const ziel = summe(ziele, b);
           const ist = summe(dieseWoche?.erledigt, b);
-          const massstab = Math.max(ziel, 1);
+          const massstab = gezielt ? hoechster : Math.max(ziel, 1);
           return (
             <li key={b.name} className="border-b border-linie py-3 first:pt-0 last:border-b-0 last:pb-0">
               <div className="flex items-center gap-4">
@@ -73,7 +76,7 @@ function SaetzeProMuskel({ z, jetzt, volumen }: { z: AppZustand; jetzt: string; 
                 <span className="h-2 flex-1 rounded-full bg-linie">
                   <span className="block h-2 rounded-full bg-akzent" style={{ width: `${Math.min(100, (ist / massstab) * 100)}%` }} />
                 </span>
-                <span className="w-12 text-right text-basis text-gedaempft">{saetzeText(ist)}/{ziel}</span>
+                <span className="w-12 text-right text-basis text-gedaempft">{saetzeText(ist)}{gezielt ? '' : `/${ziel}`}</span>
               </div>
               {verlauf && (
                 <div className="mt-2 grid items-end gap-2" style={spalten}>

@@ -10,15 +10,16 @@ import { isoWoche, wochentag } from '../logik/datum';
 import { aktuelleEinheit, backupErinnerung, heuteErledigt, naechsterMaxTest } from '../logik/heute';
 import { erstelleEinheit, istErholungswoche, startfragen, tausche } from '../logik/planung';
 import type { AppZustand, Einheit } from '../logik/typen';
-import { uebungVon } from '../logik/verlauf';
+import { istErgaenzung, uebungVon } from '../logik/verlauf';
 import { Hinweis, Knopf, TageWahl } from '../ui/bausteine';
 import { TauschBlatt } from '../ui/blaetter';
 import { Icon } from '../ui/Icon';
 import { abText, datumLang, einheitName, einheitenText, muskelgruppenText, tagText } from '../ui/texte';
-import { kannTeilen, sichereBackup } from '../ui/backupSichern';
+import { Titel, WochenBackup } from '../ui/heuteTeile';
 import { UebungsListe } from '../ui/uebungsliste';
 import { einstellungenAus, useZustand } from '../ui/useZustand';
 import { tr } from '../sprache';
+import { ErgaenzungHeute } from './Ergaenzung';
 
 export function HeuteSeite() {
   const z = useZustand();
@@ -28,7 +29,7 @@ export function HeuteSeite() {
     <main className="mx-auto max-w-xl px-seite pt-8 pb-10">
       <p className="pt-4 text-basis text-gedaempft">{datumLang(jetzt)}</p>
       <h1 className="text-titel font-extrabold">{tr('Heute', 'Today')}</h1>
-      {!z ? <p className="mt-6 text-gedaempft">{tr('Lädt …', 'Loading …')}</p> : z.orte.length === 0 ? <OhneOrt /> : <Inhalt z={z} jetzt={jetzt} />}
+      {!z ? <p className="mt-6 text-gedaempft">{tr('Lädt …', 'Loading …')}</p> : z.orte.length === 0 ? <OhneOrt /> : istErgaenzung(z) ? <ErgaenzungHeute z={z} jetzt={jetzt} /> : <Inhalt z={z} jetzt={jetzt} />}
     </main>
   );
 }
@@ -175,15 +176,6 @@ function Inhalt({ z, jetzt }: { z: AppZustand; jetzt: string }) {
   );
 }
 
-function Titel({ titel, text }: { titel: string; text: string }) {
-  return (
-    <div className="mt-3 mb-5">
-      <h2 className="text-titel font-extrabold">{titel}</h2>
-      <p className="mt-1 text-gross text-gedaempft">{text}</p>
-    </div>
-  );
-}
-
 // Diese Woche: Trainingstage wählen und je Tag die voraussichtliche Einheit (Wochenausblick).
 function Woche({ z, jetzt, ortId, tage, einheiten, ausblick }: {
   z: AppZustand; jetzt: string; ortId: string; tage?: number[]; einheiten: number; ausblick?: AusblickTag[];
@@ -275,36 +267,5 @@ function AusblickZeile({ z, t }: { z: AppZustand; t: AusblickTag }) {
         <div className="px-5 pb-4"><UebungsListe z={z} einheit={e} /></div>
       </details>
     </li>
-  );
-}
-
-// Wochen-Backup: einmal pro Woche vorgeschlagen; ein Tipp sichert in Drive (Teilen) oder als Datei.
-function WochenBackup() {
-  const [laeuft, setLaeuft] = useState(false);
-  const [fehler, setFehler] = useState(false);
-  const sichern = async (art: 'teilen' | 'speichern') => {
-    setLaeuft(true);
-    setFehler(false);
-    try {
-      await sichereBackup(art);
-    } catch {
-      setFehler(true);
-    }
-    setLaeuft(false);
-  };
-  return (
-    <section className="rounded-karte border border-rand bg-flaeche p-5">
-      <p className="text-gross font-semibold">{tr('Zeit für dein Wochen-Backup', 'Time for your weekly backup')}</p>
-      <p className="mb-4 text-hinweis text-gedaempft">
-        {tr('Sichere deine Daten außerhalb der App. Im Teilen-Menü wählst du z. B. Google Drive.', 'Save your data outside the app. In the share menu you can choose Google Drive, for example.')}
-      </p>
-      <div className="flex flex-col gap-2">
-        {kannTeilen() && <Knopf onClick={() => void sichern('teilen')} deaktiviert={laeuft}>{tr('In Drive sichern', 'Save to Drive')}</Knopf>}
-        <Knopf art={kannTeilen() ? 'sekundaer' : 'primaer'} onClick={() => void sichern('speichern')} deaktiviert={laeuft}>
-          {tr('Auf dem Handy speichern', 'Save on phone')}
-        </Knopf>
-      </div>
-      {fehler && <p role="alert" className="mt-3 text-hinweis font-semibold">{tr('Das Backup hat nicht geklappt. Bitte versuche es noch einmal.', "The backup didn't work. Please try again.")}</p>}
-    </section>
   );
 }
